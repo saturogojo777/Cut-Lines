@@ -66,6 +66,7 @@ jobs:
           SIZE="$(stat -c%s "$APK")"
           HUMAN="$(numfmt --to=iec --suffix=B "$SIZE")"
           echo "APK size: ${SIZE} bytes (${HUMAN})"
+          echo "::notice title=Cutline debug APK size::${SIZE} bytes (${HUMAN}) — aapt2, apksigner, zipalign -P 16 all passed"
           {
             echo "### Android debug APK"
             echo "- Size: **${SIZE} bytes** (${HUMAN})"
