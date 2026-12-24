@@ -11,4 +11,6 @@
 
 ## Status
 
-Spec-driven, small-slice development (1 tool per PR). **No app code yet** — roadmap and verification gates live in the [Master Plan](CUTLINE_MASTER_PLAN.md).
+**Phase 0 foundation is in:** Gradle 8.13 wrapper, `app/` + `core/` skeleton, locked B&W theme (dark/light), vector logo, splash animation, Home Tool Hub shell, CI, and the matching `web/` scaffold. No tool logic yet.
+
+**Next:** approve [`specs/splitter.md`](specs/splitter.md) → Phase 1 Splitter.
