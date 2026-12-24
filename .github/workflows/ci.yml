@@ -39,10 +39,10 @@ jobs:
             echo "Gradle build OK"
           else
             status=$?
-            echo "Gradle failed (exit ${status}) — surfacing key lines as annotations:"
-            grep -E "^(e: |w: .*error|.*error:|.*FAILURE:|.*What went wrong|.*Could not|.*Unresolved|.*Execution failed)" gradle-build.log \
-              | head -40 | sed 's/^/::error::/' || true
-            tail -n 8 gradle-build.log | sed 's/^/::error::/' || true
+            echo "Gradle failed (exit ${status}) — surfacing log tail as one annotation:"
+            printf '::error::Gradle failed — log tail:'
+            tail -n 50 gradle-build.log | awk '{ printf "%s%%0A", $0 }'
+            echo
             exit "${status}"
           fi
 
