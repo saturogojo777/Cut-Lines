@@ -33,7 +33,18 @@ jobs:
         run: ./gradlew --version
 
       - name: Lint + unit tests + debug APK
-        run: ./gradlew --no-daemon lintDebug test assembleDebug
+        run: |
+          set -o pipefail
+          if ./gradlew --no-daemon lintDebug testDebugUnitTest test assembleDebug 2>&1 | tee gradle-build.log; then
+            echo "Gradle build OK"
+          else
+            status=$?
+            echo "Gradle failed (exit ${status}) — surfacing key lines as annotations:"
+            grep -E "^(e: |w: .*error|.*error:|.*FAILURE:|.*What went wrong|.*Could not|.*Unresolved|.*Execution failed)" gradle-build.log \
+              | head -40 | sed 's/^/::error::/' || true
+            tail -n 8 gradle-build.log | sed 's/^/::error::/' || true
+            exit "${status}"
+          fi
 
       - name: APK verification (aapt2, apksigner, 16 KiB alignment, size)
         run: |
