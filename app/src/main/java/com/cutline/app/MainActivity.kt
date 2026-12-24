@@ -1,0 +1,76 @@
+package com.cutline.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.cutline.app.ui.screens.HomeScreen
+import com.cutline.app.ui.screens.PlaceholderScreen
+import com.cutline.app.ui.screens.SplashScreen
+import com.cutline.app.ui.screens.ToolPlaceholderScreen
+import com.cutline.app.ui.theme.CutlineTheme
+import com.cutline.app.ui.tools.CutlineTool
+
+/**
+ * Phase 0 navigation shell: Splash → Home Tool Hub → tool placeholders.
+ * No tool logic yet — every destination is honest about its phase.
+ */
+class MainActivity : ComponentActivity() {
+
+    private sealed interface Route {
+        data object Splash : Route
+        data object Home : Route
+        data class Tool(val tool: CutlineTool) : Route
+        data class Page(val title: String, val headline: String, val body: String) : Route
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            CutlineTheme {
+                var route by remember { mutableStateOf<Route>(Route.Splash) }
+
+                when (val current = route) {
+                    is Route.Splash -> SplashScreen(onFinished = { route = Route.Home })
+
+                    is Route.Home -> HomeScreen(
+                        onToolClick = { route = Route.Tool(it) },
+                        onProjects = {
+                            route = Route.Page(
+                                title = "Projects",
+                                headline = "Projects",
+                                body = "Export history arrives in a later phase — see the Master Plan roadmap."
+                            )
+                        },
+                        onSettings = {
+                            route = Route.Page(
+                                title = "Settings",
+                                headline = "Settings",
+                                body = "Settings arrive in a later phase. Theme already follows your system (dark / light)."
+                            )
+                        }
+                    )
+
+                    is Route.Tool -> {
+                        BackHandler { route = Route.Home }
+                        ToolPlaceholderScreen(tool = current.tool, onBack = { route = Route.Home })
+                    }
+
+                    is Route.Page -> {
+                        BackHandler { route = Route.Home }
+                        PlaceholderScreen(
+                            title = current.title,
+                            headline = current.headline,
+                            body = current.body,
+                            onBack = { route = Route.Home }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
