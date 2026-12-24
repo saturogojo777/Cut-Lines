@@ -5,8 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.CubicBezierEasing
 
 /** Locked motion: 60fps transform/opacity only, cubic-bezier(0.22, 1, 0.36, 1). */
 object CutlineMotion {
