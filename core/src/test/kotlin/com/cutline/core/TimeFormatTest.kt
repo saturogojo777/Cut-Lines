@@ -11,8 +11,13 @@ class TimeFormatTest {
     }
 
     @Test
-    fun `1240 ms formats as 00_12_40 matching the locked UI`() {
-        assertEquals("00:12.40", TimeFormat.timecode(1_240L))
+    fun `12400 ms formats as 00_12_40 matching the locked UI`() {
+        assertEquals("00:12.40", TimeFormat.timecode(12_400L))
+    }
+
+    @Test
+    fun `1240 ms formats as 00_01_24`() {
+        assertEquals("00:01.24", TimeFormat.timecode(1_240L))
     }
 
     @Test
