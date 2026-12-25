@@ -969,6 +969,31 @@ input[type="range"]::-moz-range-thumb {
 .sd-speeds { flex-wrap: wrap; }
 .sd-speeds .mode-pill { flex: 1 1 21%; }
 
+/* ---------- Phase 8: Video to Images ---------- */
+.fx-param-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 20px 0;
+  font-size: 13px;
+  color: var(--text);
+}
+.fx-param-row[hidden] { display: none; }
+.fx-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 20px 0;
+}
+.fx-thumb-link img {
+  width: 84px;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
