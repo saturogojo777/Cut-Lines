@@ -19,7 +19,7 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
       const pr = ph.getBoundingClientRect();
       let worst = '';
       ph.querySelectorAll('*').forEach(el => {
-        if (el.className && el.className.baseVal !== undefined && el.tagName === 'svg') return;
+        if (el.tagName === 'svg') return;
         const r = el.getBoundingClientRect();
         if (r.height > 0 && r.bottom > pr.bottom + 2) worst = (el.className.baseVal || el.className) + ' +' + Math.round(r.bottom - pr.bottom) + 'px';
       });
@@ -31,9 +31,10 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
 
   const dir = ws + '/concept-previews';
   await page.screenshot({ path: dir + '/cutline-concepts-full.png', fullPage: true });
-  for (const cls of ['concept-a', 'concept-b', 'concept-c', 'concept-d']) {
+  const shots = [['theme-emerald', 'theme1-emerald.png'], ['theme-mono', 'theme2-mono.png']];
+  for (const [cls, file] of shots) {
     const el = await page.$('.' + cls);
-    await el.screenshot({ path: dir + '/' + cls + '.png' });
+    await el.screenshot({ path: dir + '/' + file });
   }
   const nav = await page.$('.mapsec');
   await nav.screenshot({ path: dir + '/cutline-navmap.png' });
