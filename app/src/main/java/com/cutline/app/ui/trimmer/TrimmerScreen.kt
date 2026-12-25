@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +40,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +65,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -365,11 +367,16 @@ fun TrimmerScreen(
                 IconButton(onClick = {
                     if (player.isPlaying) player.pause() else player.play()
                 }) {
-                    Icon(
-                        if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
+                    // Icons.Filled.Pause is extended-set only; draw the glyph.
+                    if (isPlaying) {
+                        PauseGlyph(tint = MaterialTheme.colorScheme.onBackground)
+                    } else {
+                        Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = "Play",
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
                 }
                 Text(
                     TrimPlanner.formatTimecode(positionMs),
@@ -762,6 +769,20 @@ private fun TrimHandle(
     }
 }
 
+/** Pause glyph drawn with Canvas (Icons.Filled.Pause is extended-set only). */
+@Composable
+private fun PauseGlyph(tint: Color) {
+    Canvas(Modifier.size(24.dp)) {
+        val barWidth = size.width * 0.26f
+        val gap = size.width * 0.17f
+        val left = (size.width - (barWidth * 2f + gap)) / 2f
+        val top = size.height * 0.18f
+        val barHeight = size.height * 0.64f
+        drawRect(tint, Offset(left, top), Size(barWidth, barHeight))
+        drawRect(tint, Offset(left + barWidth + gap, top), Size(barWidth, barHeight))
+    }
+}
+
 // ---------------------------------------------------------------- shared bits
 
 @Composable
@@ -858,7 +879,7 @@ private fun probeBounds(context: Context, uri: Uri): Long {
 
 @Suppress("DEPRECATION")
 private fun frameRateString(retriever: MediaMetadataRetriever): String? =
-    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_FRAME_RATE)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)
 
 private fun probeFps(context: Context, uri: Uri): Double {
     val retriever = MediaMetadataRetriever()
