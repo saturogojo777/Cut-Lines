@@ -9,7 +9,7 @@ import org.junit.Test
 class RotatePlannerTest {
 
     @Test
-    fun `quarter turns normalize into 0..3`() {
+    fun `quarter turns normalize into zero to three`() {
         assertEquals(0, RotatePlanner.normalizeQuarters(0))
         assertEquals(1, RotatePlanner.normalizeQuarters(1))
         assertEquals(3, RotatePlanner.normalizeQuarters(-1))
