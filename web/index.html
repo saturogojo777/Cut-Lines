@@ -731,6 +731,85 @@
     <p id="fxNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 9 Compressor — local preview, zero uploads -->
+  <section id="compressor" class="splitter compressor" hidden aria-label="Compressor">
+    <header class="sp-header">
+      <button id="cpBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Compressor</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="cpVideo" playsinline preload="metadata"></video>
+      <div class="tool-empty" id="cpEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="compressor">Choose Video</button>
+      </div>
+    </div>
+
+    <div class="sp-transport">
+      <button id="cpPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="cpScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="cpTime" class="sp-time">00:00.00 / 00:00.00</span>
+    </div>
+
+    <div class="sp-readout">
+      <div id="cpReadout" class="sp-selected">Pick a video to shrink it</div>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Compression mode">
+      <button id="cpModeQuality" class="mode-pill selected" type="button">Quality</button>
+      <button id="cpModeTarget" class="mode-pill" type="button">Target Size</button>
+    </div>
+    <div id="cpQualityRow" class="sp-toggle" role="group" aria-label="Quality preset">
+      <button id="cpQSmall" class="mode-pill" type="button">Small</button>
+      <button id="cpQBalanced" class="mode-pill selected" type="button">Balanced</button>
+      <button id="cpQHigh" class="mode-pill" type="button">High</button>
+    </div>
+    <div id="cpTargetRow" hidden>
+      <div class="sp-toggle" role="group" aria-label="Target size">
+        <button class="mode-pill cp-target-pill" type="button" data-mb="16">16 MB</button>
+        <button class="mode-pill cp-target-pill selected" type="button" data-mb="25">25 MB</button>
+        <button class="mode-pill cp-target-pill" type="button" data-mb="50">50 MB</button>
+        <button id="cpTargetCustom" class="mode-pill" type="button">Custom</button>
+      </div>
+      <div id="cpCustomRow" class="cp-param-row" hidden>
+        <label for="cpCustomMb">Size (MB)</label>
+        <input id="cpCustomMb" class="sp-num-input" type="number" min="1" max="1000" value="25" aria-label="Custom target size in megabytes" />
+      </div>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Resolution">
+      <button class="mode-pill cp-cap-pill selected" type="button" data-cap="original">Original</button>
+      <button class="mode-pill cp-cap-pill" type="button" data-cap="p1080">1080p</button>
+      <button class="mode-pill cp-cap-pill" type="button" data-cap="p720">720p</button>
+      <button class="mode-pill cp-cap-pill" type="button" data-cap="p480">480p</button>
+    </div>
+
+    <div id="cpEstimate" class="sp-readout" hidden>
+      <div id="cpEstimateText" class="sp-selected"></div>
+    </div>
+    <p id="cpSmallerNote" class="sp-hint" hidden>This video is already smaller than the target — re-encoding may not shrink it further.</p>
+    <p class="sp-hint">Estimate only — hardware encoders vary. The estimate assumes a sound track is present.</p>
+
+    <button id="cpCta" class="cta" type="button" disabled>Compress Video</button>
+    <p id="cpNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>
