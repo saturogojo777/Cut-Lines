@@ -224,11 +224,16 @@
   }
 
   panelBack.addEventListener("click", closePanel);
+  panel.addEventListener("click", function (event) {
+    if (event.target === panel) closePanel();
+  });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !panel.hidden) closePanel();
     if (event.key === "Escape" && !document.getElementById("trimmer").hidden) closeTrimmer();
     if (event.key === "Escape" && !document.getElementById("rotate").hidden) closeRotateFlip();
+    if (event.key === "Escape" && !document.getElementById("splitter").hidden) closeSplitter();
     if (event.key === "Escape" && !document.getElementById("crop").hidden) closeCropResize();
+    if (event.key === "Escape") setActiveNav("home");
   });
 
   /* ---- Splitter screen (local <input type=file> preview, zero uploads) ---- */
@@ -246,6 +251,7 @@
   var spCta = document.getElementById("spCta");
   var spExportNote = document.getElementById("spExportNote");
   var spBack = document.getElementById("spBack");
+  var spEmpty = document.getElementById("spEmpty");
 
   var state = {
     bounds: 0,
@@ -390,6 +396,7 @@
     state.bounds = 0;
     spExportNote.hidden = true;
     spHint.hidden = true;
+    spEmpty.hidden = true;
     video.src = state.objectUrl;
     app.hidden = true;
     splitter.hidden = false;
@@ -421,6 +428,7 @@
       splitter.hidden = true;
       app.hidden = false;
       app.classList.add("visible");
+      spEmpty.hidden = false;
       if (state.objectUrl) {
         URL.revokeObjectURL(state.objectUrl);
         state.objectUrl = null;
@@ -428,6 +436,18 @@
         video.load();
       }
     }, reducedMotion ? 0 : 300);
+  }
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showSplitterWorkspace() {
+    app.hidden = true;
+    splitter.hidden = false;
+    spEmpty.hidden = !!state.objectUrl;
+    window.requestAnimationFrame(function () {
+      splitter.classList.add("open");
+      refreshReadout();
+    });
+    spBack.focus();
   }
 
   function generateThumbnails() {
@@ -469,8 +489,10 @@
 
   /* transport */
   spPlay.addEventListener("click", function () {
-    if (video.paused) video.play();
-    else video.pause();
+    if (video.paused) {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else video.pause();
   });
 
   video.addEventListener("play", function () { spPlay.classList.add("playing"); });
@@ -592,6 +614,7 @@
   var tmCta = document.getElementById("tmCta");
   var tmNote = document.getElementById("tmNote");
   var tmBack = document.getElementById("tmBack");
+  var tmEmpty = document.getElementById("tmEmpty");
   var tmFastBtn = document.getElementById("tmFast");
   var tmExactBtn = document.getElementById("tmExact");
 
@@ -755,6 +778,7 @@
     tm.end = 0;
     tmNote.hidden = true;
     tmHint.hidden = true;
+    tmEmpty.hidden = true;
     tmVideo.src = tm.objectUrl;
     app.hidden = true;
     trimmer.hidden = false;
@@ -788,6 +812,7 @@
       trimmer.hidden = true;
       app.hidden = false;
       app.classList.add("visible");
+      tmEmpty.hidden = false;
       if (tm.objectUrl) {
         URL.revokeObjectURL(tm.objectUrl);
         tm.objectUrl = null;
@@ -797,6 +822,18 @@
     }, reducedMotion ? 0 : 300);
   }
   /* Escape handler (registered earlier) calls closeTrimmer — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showTrimmerWorkspace() {
+    app.hidden = true;
+    trimmer.hidden = false;
+    tmEmpty.hidden = !!tm.objectUrl;
+    window.requestAnimationFrame(function () {
+      trimmer.classList.add("open");
+      tmRender();
+    });
+    tmBack.focus();
+  }
 
   function generateTmThumbnails() {
     tmThumbs.innerHTML = "";
@@ -830,8 +867,10 @@
   }
 
   tmPlay.addEventListener("click", function () {
-    if (tmVideo.paused) tmVideo.play();
-    else tmVideo.pause();
+    if (tmVideo.paused) {
+      var p = tmVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else tmVideo.pause();
   });
   tmVideo.addEventListener("play", function () { tmPlay.classList.add("playing"); });
   tmVideo.addEventListener("pause", function () { tmPlay.classList.remove("playing"); });
@@ -890,6 +929,7 @@
   var rfCta = document.getElementById("rfCta");
   var rfNote = document.getElementById("rfNote");
   var rfBack = document.getElementById("rfBack");
+  var rfEmpty = document.getElementById("rfEmpty");
   var rfFlipHBtn = document.getElementById("rfFlipH");
   var rfFlipVBtn = document.getElementById("rfFlipV");
   var rfResetBtn = document.getElementById("rfReset");
@@ -978,6 +1018,7 @@
     rf.scrubbing = false;
     rfNote.hidden = true;
     rfHint.hidden = true;
+    rfEmpty.hidden = true;
     rfScrub.value = "0";
     rfTime.textContent = "00:00.000 / 00:00.000";
     rfStage.style.aspectRatio = "";
@@ -1020,6 +1061,7 @@
       rotateSection.hidden = true;
       app.hidden = false;
       app.classList.add("visible");
+      rfEmpty.hidden = false;
       if (rf.objectUrl) {
         URL.revokeObjectURL(rf.objectUrl);
         rf.objectUrl = null;
@@ -1029,6 +1071,18 @@
     }, reducedMotion ? 0 : 300);
   }
   /* Escape handler (registered earlier) calls closeRotateFlip — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showRotateWorkspace() {
+    app.hidden = true;
+    rotateSection.hidden = false;
+    rfEmpty.hidden = !!rf.objectUrl;
+    window.requestAnimationFrame(function () {
+      rotateSection.classList.add("open");
+      rfRender();
+    });
+    rfBack.focus();
+  }
 
   rfRotBtns.forEach(function (button) {
     button.addEventListener("click", function () {
@@ -1052,8 +1106,10 @@
   });
 
   rfPlay.addEventListener("click", function () {
-    if (rfVideo.paused) rfVideo.play();
-    else rfVideo.pause();
+    if (rfVideo.paused) {
+      var p = rfVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else rfVideo.pause();
   });
   rfVideo.addEventListener("play", function () { rfPlay.classList.add("playing"); });
   rfVideo.addEventListener("pause", function () { rfPlay.classList.remove("playing"); });
@@ -1110,6 +1166,7 @@
   var crCta = document.getElementById("crCta");
   var crNote = document.getElementById("crNote");
   var crBack = document.getElementById("crBack");
+  var crEmpty = document.getElementById("crEmpty");
   var crResetBtn = document.getElementById("crReset");
   var crAspectBtns = document.querySelectorAll(".cr-aspect-btn");
   var crLayoutBtns = document.querySelectorAll(".cr-layout-btn");
@@ -1384,6 +1441,7 @@
     crDrag = null;
     crNote.hidden = true;
     crHint.hidden = true;
+    crEmpty.hidden = true;
     crScrub.value = "0";
     crTime.textContent = "00:00.000 / 00:00.000";
     crStage.style.aspectRatio = "";
@@ -1425,6 +1483,7 @@
       cropSection.hidden = true;
       app.hidden = false;
       app.classList.add("visible");
+      crEmpty.hidden = false;
       if (cr.objectUrl) {
         URL.revokeObjectURL(cr.objectUrl);
         cr.objectUrl = null;
@@ -1434,6 +1493,18 @@
     }, reducedMotion ? 0 : 300);
   }
   /* Escape handler (registered earlier) calls closeCropResize — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showCropWorkspace() {
+    app.hidden = true;
+    cropSection.hidden = false;
+    crEmpty.hidden = !!cr.objectUrl;
+    window.requestAnimationFrame(function () {
+      cropSection.classList.add("open");
+      crRender();
+    });
+    crBack.focus();
+  }
 
   crAspectBtns.forEach(function (button) {
     button.addEventListener("click", function () {
@@ -1466,8 +1537,10 @@
   });
 
   crPlay.addEventListener("click", function () {
-    if (crVideo.paused) crVideo.play();
-    else crVideo.pause();
+    if (crVideo.paused) {
+      var p = crVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else crVideo.pause();
   });
   crVideo.addEventListener("play", function () { crPlay.classList.add("playing"); });
   crVideo.addEventListener("pause", function () { crPlay.classList.remove("playing"); });
@@ -1550,53 +1623,80 @@
     fileInput.value = "";
   });
 
-  /* ---- tool grid: Splitter/Trimmer open the picker; the rest are honest placeholders ---- */
+  /* In-tool "Choose Video" buttons (empty states) use the same local picker. */
+  document.querySelectorAll(".tool-pick-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+      pickerTarget = button.getAttribute("data-pick");
+      fileInput.click();
+    });
+  });
+
+  /* ---- tool grid: implemented tools open their workspace right away;
+     planned tools get an honest Coming soon sheet ---- */
   var grid = document.getElementById("grid");
   grid.addEventListener("click", function (event) {
-    var button = event.target.closest(".tool");
+    var button = event.target.closest ? event.target.closest(".tool") : null;
     if (!button) return;
     var tool = button.getAttribute("data-tool");
     if (tool === "Splitter") {
-      openPicker();
+      showSplitterWorkspace();
       return;
     }
     if (tool === "Trimmer") {
-      openTrimmerPicker();
+      showTrimmerWorkspace();
       return;
     }
     if (tool === "Rotate & Flip") {
-      openRotatePicker();
+      showRotateWorkspace();
       return;
     }
     if (tool === "Crop & Resize") {
-      openCropPicker();
+      showCropWorkspace();
       return;
     }
     openPanel(
       tool,
-      "Phase " + button.getAttribute("data-phase"),
-      tool + " (" + button.getAttribute("data-sub") +
-        ") is not implemented yet — no fake UI. Honest status lives in the Master Tracker."
+      "Coming soon",
+      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip and Crop & Resize already work — pick a video and try them."
     );
   });
 
-  /* ---- bottom nav ---- */
+  /* ---- bottom nav + header icon buttons ---- */
   var nav = document.querySelector(".bottomnav");
+  var navItems = document.querySelectorAll(".nav-item");
+
+  function setActiveNav(section) {
+    navItems.forEach(function (item) {
+      item.classList.toggle("active", item.getAttribute("data-nav") === section);
+    });
+  }
+
+  function goHome() {
+    closePanel();
+    if (!splitter.hidden) closeSplitter();
+    if (!trimmer.hidden) closeTrimmer();
+    if (!rotateSection.hidden) closeRotateFlip();
+    if (!cropSection.hidden) closeCropResize();
+    setActiveNav("home");
+  }
+
   nav.addEventListener("click", function (event) {
-    var button = event.target.closest(".nav-item");
+    var button = event.target.closest ? event.target.closest(".nav-item") : null;
     if (!button) return;
     var section = button.getAttribute("data-nav");
     if (section === "home") {
-      closePanel();
+      goHome();
       return;
     }
     if (section === "projects") {
+      setActiveNav("projects");
       openPanel(
         "Projects",
         "Projects",
         "Export history arrives in a later phase — see the Master Plan roadmap."
       );
     } else if (section === "settings") {
+      setActiveNav("settings");
       openPanel(
         "Settings",
         "Settings",
@@ -1604,4 +1704,26 @@
       );
     }
   });
+
+  var settingsBtn = document.getElementById("settingsBtn");
+  if (settingsBtn) {
+    settingsBtn.addEventListener("click", function () {
+      setActiveNav("settings");
+      openPanel(
+        "Settings",
+        "Settings",
+        "Settings arrive in a later phase. Theme already follows your system (dark / light)."
+      );
+    });
+  }
+  var profileBtn = document.getElementById("profileBtn");
+  if (profileBtn) {
+    profileBtn.addEventListener("click", function () {
+      openPanel(
+        "Profile",
+        "Coming soon",
+        "Profiles arrive in a later phase. Everything here works without an account — your videos never leave this device."
+      );
+    });
+  }
 })();

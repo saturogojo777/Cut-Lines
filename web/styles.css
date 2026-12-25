@@ -36,6 +36,9 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* The hidden attribute must always win over class display rules. */
+[hidden] { display: none !important; }
+
 html, body {
   background: var(--canvas);
   color: var(--text);
@@ -831,6 +834,28 @@ input[type="range"]::-moz-range-thumb {
   min-height: 20px;
 }
 .cr-disclose { margin-top: 8px; }
+
+/* ---------- Tool empty state (shown before a video is picked) ---------- */
+.tool-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  background: var(--canvas);
+}
+.tool-empty-title { font-size: 17px; font-weight: 700; }
+.tool-empty-sub {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 300px;
+  line-height: 1.5;
+}
+.tool-empty .cta { width: auto; margin-top: 10px; padding: 12px 26px; }
 
 @media (max-width: 360px) {
   .sp-time { min-width: 104px; font-size: 12px; }
