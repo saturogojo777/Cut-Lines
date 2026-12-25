@@ -27,7 +27,10 @@ import kotlinx.coroutines.withContext
  *
  * Correctness rules baked in (see specs/splitter.md + OSS audit):
  * - Every clip is clamped to the shortest A/V track (Media3 #921).
- * - Clip starts snap to the previous sync sample (keyframe) — reported back as a warning count.
+ * - Fast mode reads the file ONCE sequentially; each clip rolls over at the
+ *   first sync sample (keyframe) at/after its planned boundary — the
+ *   distance from the mark to the previous keyframe is reported back as a
+ *   warning count. Sub-GOP planned clips merge honestly (actual count wins).
  * - A clip is only published after closed-file validation (re-open + structure/duration probe).
  * - Cancel (isStopped) deletes temp output; already-validated clips stay.
  */
@@ -230,67 +233,200 @@ class SplitExportWorker(
                 )
             }
 
-            // Keyframe pass (video only): where each clip REALLY starts after snapping.
-            source.selectTrack(videoIndex)
-            val snappedStarts = clips.associate { clip ->
-                if (clip.startMs <= 0L) clip.startMs to 0L
-                else {
-                    source.seekTo(clip.startMs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                    clip.startMs to (source.sampleTime / 1000).coerceAtLeast(0L)
-                }
-            }
-            source.unselectTrack(videoIndex)
-            val snappedCount = clips.count { clip ->
-                SplitPlanner.needsKeyframeWarning(
-                    markMs = clip.startMs,
-                    snappedMs = snappedStarts[clip.startMs] ?: clip.startMs
-                )
-            }
-
-            // Stream-copy pass (video + audio).
+            // Stream-copy pass (video + audio): ONE sequential read over the
+            // whole file (PR1 speed fix). The muxer rolls over to the next
+            // clip at the first video keyframe at/after each planned
+            // boundary — no per-clip extractor seeks (the old flow re-seeked
+            // for every clip: 31 seeks ≈ a minute on Snapdragon 680 for a
+            // 31-part By Size split). Each finished clip still gets the same
+            // closed-file probe + publish as before, immediately at rollover.
             source.selectTrack(videoIndex)
             if (audioIndex >= 0) source.selectTrack(audioIndex)
             tempDir.mkdirs()
             val buffer = java.nio.ByteBuffer.allocateDirect(2 * 1024 * 1024)
-            var completedMs = 0L
+            val trackIndices = listOfNotNull(videoIndex, audioIndex.takeIf { it >= 0 })
+            val savedLocations = mutableListOf<Pair<String?, String>>()
+            var snappedCount = 0
             var lastAnnounced = -1
-            val savedLocations = mutableListOf<Pair<String?, String>>() // contentUri?, path
 
-            for (clip in clips) {
+            var clipPos = 0
+            var muxer: MediaMuxer? = null
+            var trackMap: Map<Int, Int> = emptyMap()
+            var clipFile: File? = null
+            var clipStartUs = 0L
+            var samplesInClip = 0
+            var lastSyncUs = 0L
+            var failedClip = -1 // 1-based clip number on failure, -1 = none
+            var failedValidation = false
+
+            fun openClip(pos: Int, startUs: Long): Boolean {
+                val clip = clips[pos]
+                val file = File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
+                val newMuxer = MediaMuxer(
+                    file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+                )
+                val map = HashMap<Int, Int>()
+                return try {
+                    // MediaMuxer contract: add every selected track, then
+                    // start(), before the first writeSampleData call.
+                    for (trackIndex in trackIndices) {
+                        map[trackIndex] = newMuxer.addTrack(source.getTrackFormat(trackIndex))
+                    }
+                    newMuxer.start()
+                    muxer = newMuxer
+                    trackMap = map
+                    clipFile = file
+                    clipStartUs = startUs
+                    samplesInClip = 0
+                    true
+                } catch (_: Exception) {
+                    try {
+                        newMuxer.release()
+                    } catch (_: Exception) {
+                    }
+                    false
+                }
+            }
+
+            fun closeClip(endUs: Long): Boolean {
+                val active = muxer ?: return true
+                val file = clipFile ?: return true
+                val expectedMs = ((endUs - clipStartUs) / 1000).coerceAtLeast(1L)
+                try {
+                    active.stop()
+                } catch (_: Exception) {
+                    // Validation below still decides; an empty muxer fails there.
+                }
+                try {
+                    active.release()
+                } catch (_: Exception) {
+                }
+                muxer = null
+                if (!probeClip(file, expectedMs)) return false
+                // Name by ACTUAL published order (identical to the plan index
+                // unless a sub-GOP boundary merged two planned clips — see
+                // the rollover loop), so part numbers never skip.
+                val actualIndex = savedLocations.size
+                savedLocations += publish(
+                    file, SplitPlanner.clipFileName(baseName, actualIndex), baseName
+                )
+                file.delete()
+                clipFile = null
+                return true
+            }
+
+            if (!openClip(0, 0L)) {
+                failedClip = 1
+            }
+            while (failedClip < 0) {
                 if (isStopped) break
-                val tempFile = File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
-                source.seekTo(clip.startMs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                val ok = copyClip(
-                    source, tempFile, clip.startMs, clip.endMs, buffer,
-                    listOfNotNull(videoIndex, audioIndex.takeIf { it >= 0 })
-                ) { videoMsInClip ->
-                    val overall = completedMs + videoMsInClip.coerceAtLeast(0L)
-                    val permille = ((overall * 1000) / totalMs).toInt().coerceIn(0, 1000)
-                    if (permille - lastAnnounced >= 10) {
-                        lastAnnounced = permille
-                        setProgress(workDataOf(KEY_PROGRESS to permille))
-                        setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(permille, clips.size)))
+                val trackIndex = source.sampleTrackIndex
+                if (trackIndex < 0) break
+                val timeUs = source.sampleTime
+                if (timeUs < 0) break
+                val isVideoSample = trackIndex == videoIndex
+                if (isVideoSample &&
+                    source.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
+                ) {
+                    while (clipPos < clips.lastIndex &&
+                        timeUs >= clips[clipPos].endMs * 1000L
+                    ) {
+                        if (samplesInClip == 0) {
+                            // Boundary falls inside the current GOP (two marks
+                            // closer than one keyframe interval): a sequential
+                            // pass cannot start a clip here, so this planned
+                            // clip merges into the current file. The published
+                            // part count reports the honest actual number.
+                            clipPos++
+                            continue
+                        }
+                        if (splitMode == SPLIT_MARKS &&
+                            SplitPlanner.needsKeyframeWarning(
+                                clips[clipPos + 1].startMs, lastSyncUs / 1000
+                            )
+                        ) {
+                            snappedCount++
+                        }
+                        if (!closeClip(timeUs)) {
+                            failedClip = clipPos + 1
+                            failedValidation = true
+                            break
+                        }
+                        clipPos++
+                        if (!openClip(clipPos, timeUs)) {
+                            failedClip = clipPos + 1
+                            break
+                        }
+                    }
+                    if (failedClip >= 0) break
+                    lastSyncUs = timeUs
+                }
+                val muxTrack = trackMap[trackIndex]
+                if (muxTrack != null) {
+                    val size = source.readSampleData(buffer, 0)
+                    if (size < 0) break
+                    val info = android.media.MediaCodec.BufferInfo().apply {
+                        offset = 0
+                        this.size = size
+                        presentationTimeUs = timeUs
+                        // MediaMuxer wants MediaCodec.BUFFER_FLAG_*; MediaExtractor
+                        // reports SAMPLE_FLAG_* — map explicitly (sync => key frame).
+                        val extractorFlags = source.sampleFlags
+                        flags = (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
+                            android.media.MediaCodec.BUFFER_FLAG_KEY_FRAME else 0) or
+                            (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0)
+                                android.media.MediaCodec.BUFFER_FLAG_PARTIAL_FRAME else 0)
+                    }
+                    muxer?.writeSampleData(muxTrack, buffer, info)
+                    samplesInClip++
+                    if (isVideoSample) {
+                        val overallMs = (timeUs / 1000).coerceIn(0, totalMs)
+                        val permille = ((overallMs * 1000) / totalMs).toInt().coerceIn(0, 1000)
+                        if (permille - lastAnnounced >= 10 || permille >= 1000) {
+                            lastAnnounced = permille
+                            setProgress(workDataOf(KEY_PROGRESS to permille))
+                            setForeground(
+                                ForegroundInfo(
+                                    NOTIFICATION_ID,
+                                    progressNotification(permille, clips.size)
+                                )
+                            )
+                        }
                     }
                 }
-                if (!ok) {
-                    if (isStopped) break
-                    source.release()
-                    return@withContext Result.failure(
-                        workDataOf(KEY_ERROR to "Read failed while copying clip ${clip.index + 1}")
-                    )
-                }
+                if (!source.advance()) break
+            }
 
-                val expectedMs = clip.durationMs
-                val probe = probeClip(tempFile, expectedMs)
-                if (probe == null) {
-                    source.release()
-                    return@withContext Result.failure(
-                        workDataOf(KEY_ERROR to "Validation failed for clip ${clip.index + 1} — nothing was published")
-                    )
+            if (failedClip < 0 && !isStopped) {
+                if (!closeClip(boundsMs * 1000L)) {
+                    failedClip = clipPos + 1
+                    failedValidation = true
                 }
-                savedLocations += publish(tempFile, SplitPlanner.clipFileName(baseName, clip.index), baseName)
-                completedMs += expectedMs
-                tempFile.delete()
+            } else {
+                // Cancelled or failed mid-write: abandon the partial clip's
+                // muxer (temp cleanup in finally deletes its file); clips
+                // already published stay published.
+                try {
+                    muxer?.stop()
+                } catch (_: Exception) {
+                }
+                try {
+                    muxer?.release()
+                } catch (_: Exception) {
+                }
+                muxer = null
+            }
+            if (failedClip >= 0) {
+                source.release()
+                return@withContext Result.failure(
+                    workDataOf(
+                        KEY_ERROR to if (failedValidation) {
+                            "Validation failed for clip $failedClip — nothing was published"
+                        } else {
+                            "Read failed while copying clip $failedClip"
+                        }
+                    )
+                )
             }
 
             source.release()
@@ -303,7 +439,7 @@ class SplitExportWorker(
             return@withContext Result.success(
                 workDataOf(
                     KEY_SNAPPED to snappedCount,
-                    KEY_PART_COUNT to clips.size,
+                    KEY_PART_COUNT to savedLocations.size,
                     KEY_OVERSIZED to oversizedCount,
                     KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                     KEY_SAVE_PATH to savedLocations.first().second,
@@ -325,72 +461,6 @@ class SplitExportWorker(
             } catch (_: Exception) {
             }
             tempDir.deleteRecursively()
-        }
-    }
-
-    /** Copies samples with presentation time < [endMs]; returns false on read failure. */
-    private suspend fun copyClip(
-        source: MediaExtractor,
-        output: File,
-        startMs: Long,
-        endMs: Long,
-        buffer: java.nio.ByteBuffer,
-        trackIndices: List<Int>,
-        onProgress: suspend (Long) -> Unit
-    ): Boolean {
-        val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-        val trackMap = HashMap<Int, Int>()
-        return try {
-            // MediaMuxer contract: add every selected track, then start(),
-            // before the first writeSampleData call.
-            for (trackIndex in trackIndices) {
-                trackMap[trackIndex] = muxer.addTrack(source.getTrackFormat(trackIndex))
-            }
-            muxer.start()
-            val endUs = endMs * 1000
-            while (true) {
-                if (isStopped) break
-                val trackIndex = source.sampleTrackIndex
-                if (trackIndex < 0) break
-                val timeUs = source.sampleTime
-                if (timeUs < 0 || timeUs >= endUs) break
-                val muxTrack = trackMap[trackIndex]
-                if (muxTrack == null) {
-                    if (!source.advance()) break
-                    continue
-                }
-                val size = source.readSampleData(buffer, 0)
-                if (size < 0) break
-                val info = android.media.MediaCodec.BufferInfo().apply {
-                    offset = 0
-                    this.size = size
-                    presentationTimeUs = timeUs
-                    // MediaMuxer wants MediaCodec.BUFFER_FLAG_*; MediaExtractor reports
-                    // SAMPLE_FLAG_* — map explicitly (sync sample => key frame).
-                    val extractorFlags = source.sampleFlags
-                    flags = (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
-                        android.media.MediaCodec.BUFFER_FLAG_KEY_FRAME else 0) or
-                        (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0)
-                            android.media.MediaCodec.BUFFER_FLAG_PARTIAL_FRAME else 0)
-                }
-                muxer.writeSampleData(muxTrack, buffer, info)
-                if (trackIndex == videoTrackIndex(source)) {
-                    onProgress((timeUs / 1000) - startMs)
-                }
-                if (!source.advance()) break
-            }
-            if (trackMap.isEmpty()) false
-            else {
-                muxer.stop()
-                true
-            }
-        } catch (e: Exception) {
-            false
-        } finally {
-            try {
-                muxer.release()
-            } catch (_: Exception) {
-            }
         }
     }
 
@@ -454,20 +524,6 @@ class SplitExportWorker(
             }
         }
         return samples
-    }
-
-    private var cachedVideoTrack = -2
-    private fun videoTrackIndex(source: MediaExtractor): Int {
-        if (cachedVideoTrack != -2) return cachedVideoTrack
-        cachedVideoTrack = -1
-        for (i in 0 until source.trackCount) {
-            val mime = source.getTrackFormat(i).getString(MediaFormat.KEY_MIME) ?: continue
-            if (mime.startsWith("video/")) {
-                cachedVideoTrack = i
-                break
-            }
-        }
-        return cachedVideoTrack
     }
 
     /**

@@ -15,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -281,8 +282,12 @@ fun MergerScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
         ) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             Text(
@@ -425,6 +430,13 @@ fun MergerScreen(
             Spacer(Modifier.height(20.dp))
 
             // ---- CTA / progress / result ----
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+            ) {
             when (val state = exportUi) {
                 is MergeExportUi.Idle -> Button(
                     onClick = { startExport() },
@@ -527,7 +539,8 @@ fun MergerScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
+            }
         }
     }
 }

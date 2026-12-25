@@ -8,4 +8,13 @@
         <item name="android:windowLightStatusBar">false</item>
         <!-- windowLightNavigationBar (API 27+) lives in values-v27/themes.xml -->
     </style>
+
+    <!-- Launch theme (Android 12+ SplashScreen API via androidx.core): shows the
+         pure B&W logo on matte black, then hands off to Theme.Cutline immediately
+         (default exit fade, no artificial delay). -->
+    <style name="Theme.Cutline.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0A0A0A</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_cutline_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Cutline</item>
+    </style>
 </resources>

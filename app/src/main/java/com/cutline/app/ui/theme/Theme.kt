@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 object CutlineMotion {
     val Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
     const val ScreenTransitionMs = 420
-    const val SplashCutMs = 700
 }
 
 private val DarkScheme = darkColorScheme(

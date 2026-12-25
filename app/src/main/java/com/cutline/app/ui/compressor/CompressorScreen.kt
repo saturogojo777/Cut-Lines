@@ -1,5 +1,6 @@
 package com.cutline.app.ui.compressor
 
+import com.cutline.app.ui.screens.PlayerAndroidView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -16,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,8 +72,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -314,7 +314,6 @@ fun CompressorScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
         ) {
             Spacer(Modifier.height(16.dp))
 
@@ -327,17 +326,7 @@ fun CompressorScreen(
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color.Black)
             ) {
-                AndroidView(
-                    factory = { ctx ->
-                        PlayerView(ctx).apply {
-                            this.player = player
-                            useController = false
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
+                PlayerAndroidView(player = player)
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -356,6 +345,11 @@ fun CompressorScreen(
 
             Spacer(Modifier.height(16.dp))
 
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- source facts readout ----
             val p = probed
             if (p != null) {
@@ -551,6 +545,13 @@ fun CompressorScreen(
             Spacer(Modifier.height(18.dp))
 
             // ---- CTA / progress / result ----
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+            ) {
             when (val state = exportUi) {
                 is CompressExportUi.Idle -> Button(
                     onClick = { startExport() },
@@ -656,7 +657,8 @@ fun CompressorScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
+            }
         }
     }
 }

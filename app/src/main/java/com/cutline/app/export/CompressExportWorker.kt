@@ -120,14 +120,25 @@ class CompressExportWorker(
                     workDataOf(KEY_ERROR to "Could not plan this compression — try Target Size mode")
                 )
 
-            val presentation = Presentation.createForWidthAndHeight(
-                plan.outputWidth,
-                plan.outputHeight,
-                Presentation.LAYOUT_SCALE_TO_FIT
-            )
-            val item = EditedMediaItem.Builder(
+            val itemBuilder = EditedMediaItem.Builder(
                 MediaItem.Builder().setUri(uri).build()
-            ).setEffects(Effects(emptyList(), listOf(presentation))).build()
+            )
+            if (plan.outputWidth != probed.displayWidth ||
+                plan.outputHeight != probed.displayHeight
+            ) {
+                // Resizing: pin the exact planned size via Presentation.
+                val presentation = Presentation.createForWidthAndHeight(
+                    plan.outputWidth,
+                    plan.outputHeight,
+                    Presentation.LAYOUT_SCALE_TO_FIT
+                )
+                itemBuilder.setEffects(Effects(emptyList(), listOf(presentation)))
+            }
+            // Same-size (Original cap) encodes skip the effect entirely: no
+            // GL Presentation pass, so frames go straight from decoder to
+            // the hardware encoder (PR1 speed fix — the always-on effect
+            // cost a full extra GL pass at source resolution).
+            val item = itemBuilder.build()
 
             val factory = DefaultEncoderFactory.Builder(applicationContext)
                 .setRequestedVideoEncoderSettings(

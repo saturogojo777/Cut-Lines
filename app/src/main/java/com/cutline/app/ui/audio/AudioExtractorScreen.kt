@@ -1,5 +1,6 @@
 package com.cutline.app.ui.audio
 
+import com.cutline.app.ui.screens.PlayerAndroidView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -15,6 +16,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,8 +77,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -303,7 +303,6 @@ fun AudioExtractorScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
         ) {
             // ---- preview ----
             Box(
@@ -312,16 +311,7 @@ fun AudioExtractorScreen(
                     .aspectRatio(16f / 9f)
                     .background(Color.Black)
             ) {
-                AndroidView(
-                    factory = { viewContext ->
-                        PlayerView(viewContext).apply {
-                            useController = false
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            this.player = player
-                        }
-                    },
-                    update = { it.player = player }
-                )
+                PlayerAndroidView(player = player, showBuffering = false)
             }
 
             playerError?.let { error ->
@@ -339,6 +329,11 @@ fun AudioExtractorScreen(
                 }
             }
 
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- transport ----
             Slider(
                 value = positionMs.toFloat(),
@@ -522,6 +517,13 @@ fun AudioExtractorScreen(
             Spacer(Modifier.height(20.dp))
 
             // ---- CTA / progress / result ----
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+            ) {
             when (val state = exportUi) {
                 is AudioExportUi.Idle -> Button(
                     onClick = { startExport() },
@@ -634,7 +636,8 @@ fun AudioExtractorScreen(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
+            }
         }
     }
 }
