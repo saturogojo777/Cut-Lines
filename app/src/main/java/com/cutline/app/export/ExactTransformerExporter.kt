@@ -5,9 +5,12 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
+import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.Crop
+import androidx.media3.effect.Presentation
 import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
@@ -103,6 +106,48 @@ class ExactTransformerExporter(private val context: Context) {
             .setRotationDegrees(rotationDegrees)
             .build()
         val effects = Effects(emptyList(), listOf(effect))
+        val mediaItem = MediaItem.Builder().setUri(uri).build()
+        val editedItem = EditedMediaItem.Builder(mediaItem)
+            .setEffects(effects)
+            .build()
+        return runItems(
+            listOf(editedItem to durationMs.coerceAtLeast(1L)),
+            listOf(outputFile),
+            onProgress,
+            isCancelled
+        )
+    }
+
+    /**
+     * Phase 4 Crop & Resize export: single full-length item with a `Crop`
+     * effect (source-frame NDC, constructor order left/right/bottom/top)
+     * followed by a `Presentation` pinned to exactly
+     * [outputWidth]×[outputHeight] — so coded output dims always equal the
+     * planned dims. [presentationLayout] is a `Presentation.LAYOUT_*`
+     * constant. [durationMs] weights progress. Returns false when
+     * [isCancelled] stopped the run; throws [ExactExportException] on
+     * failure/stall.
+     */
+    @SuppressLint("UnsafeOptInUsageError")
+    @OptIn(ExperimentalApi::class, UnstableApi::class)
+    suspend fun exportCropped(
+        uri: Uri,
+        ndcLeft: Float,
+        ndcRight: Float,
+        ndcBottom: Float,
+        ndcTop: Float,
+        outputWidth: Int,
+        outputHeight: Int,
+        presentationLayout: Int,
+        durationMs: Long,
+        outputFile: File,
+        onProgress: suspend (permille: Int) -> Unit,
+        isCancelled: () -> Boolean
+    ): Boolean {
+        val crop = Crop(ndcLeft, ndcRight, ndcBottom, ndcTop)
+        val presentation =
+            Presentation.createForWidthAndHeight(outputWidth, outputHeight, presentationLayout)
+        val effects = Effects(emptyList(), listOf<Effect>(crop, presentation))
         val mediaItem = MediaItem.Builder().setUri(uri).build()
         val editedItem = EditedMediaItem.Builder(mediaItem)
             .setEffects(effects)

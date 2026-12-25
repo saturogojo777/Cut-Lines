@@ -388,6 +388,80 @@
     <p id="rfNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 4 Crop & Resize — local preview, zero uploads -->
+  <section id="crop" class="splitter cropresize" hidden aria-label="Crop and Resize">
+    <header class="sp-header">
+      <button id="crBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Crop &amp; Resize</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap cr-stage" id="crStage">
+      <video id="crVideo" playsinline preload="metadata"></video>
+      <div id="crBox" class="cr-box">
+        <span class="cr-corner cr-tl"></span>
+        <span class="cr-corner cr-tr"></span>
+        <span class="cr-corner cr-bl"></span>
+        <span class="cr-corner cr-br"></span>
+      </div>
+      <span id="crRes" class="sp-res" hidden></span>
+    </div>
+
+    <div class="sp-transport">
+      <button id="crPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="crScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="crTime" class="sp-time">00:00.000 / 00:00.000</span>
+    </div>
+    <p id="crHint" class="sp-hint error" hidden></p>
+
+    <p class="cr-label">Aspect</p>
+    <div class="cr-seg" role="group" aria-label="Aspect ratio">
+      <button class="mode-pill cr-aspect-btn selected" type="button" data-aspect="free">Free</button>
+      <button class="mode-pill cr-aspect-btn" type="button" data-aspect="9:16">9:16</button>
+      <button class="mode-pill cr-aspect-btn" type="button" data-aspect="16:9">16:9</button>
+      <button class="mode-pill cr-aspect-btn" type="button" data-aspect="1:1">1:1</button>
+      <button class="mode-pill cr-aspect-btn" type="button" data-aspect="4:3">4:3</button>
+    </div>
+
+    <p class="cr-label">Fit inside frame</p>
+    <div class="cr-seg" role="group" aria-label="Layout mode">
+      <button class="mode-pill cr-layout-btn selected" type="button" data-layout="fit">Fit</button>
+      <button class="mode-pill cr-layout-btn" type="button" data-layout="fill">Fill</button>
+      <button class="mode-pill cr-layout-btn" type="button" data-layout="stretch">Stretch</button>
+    </div>
+
+    <p class="cr-label">Resolution</p>
+    <div class="cr-seg" role="group" aria-label="Resolution">
+      <button class="mode-pill cr-res-btn selected" type="button" data-res="original">Original</button>
+      <button class="mode-pill cr-res-btn" type="button" data-res="1080p">1080p</button>
+      <button class="mode-pill cr-res-btn" type="button" data-res="720p">720p</button>
+      <button class="mode-pill cr-res-btn" type="button" data-res="480p">480p</button>
+    </div>
+
+    <div class="cr-reset-row">
+      <button id="crReset" class="outlined-btn" type="button">Reset</button>
+    </div>
+
+    <p id="crDims" class="cr-dims" aria-live="polite"></p>
+    <p class="sp-hint cr-disclose">Crop/Resize re-encodes the video — the copy may differ slightly in size. Your original is untouched.</p>
+
+    <button id="crCta" class="cta" type="button" disabled>Reading video…</button>
+    <p id="crNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>
