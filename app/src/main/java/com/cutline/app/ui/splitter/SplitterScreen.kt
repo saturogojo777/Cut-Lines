@@ -108,6 +108,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import com.cutline.app.export.OpenFolder
 import com.cutline.app.export.SplitExportWorker
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
@@ -121,7 +122,12 @@ import kotlinx.coroutines.withContext
 private sealed interface ExportUi {
     data object Idle : ExportUi
     data class Running(val permille: Int) : ExportUi
-    data class Success(val clipCount: Int, val firstUri: String, val savePath: String) : ExportUi
+    data class Success(
+        val clipCount: Int,
+        val firstUri: String,
+        val savePath: String,
+        val oversized: Int = 0
+    ) : ExportUi
     data class Failed(val message: String) : ExportUi
 }
 
@@ -215,6 +221,29 @@ fun SplitterScreen(
     var exportUi by remember { mutableStateOf<ExportUi>(ExportUi.Idle) }
     var pendingWorkId by remember { mutableStateOf<UUID?>(null) }
     var exactMode by remember { mutableStateOf(false) }
+
+    // ---- split mode: By Marks / By Size (Phase 5) ----
+    var sizeMode by remember { mutableStateOf(false) }
+    var sizePreset by remember { mutableStateOf(SplitPlanner.SizePreset.MB_25) }
+    var customMb by remember { mutableStateOf(25) }
+    var sizeDialog by remember { mutableStateOf(false) }
+    var sizeParts by remember { mutableStateOf<List<SplitPlanner.SizePart>>(emptyList()) }
+    var sizePartsReady by remember { mutableStateOf(false) }
+    val effectiveMb = if (sizePreset == SplitPlanner.SizePreset.CUSTOM) customMb else sizePreset.mb
+    LaunchedEffect(uri, boundsMs, sizeMode, effectiveMb) {
+        if (!sizeMode || boundsMs <= 0L) {
+            sizeParts = emptyList()
+            sizePartsReady = false
+            return@LaunchedEffect
+        }
+        sizePartsReady = false
+        val parts = withContext(Dispatchers.IO) {
+            val samples = enumerateVideoSamples(context, uri, boundsMs)
+            SplitPlanner.planBySize(samples, SplitPlanner.budgetBytes(effectiveMb), boundsMs * 1000L)
+        }
+        sizeParts = parts
+        sizePartsReady = true
+    }
     LaunchedEffect(pendingWorkId) {
         val id = pendingWorkId ?: return@LaunchedEffect
         val workManager = WorkManager.getInstance(context)
@@ -226,9 +255,11 @@ fun SplitterScreen(
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
                     exportUi = ExportUi.Success(
-                        clipCount = planOk?.clips?.size ?: 0,
+                        clipCount = info.outputData.getInt(SplitExportWorker.KEY_PART_COUNT, 0)
+                            .takeIf { it > 0 } ?: (planOk?.clips?.size ?: 0),
                         firstUri = info.outputData.getString(SplitExportWorker.KEY_FIRST_URI) ?: "",
-                        savePath = info.outputData.getString(SplitExportWorker.KEY_SAVE_PATH) ?: ""
+                        savePath = info.outputData.getString(SplitExportWorker.KEY_SAVE_PATH) ?: "",
+                        oversized = info.outputData.getInt(SplitExportWorker.KEY_OVERSIZED, 0)
                     )
                     pendingWorkId = null
                     break
@@ -259,18 +290,30 @@ fun SplitterScreen(
     ) { /* progress is always visible in-app; the notification is a bonus */ }
 
     fun startExport() {
-        val ok = planOk ?: return
         val request = OneTimeWorkRequestBuilder<SplitExportWorker>()
             .setInputData(
-                workDataOf(
-                    SplitExportWorker.KEY_URI to uri.toString(),
-                    SplitExportWorker.KEY_MARKS to
-                        ok.clips.drop(1).map { it.startMs }.toLongArray(),
-                    SplitExportWorker.KEY_DURATION_MS to boundsMs,
-                    SplitExportWorker.KEY_BASE_NAME to baseName,
-                    SplitExportWorker.KEY_MODE to
-                        if (exactMode) SplitExportWorker.MODE_EXACT else SplitExportWorker.MODE_FAST
-                )
+                if (sizeMode) {
+                    workDataOf(
+                        SplitExportWorker.KEY_URI to uri.toString(),
+                        SplitExportWorker.KEY_SPLIT_MODE to SplitExportWorker.SPLIT_SIZE,
+                        SplitExportWorker.KEY_BUDGET_MB to effectiveMb.toFloat(),
+                        SplitExportWorker.KEY_DURATION_MS to boundsMs,
+                        SplitExportWorker.KEY_BASE_NAME to baseName,
+                        SplitExportWorker.KEY_MODE to SplitExportWorker.MODE_FAST
+                    )
+                } else {
+                    val ok = planOk ?: return
+                    workDataOf(
+                        SplitExportWorker.KEY_URI to uri.toString(),
+                        SplitExportWorker.KEY_MARKS to
+                            ok.clips.drop(1).map { it.startMs }.toLongArray(),
+                        SplitExportWorker.KEY_DURATION_MS to boundsMs,
+                        SplitExportWorker.KEY_BASE_NAME to baseName,
+                        SplitExportWorker.KEY_SPLIT_MODE to SplitExportWorker.SPLIT_MARKS,
+                        SplitExportWorker.KEY_MODE to
+                            if (exactMode) SplitExportWorker.MODE_EXACT else SplitExportWorker.MODE_FAST
+                    )
+                }
             )
             .build()
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -500,14 +543,46 @@ fun SplitterScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Selected: ${TimeFormat.timecode(planOk?.totalMs ?: 0L)} · " +
-                        "${planOk?.clips?.size ?: 0} Clips",
+                    if (sizeMode) {
+                        "≈${sizeParts.size} parts · ≤$effectiveMb MB each"
+                    } else {
+                        "Selected: ${TimeFormat.timecode(planOk?.totalMs ?: 0L)} · " +
+                            "${planOk?.clips?.size ?: 0} Clips"
+                    },
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
                     fontSize = 14.sp
                 )
             }
 
             Spacer(Modifier.height(14.dp))
+
+            // ---- split mode: By Marks / By Size (Phase 5) ----
+            Row(
+                Modifier.padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                ModePill(
+                    text = "By Marks",
+                    selected = !sizeMode,
+                    onClick = {
+                        sizeMode = false
+                        hint = null
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                ModePill(
+                    text = "By Size (MB)",
+                    selected = sizeMode,
+                    onClick = {
+                        sizeMode = true
+                        exactMode = false
+                        hint = null
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
 
             // ---- Fast / Exact toggle ----
             Row(
@@ -527,8 +602,12 @@ fun SplitterScreen(
                     text = "Exact (Frame cut)",
                     selected = exactMode,
                     onClick = {
-                        exactMode = true
-                        hint = null
+                        if (sizeMode) {
+                            hint = "By Size uses Fast stream-copy — no re-encode"
+                        } else {
+                            exactMode = true
+                            hint = null
+                        }
                     },
                     modifier = Modifier.weight(1f)
                 )
@@ -539,7 +618,7 @@ fun SplitterScreen(
                     color = CutlineColors.StatusAmber,
                     text = "Exact re-encodes every clip — slower, but cuts land on the exact frame."
                 )
-            } else if (snapWarning) {
+            } else if (snapWarning && !sizeMode) {
                 StatusRow(
                     color = CutlineColors.StatusAmber,
                     text = "Snapped to keyframe — Fast cuts start at the previous keyframe. " +
@@ -548,6 +627,29 @@ fun SplitterScreen(
             }
             hint?.let { message ->
                 StatusRow(color = CutlineColors.StatusAmber, text = message)
+            }
+            if (sizeMode) {
+                val oversizedParts = sizeParts.count { it.oversizedGop }
+                when {
+                    !sizePartsReady -> StatusRow(
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                        text = "Reading video samples…"
+                    )
+                    sizeParts.isEmpty() -> StatusRow(
+                        color = CutlineColors.StatusRed,
+                        text = "Couldn't read this video track for size splitting"
+                    )
+                    oversizedParts > 0 -> StatusRow(
+                        color = CutlineColors.StatusAmber,
+                        text = "≈${sizeParts.size} parts · ≤$effectiveMb MB target — " +
+                            "$oversizedParts segment(s) exceed it (cuts only at keyframes)"
+                    )
+                    else -> StatusRow(
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                        text = "≈${sizeParts.size} parts of ≤$effectiveMb MB each — " +
+                            "cuts land on keyframes, no re-encode"
+                    )
+                }
             }
             if (plan is SplitPlanner.PlanResult.TooShort) {
                 StatusRow(
@@ -559,33 +661,79 @@ fun SplitterScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // ---- quick marks: duration presets + equal parts ----
-            Text(
-                "Quick marks",
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier
-                    .padding(horizontal = 20.dp)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(15L, 30L, 60L, 90L).forEach { seconds ->
-                    QuickPill("${seconds}s") {
-                        if (boundsMs > 0) {
-                            applyMarks(SplitPlanner.intervalMarks(boundsMs, seconds * 1000L))
+            if (!sizeMode) {
+                // ---- quick marks: duration presets + equal parts ----
+                Text(
+                    "Quick marks",
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier
+                        .padding(horizontal = 20.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(15L, 30L, 60L, 90L).forEach { seconds ->
+                        QuickPill("${seconds}s") {
+                            if (boundsMs > 0) {
+                                applyMarks(SplitPlanner.intervalMarks(boundsMs, seconds * 1000L))
+                            }
                         }
                     }
+                    QuickPill("Custom…") { customDialog = true }
+                    QuickPill("Equal Parts…") { partsDialog = true }
                 }
-                QuickPill("Custom…") { customDialog = true }
-                QuickPill("Equal Parts…") { partsDialog = true }
+            } else {
+                // ---- part-size presets (Phase 5) ----
+                Text(
+                    "Part size",
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SplitPlanner.SizePreset.entries
+                        .filter { it != SplitPlanner.SizePreset.CUSTOM }
+                        .forEach { preset ->
+                            ModePill(
+                                text = preset.label,
+                                selected = sizePreset == preset,
+                                onClick = {
+                                    sizePreset = preset
+                                    hint = null
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    ModePill(
+                        text = "Custom",
+                        selected = sizePreset == SplitPlanner.SizePreset.CUSTOM,
+                        onClick = { sizeDialog = true },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (sizePreset == SplitPlanner.SizePreset.CUSTOM) {
+                    StatusRow(
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                        text = "Parts of about $customMb MB each (decimal MB)"
+                    )
+                }
+                StatusRow(
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    text = "16 MB parts fit WhatsApp's limit — actual sizes vary slightly by container."
+                )
             }
 
             Spacer(Modifier.height(14.dp))
 
+            if (!sizeMode) {
             // ---- filmstrip with draggable scissor marks ----
             Filmstrip(
                 thumbnails = thumbnails,
@@ -653,13 +801,19 @@ fun SplitterScreen(
                 }
             }
 
+            }
+
             Spacer(Modifier.height(16.dp))
 
             // ---- CTA / progress / result ----
             when (val state = exportUi) {
                 is ExportUi.Idle -> Button(
                     onClick = { startExport() },
-                    enabled = planOk != null && boundsMs > 0 && playerError == null,
+                    enabled = if (sizeMode) {
+                        sizePartsReady && sizeParts.isNotEmpty() && boundsMs > 0
+                    } else {
+                        planOk != null && boundsMs > 0 && playerError == null
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -674,7 +828,11 @@ fun SplitterScreen(
                 ) {
                     val count = planOk?.clips?.size ?: 0
                     Text(
-                        if (boundsMs > 0) "Split Video ($count Clips)" else "Reading video…",
+                        when {
+                            boundsMs <= 0L -> "Reading video…"
+                            sizeMode -> "Split Video (${sizeParts.size} parts ≤$effectiveMb MB)"
+                            else -> "Split Video ($count Clips)"
+                        },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -723,7 +881,22 @@ fun SplitterScreen(
                         color = CutlineColors.StatusGreen,
                         text = "✓ ${state.clipCount} clips saved → $location"
                     )
+                    if (state.oversized > 0) {
+                        StatusRow(
+                            color = CutlineColors.StatusAmber,
+                            text = "${state.oversized} segment(s) larger than the size limit — " +
+                                "cuts only happen at keyframes"
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            OpenFolder.open(
+                                context, state.firstUri,
+                                "Movies/Cutline/$baseName", "video/mp4"
+                            )
+                        }) {
+                            Text("Open Folder", color = CutlineColors.StatusGreen, fontSize = 13.sp)
+                        }
                         if (state.firstUri.isNotEmpty()) {
                             TextButton(onClick = {
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -783,6 +956,23 @@ fun SplitterScreen(
                 partsDialog = false
                 if (boundsMs > 0) {
                     applyMarks(SplitPlanner.equalPartsMarks(boundsMs, parts))
+                }
+            }
+        )
+    }
+    if (sizeDialog) {
+        NumberDialog(
+            title = "Custom part size",
+            label = "MB per part",
+            initialValue = customMb.toString(),
+            confirmText = "Apply",
+            onDismiss = { sizeDialog = false },
+            onConfirm = { mb ->
+                sizeDialog = false
+                if (mb > 0) {
+                    customMb = mb
+                    sizePreset = SplitPlanner.SizePreset.CUSTOM
+                    hint = null
                 }
             }
         )
@@ -1116,6 +1306,58 @@ private fun extractThumbnails(context: Context, uri: Uri, durationMs: Long): Lis
     } finally {
         runCatching { retriever.release() }
     }
+}
+
+/** Enumerates video samples (time/size/sync) for the By Size preview plan. */
+private fun enumerateVideoSamples(
+    context: Context,
+    uri: Uri,
+    boundsMs: Long
+): List<SplitPlanner.SampleInfo> {
+    val samples = mutableListOf<SplitPlanner.SampleInfo>()
+    try {
+        val pfd = context.contentResolver.openFileDescriptor(uri, "r") ?: return samples
+        pfd.use { fd ->
+            val extractor = MediaExtractor()
+            try {
+                extractor.setDataSource(fd.fileDescriptor)
+                var videoIdx = -1
+                for (i in 0 until extractor.trackCount) {
+                    val format = extractor.getTrackFormat(i)
+                    val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                    if (mime.startsWith("video/")) {
+                        videoIdx = i
+                        break
+                    }
+                }
+                if (videoIdx < 0) return samples
+                extractor.selectTrack(videoIdx)
+                val limitUs = boundsMs * 1000L
+                val scratch = java.nio.ByteBuffer.allocateDirect(4 * 1024 * 1024)
+                while (true) {
+                    val t = extractor.sampleTime
+                    if (t < 0 || t >= limitUs) break
+                    // getSampleSize() needs API 28; below that, measure by reading.
+                    val size = if (Build.VERSION.SDK_INT >= 28) {
+                        extractor.sampleSize.toInt()
+                    } else {
+                        extractor.readSampleData(scratch, 0).coerceAtLeast(0)
+                    }
+                    samples += SplitPlanner.SampleInfo(
+                        timeUs = t,
+                        sizeBytes = size,
+                        isSync = extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
+                    )
+                    if (!extractor.advance()) break
+                }
+            } finally {
+                extractor.release()
+            }
+        }
+    } catch (_: Exception) {
+        // Partial data still plans honestly.
+    }
+    return samples
 }
 
 private fun computeSnaps(context: Context, uri: Uri, marks: List<Long>): Map<Long, Long> {

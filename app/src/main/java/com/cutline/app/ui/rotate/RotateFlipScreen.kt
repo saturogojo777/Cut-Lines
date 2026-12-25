@@ -79,6 +79,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.RotateExportWorker
+import com.cutline.app.export.OpenFolder
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.rotate.RotatePlanner
 import com.cutline.core.split.SplitPlanner
@@ -91,7 +92,7 @@ import java.util.UUID
 private sealed interface RotateExportUi {
     data object Idle : RotateExportUi
     data class Running(val permille: Int) : RotateExportUi
-    data class Success(val savePath: String) : RotateExportUi
+    data class Success(val savePath: String, val firstUri: String = "") : RotateExportUi
     data class Failed(val message: String) : RotateExportUi
 }
 
@@ -212,7 +213,8 @@ fun RotateFlipScreen(
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
                     exportUi = RotateExportUi.Success(
-                        info.outputData.getString(RotateExportWorker.KEY_SAVE_PATH) ?: ""
+                        savePath = info.outputData.getString(RotateExportWorker.KEY_SAVE_PATH) ?: "",
+                        firstUri = info.outputData.getString(RotateExportWorker.KEY_FIRST_URI) ?: ""
                     )
                     pendingWorkId = null
                     break
@@ -473,6 +475,17 @@ fun RotateFlipScreen(
                         color = CutlineColors.StatusGreen,
                         text = "Saved to ${ui.savePath}"
                     )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            OpenFolder.open(
+                                context, ui.firstUri,
+                                ui.savePath.substringBeforeLast('/', ""),
+                                "video/mp4"
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Open Folder") }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { exportUi = RotateExportUi.Idle },

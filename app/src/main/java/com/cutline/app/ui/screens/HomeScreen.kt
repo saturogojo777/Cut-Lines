@@ -68,6 +68,7 @@ fun HomeScreen(
     onTrimmerPicked: (Uri, String) -> Unit,
     onRotatePicked: (Uri, String) -> Unit,
     onCropPicked: (Uri, String) -> Unit,
+    onAudioPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
@@ -116,6 +117,18 @@ fun HomeScreen(
     }
     fun openCropPicker() {
         pickMediaCrop.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+        )
+    }
+    val pickMediaAudio = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onAudioPicked(uri, displayName(context, uri))
+        }
+    }
+    fun openAudioPicker() {
+        pickMediaAudio.launch(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
@@ -243,6 +256,7 @@ fun HomeScreen(
                                     CutlineTool.TRIMMER -> openTrimmerPicker()
                                     CutlineTool.ROTATE -> openRotatePicker()
                                     CutlineTool.CROP -> openCropPicker()
+                                    CutlineTool.AUDIO -> openAudioPicker()
                                     else -> onToolClick(tool)
                                 }
                             },

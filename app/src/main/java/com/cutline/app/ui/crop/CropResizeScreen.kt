@@ -82,6 +82,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.CropExportWorker
+import com.cutline.app.export.OpenFolder
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.crop.CropPlanner
 import com.cutline.core.rotate.RotatePlanner
@@ -96,7 +97,7 @@ import kotlin.math.abs
 private sealed interface CropExportUi {
     data object Idle : CropExportUi
     data class Running(val permille: Int) : CropExportUi
-    data class Success(val savePath: String) : CropExportUi
+    data class Success(val savePath: String, val firstUri: String = "") : CropExportUi
     data class Failed(val message: String) : CropExportUi
 }
 
@@ -220,7 +221,8 @@ fun CropResizeScreen(
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
                     exportUi = CropExportUi.Success(
-                        info.outputData.getString(CropExportWorker.KEY_SAVE_PATH) ?: ""
+                        savePath = info.outputData.getString(CropExportWorker.KEY_SAVE_PATH) ?: "",
+                        firstUri = info.outputData.getString(CropExportWorker.KEY_FIRST_URI) ?: ""
                     )
                     pendingWorkId = null
                     break
@@ -540,6 +542,17 @@ fun CropResizeScreen(
                         color = CutlineColors.StatusGreen,
                         text = "Saved to ${ui.savePath}"
                     )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            OpenFolder.open(
+                                context, ui.firstUri,
+                                ui.savePath.substringBeforeLast('/', ""),
+                                "video/mp4"
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Open Folder") }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { exportUi = CropExportUi.Idle },

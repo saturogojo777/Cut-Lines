@@ -126,4 +126,117 @@ object SplitPlanner {
         val number = (index + 1).coerceAtLeast(1).toString().padStart(2, '0')
         return "${sanitizeBaseName(baseName)}_$number.$extension"
     }
+
+    // ------------------------------------------------------------ By Size (MB)
+
+    /** One elementary sample as enumerated by MediaExtractor (no decode needed). */
+    data class SampleInfo(val timeUs: Long, val sizeBytes: Int, val isSync: Boolean)
+
+    /**
+     * A byte-budget part covering samples in [startUs, endUs).
+     * [oversizedGop] is true when a single GOP alone exceeded the budget,
+     * so the part is unavoidably larger than the target — the UI warns.
+     */
+    data class SizePart(
+        val index: Int,
+        val startUs: Long,
+        val endUs: Long,
+        val bytes: Long,
+        val oversizedGop: Boolean
+    ) {
+        val startMs: Long get() = startUs / 1000L
+        val endMs: Long get() = endUs / 1000L
+        val durationMs: Long get() = endMs - startMs
+    }
+
+    enum class SizePreset(val mb: Int, val label: String) {
+        MB_16(16, "16 MB"),
+        MB_25(25, "25 MB"),
+        MB_50(50, "50 MB"),
+        CUSTOM(0, "Custom MB")
+    }
+
+    /** Decimal MB (1 MB = 1,000,000 bytes) — conservative vs WhatsApp's 16 MB limit. */
+    fun budgetBytes(mb: Int): Long = mb.coerceAtLeast(1).toLong() * 1_000_000L
+
+    /**
+     * Partitions [samples] into byte-budget parts that only cut at sync
+     * samples (keyframes): whole GOPs are packed while they fit the
+     * budget, so a part never ends mid-GOP and — apart from the
+     * oversized-GOP case and the min-clip merge below — never exceeds
+     * [budgetBytes] in sample bytes. Parts shorter than [minClipMs]
+     * merge forward (a tiny tail merges backward) so no clip is tiny.
+     * Returns empty when there is nothing safe to cut.
+     */
+    fun planBySize(
+        samples: List<SampleInfo>,
+        budgetBytes: Long,
+        durationUs: Long,
+        minClipMs: Long = MIN_CLIP_MS
+    ): List<SizePart> {
+        if (samples.isEmpty() || budgetBytes <= 0L || durationUs <= 0L) return emptyList()
+        val inRange = samples.filter { it.timeUs in 0 until durationUs }
+        if (inRange.isEmpty()) return emptyList()
+
+        // GOPs: maximal runs starting at a sync sample (sample 0 always starts one).
+        data class Gop(val startUs: Long, val endUs: Long, val bytes: Long)
+        val gops = mutableListOf<Gop>()
+        var gopStart = 0
+        var gopBytes = 0L
+        for (i in inRange.indices) {
+            val s = inRange[i]
+            if (i > 0 && s.isSync) {
+                gops += Gop(inRange[gopStart].timeUs, s.timeUs, gopBytes)
+                gopStart = i
+                gopBytes = 0L
+            }
+            gopBytes += s.sizeBytes.coerceAtLeast(0)
+        }
+        gops += Gop(inRange[gopStart].timeUs, durationUs, gopBytes)
+        if (gops.isEmpty()) return emptyList()
+
+        // Greedy pack whole GOPs under the budget.
+        class Raw(var startUs: Long, var endUs: Long, var bytes: Long, var oversized: Boolean)
+        val raw = mutableListOf<Raw>()
+        var cur: Raw? = null
+        for (gop in gops) {
+            val c = cur
+            if (c == null) {
+                cur = Raw(gop.startUs, gop.endUs, gop.bytes, gop.bytes > budgetBytes)
+            } else if (c.bytes + gop.bytes <= budgetBytes) {
+                c.endUs = gop.endUs
+                c.bytes += gop.bytes
+            } else {
+                raw += c
+                cur = Raw(gop.startUs, gop.endUs, gop.bytes, gop.bytes > budgetBytes)
+            }
+        }
+        cur?.let { raw += it }
+        if (raw.isEmpty()) return emptyList()
+
+        // Min-clip merge: a tiny part absorbs the next one; a tiny tail folds back.
+        val minUs = minClipMs * 1000L
+        val merged = mutableListOf<Raw>()
+        for (part in raw) {
+            val last = merged.lastOrNull()
+            if (last != null && (last.endUs - last.startUs) < minUs) {
+                last.endUs = part.endUs
+                last.bytes += part.bytes
+                last.oversized = last.oversized || part.oversized
+            } else {
+                merged += part
+            }
+        }
+        if (merged.size > 1) {
+            val tail = merged.last()
+            if (tail.endUs - tail.startUs < minUs) {
+                val prev = merged[merged.lastIndex - 1]
+                prev.endUs = tail.endUs
+                prev.bytes += tail.bytes
+                prev.oversized = prev.oversized || tail.oversized
+                merged.removeAt(merged.lastIndex)
+            }
+        }
+        return merged.mapIndexed { i, p -> SizePart(i, p.startUs, p.endUs, p.bytes, p.oversized) }
+    }
 }
