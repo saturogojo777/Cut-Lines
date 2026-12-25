@@ -35,14 +35,7 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
   });
   console.log(diag.join('\n'));
 
-  const shots = [
-    ['theme-emerald', 'theme1-emerald.png'],
-    ['theme-mono', 'theme2-mono.png'],
-    ['theme-violet', 'theme3-violet.png'],
-    ['theme-sand', 'theme4-sand.png'],
-    ['theme-teal', 'theme5-teal.png'],
-    ['theme-amber', 'theme6-amber.png']
-  ];
+  const shots = [['theme-sand', 'theme4-sand.png']];
   for (const [cls, file] of shots) {
     const el = await page.$('.' + cls);
     await el.screenshot({ path: dir + '/' + file });
