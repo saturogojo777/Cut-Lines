@@ -125,8 +125,8 @@ class MergeExportWorker(
             )
 
             tempDir.mkdirs()
-            val baseName = MergePlanner.mergedBaseName(names.firstOrElse("video"))
-            val displayName = MergePlanner.outputFileName(names.firstOrElse("video"))
+            val baseName = MergePlanner.mergedBaseName(names.firstOrNull() ?: "video")
+            val displayName = MergePlanner.outputFileName(names.firstOrNull() ?: "video")
             val tempFile = File(tempDir, displayName)
 
             var lastAnnounced = -1

@@ -101,10 +101,11 @@ class MergePlannerTest {
         val same = MergePlanner.resolveOutputSize(small, ResolutionPreset.P1080)
         assertEquals(1280, same.width)
         assertEquals(720, same.height)
-        // portrait fits the 720p box by height
+        // portrait fits the landscape 720p box preserving aspect:
+        // scale = 720/1280 = 0.5625 -> 404x720 (width even-floored)
         val portrait = listOf(clip(w = 720, h = 1280))
         val fitted = MergePlanner.resolveOutputSize(portrait, ResolutionPreset.P720)
-        assertEquals(720, fitted.width)
+        assertEquals(404, fitted.width)
         assertEquals(720, fitted.height)
     }
 
