@@ -424,12 +424,19 @@ class SplitExportWorker(
             if (videoIdx < 0) return samples
             ex.selectTrack(videoIdx)
             val limitUs = boundsMs * 1000L
+            val scratch = java.nio.ByteBuffer.allocateDirect(4 * 1024 * 1024)
             while (true) {
                 val t = ex.sampleTime
                 if (t < 0 || t >= limitUs) break
+                // getSampleSize() needs API 28; below that, measure by reading.
+                val size = if (Build.VERSION.SDK_INT >= 28) {
+                    ex.sampleSize
+                } else {
+                    ex.readSampleData(scratch, 0).coerceAtLeast(0)
+                }
                 samples += SplitPlanner.SampleInfo(
                     timeUs = t,
-                    sizeBytes = ex.sampleSize.toInt(),
+                    sizeBytes = size,
                     isSync = ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
                 )
                 if (!ex.advance()) break

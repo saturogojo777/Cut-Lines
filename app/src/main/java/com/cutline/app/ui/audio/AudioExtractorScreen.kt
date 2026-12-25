@@ -1,6 +1,7 @@
 package com.cutline.app.ui.audio
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -71,6 +72,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -105,7 +107,10 @@ private sealed interface AudioExportUi {
  * AAC, `.wav` decode fallback, MP3 clearly planned) → foreground WorkManager
  * extraction. The original video is never touched.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+// @OptIn satisfies the Kotlin compiler; lint's UnsafeOptInUsageError detector
+// false-flags the @OptIn line itself, hence the targeted suppression (same as Splitter).
+@SuppressLint("UnsafeOptInUsageError")
+@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
 @Composable
 fun AudioExtractorScreen(
     uri: Uri,

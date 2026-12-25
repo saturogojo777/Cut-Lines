@@ -1333,12 +1333,19 @@ private fun enumerateVideoSamples(
                 if (videoIdx < 0) return samples
                 extractor.selectTrack(videoIdx)
                 val limitUs = boundsMs * 1000L
+                val scratch = java.nio.ByteBuffer.allocateDirect(4 * 1024 * 1024)
                 while (true) {
                     val t = extractor.sampleTime
                     if (t < 0 || t >= limitUs) break
+                    // getSampleSize() needs API 28; below that, measure by reading.
+                    val size = if (Build.VERSION.SDK_INT >= 28) {
+                        extractor.sampleSize
+                    } else {
+                        extractor.readSampleData(scratch, 0).coerceAtLeast(0)
+                    }
                     samples += SplitPlanner.SampleInfo(
                         timeUs = t,
-                        sizeBytes = extractor.sampleSize.toInt(),
+                        sizeBytes = size,
                         isSync = extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
                     )
                     if (!extractor.advance()) break
