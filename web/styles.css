@@ -671,6 +671,69 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
 }
 
+/* ---------- Trimmer (Phase 2) ---------- */
+.tm-dims {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 56px;
+  pointer-events: none;
+}
+.tm-dim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+#tmDimL { left: 0; width: 0; }
+#tmDimR { right: 0; width: 0; }
+.tm-handle { top: 12px; }
+.tm-times {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tm-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tm-field input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.tm-field input:focus { outline: 2px solid var(--text); outline-offset: 1px; }
+.tm-fmt {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tm-steps { margin-top: 12px; }
+.tm-step-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+.tm-step-row .outlined-btn { padding: 10px; font-size: 13px; }
+.tm-step-label {
+  width: 44px;
+  flex: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 @media (max-width: 360px) {
   .sp-time { min-width: 104px; font-size: 12px; }
   .sp-big { font-size: 30px; }

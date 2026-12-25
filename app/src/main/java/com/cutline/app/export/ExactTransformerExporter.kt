@@ -1,0 +1,173 @@
+package com.cutline.app.export
+
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.HandlerThread
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.ExperimentalApi
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
+import androidx.media3.transformer.Transformer
+import com.cutline.core.trim.TrimPlanner.TrimRange
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.coroutines.CoroutineContext
+
+/**
+ * Media3 Transformer (1.11.1) Exact exporter — frame-accurate re-encode.
+ *
+ * Threading (see research/trimmer-oss-audit.md §1): Transformer is bound to a
+ * Looper via `Builder.setLooper(...)`; building it on a WorkManager thread
+ * would silently fall back to the **main** Looper. We therefore run every
+ * Transformer call (build/start/getProgress/cancel) on a dedicated
+ * [HandlerThread] Looper and bridge its listener callbacks back into
+ * coroutines. Progress is polled on that Looper every [POLL_MS]; a stall
+ * watchdog cancels exports that stop making progress (androidx/media #3357
+ * class of VFR stalls) instead of hanging forever.
+ *
+ * Trim mode: `experimentalSetTrimOptimizationEnabled(true)` (auto-fallback to
+ * full re-encode when stitching fails). MP4 edit-list trimming stays OFF —
+ * it throws IllegalStateException when its preconditions aren't met.
+ */
+@OptIn(ExperimentalApi::class, UnstableApi::class)
+class ExactTransformerExporter(private val context: Context) {
+
+    /**
+     * Exports each range in [ranges] to the matching file in [outputFiles]
+     * (single-item compositions, sequential). Returns false when [isCancelled]
+     * stopped the run. Throws [ExactExportException] on failure/stall.
+     * [onProgress] receives overall permille 0..1000 across all ranges.
+     */
+    suspend fun exportRanges(
+        uri: Uri,
+        ranges: List<TrimRange>,
+        outputFiles: List<File>,
+        onProgress: suspend (permille: Int) -> Unit,
+        isCancelled: () -> Boolean
+    ): Boolean {
+        require(ranges.size == outputFiles.size) { "ranges/outputFiles size mismatch" }
+        if (ranges.isEmpty()) return true
+
+        val thread = HandlerThread(THREAD_NAME).apply { start() }
+        val looper = thread.looper
+        val handler = Handler(looper)
+        val dispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                handler.post(block)
+            }
+        }
+        try {
+            val totalMs = ranges.sumOf { it.durationMs }.coerceAtLeast(1L)
+            var completedMs = 0L
+            for (index in ranges.indices) {
+                if (isCancelled()) return false
+                val range = ranges[index]
+                val output = outputFiles[index]
+
+                val done = CompletableDeferred<Unit>()
+                val listener = object : Transformer.Listener {
+                    override fun onCompleted(
+                        composition: Composition,
+                        exportResult: ExportResult
+                    ) {
+                        done.complete(Unit)
+                    }
+
+                    override fun onError(
+                        composition: Composition,
+                        exportResult: ExportResult,
+                        exportException: ExportException
+                    ) {
+                        done.completeExceptionally(
+                            ExactExportException(
+                                exportException.message
+                                    ?: "Exact export failed — the video may use an unsupported codec"
+                            )
+                        )
+                    }
+                }
+
+                val transformer = withContext(dispatcher) {
+                    Transformer.Builder(context)
+                        .setLooper(looper)
+                        .addListener(listener)
+                        .experimentalSetTrimOptimizationEnabled(true)
+                        .build()
+                }
+                val mediaItem = MediaItem.Builder()
+                    .setUri(uri)
+                    .setClippingConfiguration(
+                        MediaItem.ClippingConfiguration.Builder()
+                            .setStartPositionMs(range.startMs)
+                            .setEndPositionMs(range.endMs)
+                            .build()
+                    )
+                    .build()
+                val editedItem = EditedMediaItem.Builder(mediaItem).build()
+                withContext(dispatcher) {
+                    transformer.start(editedItem, output.absolutePath)
+                }
+
+                val holder = ProgressHolder()
+                var lastPercent = -1
+                var lastChangeAt = System.currentTimeMillis()
+                while (!done.isCompleted) {
+                    if (isCancelled()) {
+                        withContext(dispatcher) {
+                            runCatching { transformer.cancel() }
+                        }
+                        return false
+                    }
+                    val percent = withContext(dispatcher) {
+                        val state = transformer.getProgress(holder)
+                        if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
+                            holder.progress
+                        } else {
+                            lastPercent.coerceAtLeast(0)
+                        }
+                    }
+                    val now = System.currentTimeMillis()
+                    if (percent != lastPercent) {
+                        lastPercent = percent
+                        lastChangeAt = now
+                    } else if (now - lastChangeAt > STALL_TIMEOUT_MS) {
+                        withContext(dispatcher) {
+                            runCatching { transformer.cancel() }
+                        }
+                        throw ExactExportException(
+                            "Exact export stalled — this video may use variable frame rate. " +
+                                "Try Fast mode for this file."
+                        )
+                    }
+                    val inRangeMs = range.durationMs * percent.coerceIn(0, 100) / 100
+                    val overall = (((completedMs + inRangeMs) * 1000L) / totalMs)
+                        .toInt().coerceIn(0, 1000)
+                    onProgress(overall)
+                    delay(POLL_MS)
+                }
+                done.await() // rethrows ExactExportException from onError
+
+                completedMs += range.durationMs
+                val overall = ((completedMs * 1000L) / totalMs).toInt().coerceIn(0, 1000)
+                onProgress(overall)
+            }
+            return true
+        } finally {
+            runCatching { looper.quitSafely() }
+        }
+    }
+
+    private companion object {
+        const val THREAD_NAME = "cutline-exact-export"
+        const val POLL_MS = 300L
+        const val STALL_TIMEOUT_MS = 180_000L
+    }
+}

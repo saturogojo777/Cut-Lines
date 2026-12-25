@@ -125,6 +125,79 @@
     return pad(minutes) + ":" + pad(seconds) + "." + pad(centis);
   }
 
+  /* ---- Trim planning rules (mirror TrimPlanner.kt) ---- */
+  function timecodeMs(ms) {
+    var total = Math.max(0, Math.round(ms));
+    var minutes = Math.floor(total / 60000);
+    var seconds = Math.floor((total % 60000) / 1000);
+    var millis = total % 1000;
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function pad3(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
+    return pad2(minutes) + ":" + pad2(seconds) + "." + pad3(millis);
+  }
+
+  function planTrim(duration, startMs, endMs) {
+    if (!(duration > 0)) return { ok: false, reason: "Video duration is not available yet" };
+    if (duration < MIN_CLIP_MS) return { ok: false, reason: "Video is too short to trim" };
+    var start = Math.max(0, Math.min(duration, Math.round(startMs)));
+    var end = Math.max(0, Math.min(duration, Math.round(endMs)));
+    if (end <= start) return { ok: false, reason: "End must be after Start" };
+    if (end - start < MIN_CLIP_MS) {
+      return { ok: false, reason: "Selection is under 0.5s — widen the range" };
+    }
+    return { ok: true, startMs: start, endMs: end };
+  }
+
+  function moveStart(endMs, newStartMs) {
+    var latest = Math.max(0, endMs - MIN_CLIP_MS);
+    return Math.max(0, Math.min(latest, Math.round(newStartMs)));
+  }
+
+  function moveEnd(startMs, durationMs, newEndMs) {
+    var earliest = Math.min(durationMs, startMs + MIN_CLIP_MS);
+    var latest = Math.max(durationMs, earliest);
+    return Math.max(earliest, Math.min(latest, Math.round(newEndMs)));
+  }
+
+  /* Parses MM:SS.mmm / HH:MM:SS.mmm / MM:SS / bare seconds. Returns ms or null. */
+  function parseTimecode(text) {
+    var cleaned = String(text || "").trim();
+    if (!cleaned || cleaned.charAt(0) === "-") return null;
+    var parts = cleaned.split(":");
+    if (parts.length > 3) return null;
+    var last = parts[parts.length - 1];
+    var millis = 0;
+    var sepIndex = -1;
+    for (var s = 0; s < last.length; s++) {
+      if (last.charAt(s) === "." || last.charAt(s) === ",") { sepIndex = s; break; }
+    }
+    if (sepIndex >= 0) {
+      var frac = last.slice(sepIndex + 1);
+      if (!frac || frac.length > 3 || !/^[0-9]+$/.test(frac)) return null;
+      millis = parseInt((frac + "000").slice(0, 3), 10);
+      last = last.slice(0, sepIndex);
+      if (!last) return null;
+    }
+    var numbers = [];
+    for (var i = 0; i < parts.length - 1; i++) numbers.push(parts[i]);
+    numbers.push(last);
+    for (var j = 0; j < numbers.length; j++) {
+      if (!/^[0-9]+$/.test(numbers[j])) return null;
+    }
+    var values = numbers.map(function (n) { return parseInt(n, 10); });
+    var totalSeconds;
+    if (values.length === 1) {
+      totalSeconds = values[0];
+    } else if (values.length === 2) {
+      if (values[1] > 59) return null;
+      totalSeconds = values[0] * 60 + values[1];
+    } else {
+      if (values[1] > 59 || values[2] > 59) return null;
+      totalSeconds = values[0] * 3600 + values[1] * 60 + values[2];
+    }
+    return totalSeconds * 1000 + millis;
+  }
+
   /* ---- Placeholder panel (honest, never fake) ---- */
   var panel = document.getElementById("panel");
   var panelTitle = document.getElementById("panelTitle");
@@ -153,6 +226,7 @@
   panelBack.addEventListener("click", closePanel);
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !panel.hidden) closePanel();
+    if (event.key === "Escape" && !document.getElementById("trimmer").hidden) closeTrimmer();
   });
 
   /* ---- Splitter screen (local <input type=file> preview, zero uploads) ---- */
@@ -176,7 +250,8 @@
     marks: [],
     objectUrl: null,
     scrubbing: false,
-    hintTimer: 0
+    hintTimer: 0,
+    mode: "fast"
   };
 
   function showHint(text, isWarning) {
@@ -435,12 +510,20 @@
   });
 
   /* toggle + quick marks + actions */
-  document.getElementById("spFast").addEventListener("click", function () {
-    spHint.hidden = true;
-  });
-  document.getElementById("spExact").addEventListener("click", function () {
-    showHint("Exact frame cuts arrive with Phase 2", false);
-  });
+  var spFastBtn = document.getElementById("spFast");
+  var spExactBtn = document.getElementById("spExact");
+  function setSplitterMode(mode) {
+    state.mode = mode;
+    spFastBtn.classList.toggle("selected", mode === "fast");
+    spExactBtn.classList.toggle("selected", mode === "exact");
+    if (mode === "exact") {
+      showHint("Exact re-encodes every clip — slower, but cuts land on the exact frame.", false);
+    } else {
+      spHint.hidden = true;
+    }
+  }
+  spFastBtn.addEventListener("click", function () { setSplitterMode("fast"); });
+  spExactBtn.addEventListener("click", function () { setSplitterMode("exact"); });
 
   document.querySelectorAll(".quick-pill[data-interval]").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -480,15 +563,328 @@
     var p = currentPlan();
     if (!p.ok) { showHint(p.reason, true); return; }
     spExportNote.hidden = false;
-    spExportNote.textContent =
-      "Export runs in the Android app — this site previews locally and never uploads your video (Phase 1).";
+    spExportNote.textContent = state.mode === "exact"
+      ? "Exact export runs in the Android app — frame-accurate re-encode. This site previews locally and never uploads your video."
+      : "Fast export runs in the Android app — stream copy, no re-encode. This site previews locally and never uploads your video.";
   });
 
-  /* ---- file picking (shared by Choose Video + Splitter tool) ---- */
+  /* ---- Trimmer screen (Phase 2 — local preview twin of TrimmerScreen.kt) ---- */
+  var trimmer = document.getElementById("trimmer");
+  var tmVideo = document.getElementById("tmVideo");
+  var tmRes = document.getElementById("tmRes");
+  var tmPlay = document.getElementById("tmPlay");
+  var tmScrub = document.getElementById("tmScrub");
+  var tmTime = document.getElementById("tmTime");
+  var tmPos = document.getElementById("tmPos");
+  var tmDur = document.getElementById("tmDur");
+  var tmThumbs = document.getElementById("tmThumbs");
+  var tmStrip = document.getElementById("tmStrip");
+  var tmDimL = document.getElementById("tmDimL");
+  var tmDimR = document.getElementById("tmDimR");
+  var tmHandleStart = document.getElementById("tmHandleStart");
+  var tmHandleEnd = document.getElementById("tmHandleEnd");
+  var tmStartText = document.getElementById("tmStartText");
+  var tmEndText = document.getElementById("tmEndText");
+  var tmHint = document.getElementById("tmHint");
+  var tmModeNote = document.getElementById("tmModeNote");
+  var tmCta = document.getElementById("tmCta");
+  var tmNote = document.getElementById("tmNote");
+  var tmBack = document.getElementById("tmBack");
+  var tmFastBtn = document.getElementById("tmFast");
+  var tmExactBtn = document.getElementById("tmExact");
+
+  var FRAME_MS = 33; /* ~30fps fallback, mirrors TrimPlanner.DEFAULT_FPS */
+
+  var tm = {
+    bounds: 0,
+    start: 0,
+    end: 0,
+    objectUrl: null,
+    scrubbing: false,
+    hintTimer: 0,
+    mode: "fast"
+  };
+
+  function showTmHint(text, isWarning) {
+    tmHint.hidden = false;
+    tmHint.textContent = text;
+    tmHint.classList.toggle("error", !!isWarning);
+    window.clearTimeout(tm.hintTimer);
+    tm.hintTimer = window.setTimeout(function () { tmHint.hidden = true; }, 5000);
+  }
+
+  function tmPlan() {
+    return planTrim(tm.bounds, tm.start, tm.end);
+  }
+
+  function tmRenderTicks() {
+    var d = tm.bounds;
+    var values = d > 0 ? [0, Math.floor(d / 3), Math.floor((d * 2) / 3), d] : [0, 0, 0, 0];
+    ["tmTick0", "tmTick1", "tmTick2", "tmTick3"].forEach(function (id, i) {
+      document.getElementById(id).textContent = timecodeMs(values[i]);
+    });
+  }
+
+  function tmRender() {
+    if (tm.bounds > 0) {
+      var sf = (tm.start / tm.bounds) * 100;
+      var ef = (tm.end / tm.bounds) * 100;
+      tmHandleStart.style.left = sf + "%";
+      tmHandleEnd.style.left = ef + "%";
+      tmDimL.style.width = sf + "%";
+      tmDimR.style.left = ef + "%";
+      tmDimR.style.width = (100 - ef) + "%";
+    }
+    tmStartText.value = timecodeMs(tm.start);
+    tmEndText.value = timecodeMs(tm.end);
+    var p = tmPlan();
+    tmDur.textContent = p.ok
+      ? "Clip " + timecodeMs(p.endMs - p.startMs) + " of " + timecodeMs(tm.bounds)
+      : "Clip 00:00.000";
+    tmCta.textContent = tm.bounds > 0 ? "Trim Video" : "Reading video…";
+    tmCta.disabled = !p.ok;
+    tmRenderTicks();
+  }
+
+  function tmSeek(ms) {
+    if (tm.bounds > 0) {
+      tmVideo.currentTime = Math.max(0, Math.min(tm.bounds, ms)) / 1000;
+    }
+  }
+
+  function attachTrimDrag(handle, isStart) {
+    var dragging = false;
+    handle.addEventListener("pointerdown", function (event) {
+      dragging = true;
+      try { handle.setPointerCapture(event.pointerId); } catch (e) { /* noop */ }
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    handle.addEventListener("pointermove", function (event) {
+      if (!dragging || !(tm.bounds > 0)) return;
+      var rect = tmStrip.getBoundingClientRect();
+      var target = Math.round(((event.clientX - rect.left) / rect.width) * tm.bounds);
+      if (isStart) {
+        tm.start = moveStart(tm.end, target);
+      } else {
+        tm.end = moveEnd(tm.start, tm.bounds, target);
+      }
+      tmRender();
+    });
+    function stop(event) {
+      if (!dragging) return;
+      dragging = false;
+      try { handle.releasePointerCapture(event.pointerId); } catch (e) { /* released */ }
+      tmSeek(isStart ? tm.start : tm.end);
+    }
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  }
+  attachTrimDrag(tmHandleStart, true);
+  attachTrimDrag(tmHandleEnd, false);
+
+  tmStrip.addEventListener("pointerdown", function (event) {
+    if (event.target.closest(".tm-handle")) return;
+    var rect = tmStrip.getBoundingClientRect();
+    var fraction = (event.clientX - rect.left) / rect.width;
+    if (tm.bounds > 0) tmSeek(fraction * tm.bounds);
+  });
+
+  tmStartText.addEventListener("change", function () {
+    var parsed = parseTimecode(tmStartText.value);
+    if (parsed === null) {
+      showTmHint("Start: use MM:SS.mmm", true);
+      tmStartText.value = timecodeMs(tm.start);
+      return;
+    }
+    tm.start = moveStart(tm.end, parsed);
+    tmRender();
+    tmSeek(tm.start);
+  });
+  tmEndText.addEventListener("change", function () {
+    var parsed = parseTimecode(tmEndText.value);
+    if (parsed === null) {
+      showTmHint("End: use MM:SS.mmm", true);
+      tmEndText.value = timecodeMs(tm.end);
+      return;
+    }
+    tm.end = moveEnd(tm.start, tm.bounds, parsed);
+    tmRender();
+    tmSeek(tm.end);
+  });
+
+  document.getElementById("tmStartMinus").addEventListener("click", function () {
+    tm.start = moveStart(tm.end, tm.start - FRAME_MS);
+    tmRender(); tmSeek(tm.start);
+  });
+  document.getElementById("tmStartPlus").addEventListener("click", function () {
+    tm.start = moveStart(tm.end, tm.start + FRAME_MS);
+    tmRender(); tmSeek(tm.start);
+  });
+  document.getElementById("tmEndMinus").addEventListener("click", function () {
+    tm.end = moveEnd(tm.start, tm.bounds, tm.end - FRAME_MS);
+    tmRender(); tmSeek(tm.end);
+  });
+  document.getElementById("tmEndPlus").addEventListener("click", function () {
+    tm.end = moveEnd(tm.start, tm.bounds, tm.end + FRAME_MS);
+    tmRender(); tmSeek(tm.end);
+  });
+
+  function setTrimmerMode(mode) {
+    tm.mode = mode;
+    tmFastBtn.classList.toggle("selected", mode === "fast");
+    tmExactBtn.classList.toggle("selected", mode === "exact");
+    if (mode === "exact") {
+      tmModeNote.hidden = false;
+      tmModeNote.textContent =
+        "Exact re-encodes the clip — slower, but cuts on the exact frame you picked.";
+    } else {
+      tmModeNote.hidden = true;
+    }
+  }
+  tmFastBtn.addEventListener("click", function () { setTrimmerMode("fast"); });
+  tmExactBtn.addEventListener("click", function () { setTrimmerMode("exact"); });
+
+  function openTrimmer(file) {
+    if (tm.objectUrl) URL.revokeObjectURL(tm.objectUrl);
+    tm.objectUrl = URL.createObjectURL(file);
+    tm.bounds = 0;
+    tm.start = 0;
+    tm.end = 0;
+    tmNote.hidden = true;
+    tmHint.hidden = true;
+    tmVideo.src = tm.objectUrl;
+    app.hidden = true;
+    trimmer.hidden = false;
+    window.requestAnimationFrame(function () {
+      trimmer.classList.add("open");
+    });
+    tmBack.focus();
+
+    tmVideo.onloadedmetadata = function () {
+      tm.bounds = Math.round(tmVideo.duration * 1000);
+      tm.start = 0;
+      tm.end = tm.bounds;
+      if (tmVideo.videoHeight > 0) {
+        tmRes.hidden = false;
+        tmRes.textContent = tmVideo.videoHeight + "p";
+      } else {
+        tmRes.hidden = true;
+      }
+      tmRender();
+      generateTmThumbnails();
+    };
+    tmVideo.onerror = function () {
+      showTmHint("Can't play this video in the browser", true);
+    };
+  }
+
+  function closeTrimmer() {
+    tmVideo.pause();
+    trimmer.classList.remove("open");
+    window.setTimeout(function () {
+      trimmer.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      if (tm.objectUrl) {
+        URL.revokeObjectURL(tm.objectUrl);
+        tm.objectUrl = null;
+        tmVideo.removeAttribute("src");
+        tmVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeTrimmer — hoisted function. */
+
+  function generateTmThumbnails() {
+    tmThumbs.innerHTML = "";
+    var duration = tmVideo.duration;
+    if (!(duration > 0)) return;
+    var index = 0;
+
+    function grab() {
+      if (index >= THUMB_COUNT) {
+        tmVideo.currentTime = 0;
+        return;
+      }
+      tmVideo.currentTime = Math.min(duration - 0.05, (duration * index) / THUMB_COUNT);
+    }
+    tmVideo.onseeked = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = 160;
+      canvas.height = 90;
+      var ctx = canvas.getContext("2d");
+      try {
+        ctx.drawImage(tmVideo, 0, 0, 160, 90);
+        var img = document.createElement("img");
+        img.src = canvas.toDataURL("image/jpeg", 0.7);
+        img.alt = "";
+        tmThumbs.appendChild(img);
+      } catch (e) { /* tainted canvas — skip thumb */ }
+      index++;
+      grab();
+    };
+    grab();
+  }
+
+  tmPlay.addEventListener("click", function () {
+    if (tmVideo.paused) tmVideo.play();
+    else tmVideo.pause();
+  });
+  tmVideo.addEventListener("play", function () { tmPlay.classList.add("playing"); });
+  tmVideo.addEventListener("pause", function () { tmPlay.classList.remove("playing"); });
+
+  tmScrub.addEventListener("input", function () {
+    tm.scrubbing = true;
+    if (tm.bounds > 0) {
+      var ms = (Number(tmScrub.value) / 1000) * tm.bounds;
+      tmPos.textContent = timecodeMs(ms);
+      tmTime.textContent = timecodeMs(ms) + " / " + timecodeMs(tm.bounds);
+    }
+  });
+  tmScrub.addEventListener("change", function () {
+    if (tm.bounds > 0) {
+      tmVideo.currentTime = (Number(tmScrub.value) / 1000) * tm.bounds;
+    }
+    tm.scrubbing = false;
+  });
+
+  (function tmTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!trimmer.hidden && tm.bounds > 0 && !tm.scrubbing) {
+        var ms = tmVideo.currentTime * 1000;
+        tmScrub.value = String(Math.round((ms / tm.bounds) * 1000));
+        tmPos.textContent = timecodeMs(ms);
+        tmTime.textContent = timecodeMs(ms) + " / " + timecodeMs(tm.bounds);
+      }
+      tmTickLoop();
+    });
+  })();
+
+  tmBack.addEventListener("click", closeTrimmer);
+
+  tmCta.addEventListener("click", function () {
+    var p = tmPlan();
+    if (!p.ok) { showTmHint(p.reason, true); return; }
+    tmNote.hidden = false;
+    tmNote.textContent = tm.mode === "exact"
+      ? "Exact export runs in the Android app — frame-accurate re-encode. This site previews locally and never uploads your video."
+      : "Fast export runs in the Android app — stream copy, no re-encode. This site previews locally and never uploads your video.";
+  });
+
+  /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
 
-  function openPicker() { fileInput.click(); }
+  var pickerTarget = "splitter";
+  function openPicker() {
+    pickerTarget = "splitter";
+    fileInput.click();
+  }
+  function openTrimmerPicker() {
+    pickerTarget = "trimmer";
+    fileInput.click();
+  }
   chooseCard.addEventListener("click", openPicker);
   chooseCard.addEventListener("keydown", function (event) {
     if (event.key === "Enter" || event.key === " ") {
@@ -500,11 +896,12 @@
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0];
     if (!file) return;
-    openSplitter(file);
+    if (pickerTarget === "trimmer") openTrimmer(file);
+    else openSplitter(file);
     fileInput.value = "";
   });
 
-  /* ---- tool grid: Splitter opens the picker; the rest are honest placeholders ---- */
+  /* ---- tool grid: Splitter/Trimmer open the picker; the rest are honest placeholders ---- */
   var grid = document.getElementById("grid");
   grid.addEventListener("click", function (event) {
     var button = event.target.closest(".tool");
@@ -512,6 +909,10 @@
     var tool = button.getAttribute("data-tool");
     if (tool === "Splitter") {
       openPicker();
+      return;
+    }
+    if (tool === "Trimmer") {
+      openTrimmerPicker();
       return;
     }
     openPanel(
