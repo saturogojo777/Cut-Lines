@@ -1,5 +1,6 @@
 package com.cutline.app.export
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -37,6 +38,10 @@ import kotlin.coroutines.CoroutineContext
  * full re-encode when stitching fails). MP4 edit-list trimming stays OFF —
  * it throws IllegalStateException when its preconditions aren't met.
  */
+// Lint's UnsafeOptInUsageError detector needs the suppression on each
+// declaration that touches unstable APIs (class-level @OptIn alone is
+// flagged) — same pattern as SplitterScreen's PlayerView usage.
+@SuppressLint("UnsafeOptInUsageError")
 @OptIn(ExperimentalApi::class, UnstableApi::class)
 class ExactTransformerExporter(private val context: Context) {
 
@@ -46,6 +51,8 @@ class ExactTransformerExporter(private val context: Context) {
      * stopped the run. Throws [ExactExportException] on failure/stall.
      * [onProgress] receives overall permille 0..1000 across all ranges.
      */
+    @SuppressLint("UnsafeOptInUsageError")
+    @OptIn(ExperimentalApi::class, UnstableApi::class)
     suspend fun exportRanges(
         uri: Uri,
         ranges: List<TrimRange>,
