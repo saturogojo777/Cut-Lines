@@ -213,7 +213,10 @@ fun SplitterScreen(
         val id = pendingWorkId ?: return@LaunchedEffect
         val workManager = WorkManager.getInstance(context)
         while (true) {
-            val info = withContext(Dispatchers.IO) { workManager.getWorkInfoById(id) } ?: break
+            // getWorkInfoById returns a ListenableFuture<WorkInfo> — unwrap to the WorkInfo snapshot.
+            val info: WorkInfo? = withContext(Dispatchers.IO) {
+                workManager.getWorkInfoById(id).get()
+            } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
                     exportUi = ExportUi.Success(
