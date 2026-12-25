@@ -8,17 +8,11 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
     args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb']
   });
   const page = await browser.newPage();
-  const ws = process.env.GITHUB_WORKSPACE || '/home/user/Cut-Lines';
-  const dir = ws + '/concept-previews';
-
-  // Full gallery at scale 1 (very tall page), then per-theme sheets at 1.5.
-  await page.setViewport({ width: 1500, height: 1100, deviceScaleFactor: 1 });
-  await page.goto('file://' + ws + '/cutline-concept-gallery.html', { waitUntil: 'networkidle2', timeout: 90000 });
-  await new Promise(r => setTimeout(r, 1800));
-  await page.screenshot({ path: dir + '/cutline-concepts-full.png', fullPage: true });
-
   await page.setViewport({ width: 1500, height: 1100, deviceScaleFactor: 1.5 });
-  await new Promise(r => setTimeout(r, 600));
+  const ws = process.env.GITHUB_WORKSPACE || '/home/user/Cut-Lines';
+  await page.goto('file://' + ws + '/cutline-concept-gallery.html', { waitUntil: 'networkidle2', timeout: 90000 });
+  await new Promise(r => setTimeout(r, 2000));
+
   const diag = await page.evaluate(() => {
     const out = [];
     document.querySelectorAll('.phone').forEach((ph, i) => {
@@ -35,7 +29,24 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
   });
   console.log(diag.join('\n'));
 
-  const shots = [['theme-sand', 'theme4-sand.png']];
+  const dir = ws + '/concept-previews';
+  const shots = [
+    ['theme-sand', 'th01-sand.png'],
+    ['theme-porcelain', 'th02-porcelain.png'],
+    ['theme-mint', 'th03-mint.png'],
+    ['theme-blush', 'th04-blush.png'],
+    ['theme-butter', 'th05-butter.png'],
+    ['theme-lavender', 'th06-lavender.png'],
+    ['theme-sky', 'th07-sky.png'],
+    ['theme-peach', 'th08-peach.png'],
+    ['theme-sage', 'th09-sage.png'],
+    ['theme-papermono', 'th10-papermono.png'],
+    ['theme-violet', 'th11-violet.png'],
+    ['theme-teal', 'th12-teal.png'],
+    ['theme-amber', 'th13-amber.png'],
+    ['theme-emerald', 'th14-emerald.png'],
+    ['theme-mono', 'th15-mono.png']
+  ];
   for (const [cls, file] of shots) {
     const el = await page.$('.' + cls);
     await el.screenshot({ path: dir + '/' + file });
