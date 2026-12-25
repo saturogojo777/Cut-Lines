@@ -15,7 +15,7 @@ class SizeSplitPlannerTest {
         }
 
     @Test
-    fun packs whole GOPs under the budget and cuts at keyframes only() {
+    fun `packs whole GOPs under the budget and cuts at keyframes only`() {
         // 10 GOPs of 2 MB and 1 s each; budget 16 MB fits exactly 8 GOPs
         val samples = gopSamples(1_000_000L, 2_000_000, 10)
         val parts = SplitPlanner.planBySize(samples, budgetBytes = 16_000_000L, durationUs = 10_000_000L)
@@ -33,7 +33,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun single GOP larger than budget forms its own oversized part() {
+    fun `single GOP larger than budget forms its own oversized part`() {
         val samples = gopSamples(2_000_000L, 20_000_000, 3)
         val parts = SplitPlanner.planBySize(samples, budgetBytes = 16_000_000L, durationUs = 6_000_000L)
         assertEquals(3, parts.size)
@@ -42,7 +42,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun budget covering the whole file yields one part() {
+    fun `budget covering the whole file yields one part`() {
         val samples = gopSamples(1_000_000L, 2_000_000, 3)
         val parts = SplitPlanner.planBySize(samples, budgetBytes = 50_000_000L, durationUs = 3_000_000L)
         assertEquals(1, parts.size)
@@ -51,7 +51,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun tiny GOP parts merge forward to satisfy the minimum clip length() {
+    fun `tiny GOP parts merge forward to satisfy the minimum clip length`() {
         // 10 GOPs of 200 ms and 1 MB each; budget fits one GOP per part greedily
         val samples = gopSamples(200_000L, 1_000_000, 10)
         val parts = SplitPlanner.planBySize(samples, budgetBytes = 1_000_000L, durationUs = 2_000_000L)
@@ -67,7 +67,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun multi sample GOPs sum their sample bytes() {
+    fun `multi sample GOPs sum their sample bytes`() {
         // each GOP = sync 5 MB + two non-sync 3 MB samples = 11 MB
         val samples = mutableListOf<SampleInfo>()
         var t = 0L
@@ -83,7 +83,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun stream with no sync samples after the first is one GOP() {
+    fun `stream with no sync samples after the first is one GOP`() {
         val samples = (0 until 5).map { i ->
             SampleInfo(timeUs = i * 1_000_000L, sizeBytes = 4_000_000, isSync = i == 0)
         }
@@ -94,7 +94,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun degenerate inputs yield no parts() {
+    fun `degenerate inputs yield no parts`() {
         val samples = gopSamples(1_000_000L, 1_000_000, 3)
         assertTrue(SplitPlanner.planBySize(emptyList(), 16_000_000L, 3_000_000L).isEmpty())
         assertTrue(SplitPlanner.planBySize(samples, 0L, 3_000_000L).isEmpty())
@@ -107,7 +107,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun budget bytes helper uses decimal MB and WhatsApp sized parts stay within 16 MB() {
+    fun `budget bytes helper uses decimal MB and WhatsApp sized parts stay within 16 MB`() {
         assertEquals(16_000_000L, SplitPlanner.budgetBytes(16))
         assertEquals(50_000_000L, SplitPlanner.budgetBytes(50))
         assertEquals(1_000_000L, SplitPlanner.budgetBytes(0))
@@ -120,7 +120,7 @@ class SizeSplitPlannerTest {
     }
 
     @Test
-    fun preset labels are stable() {
+    fun `preset labels are stable`() {
         assertEquals("16 MB", SplitPlanner.SizePreset.MB_16.label)
         assertEquals("25 MB", SplitPlanner.SizePreset.MB_25.label)
         assertEquals("50 MB", SplitPlanner.SizePreset.MB_50.label)
