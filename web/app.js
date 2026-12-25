@@ -228,6 +228,7 @@
     if (event.key === "Escape" && !panel.hidden) closePanel();
     if (event.key === "Escape" && !document.getElementById("trimmer").hidden) closeTrimmer();
     if (event.key === "Escape" && !document.getElementById("rotate").hidden) closeRotateFlip();
+    if (event.key === "Escape" && !document.getElementById("crop").hidden) closeCropResize();
   });
 
   /* ---- Splitter screen (local <input type=file> preview, zero uploads) ---- */
@@ -877,6 +878,7 @@
      Canonical order mirrors core RotatePlanner: flip (scale) first, rotate second.
      CSS rotate() is clockwise-positive, matching the UI's clockwise quarters. ---- */
   var rotateSection = document.getElementById("rotate");
+  var cropSection = document.getElementById("crop");
   var rfStage = document.getElementById("rfStage");
   var rfVideo = document.getElementById("rfVideo");
   var rfRes = document.getElementById("rfRes");
@@ -1094,6 +1096,421 @@
       "Corrected copies are saved from the Android app — the new orientation is baked into the pixels there. This site previews locally and never uploads your video.";
   });
 
+  /* ---- Phase 4 Crop & Resize (local preview, zero uploads) ---- */
+
+  var crStage = document.getElementById("crStage");
+  var crVideo = document.getElementById("crVideo");
+  var crRes = document.getElementById("crRes");
+  var crBox = document.getElementById("crBox");
+  var crPlay = document.getElementById("crPlay");
+  var crScrub = document.getElementById("crScrub");
+  var crTime = document.getElementById("crTime");
+  var crHint = document.getElementById("crHint");
+  var crDims = document.getElementById("crDims");
+  var crCta = document.getElementById("crCta");
+  var crNote = document.getElementById("crNote");
+  var crBack = document.getElementById("crBack");
+  var crResetBtn = document.getElementById("crReset");
+  var crAspectBtns = document.querySelectorAll(".cr-aspect-btn");
+  var crLayoutBtns = document.querySelectorAll(".cr-layout-btn");
+  var crResBtns = document.querySelectorAll(".cr-res-btn");
+
+  var CR_MIN_FRACTION = 0.02;
+  var CR_MIN_PX = 16;
+
+  var cr = {
+    rect: { left: 0, top: 0, right: 1, bottom: 1 },
+    aspect: "free",
+    layout: "fit",
+    res: "original",
+    inW: 0,
+    inH: 0,
+    bounds: 0,
+    objectUrl: null,
+    scrubbing: false
+  };
+  var crDrag = null;
+
+  function crEvenFloor(v) { return Math.max(2, v - (v % 2)); }
+
+  function crClampRect(r) {
+    var min = CR_MIN_FRACTION;
+    var left = Math.min(1, Math.max(0, r.left));
+    var top = Math.min(1, Math.max(0, r.top));
+    var right = Math.min(1, Math.max(0, r.right));
+    var bottom = Math.min(1, Math.max(0, r.bottom));
+    var tmp = 0;
+    if (right < left) { tmp = left; left = right; right = tmp; }
+    if (bottom < top) { tmp = top; top = bottom; bottom = tmp; }
+    if (right - left < min) {
+      right = left + min;
+      if (right > 1) { right = 1; left = Math.max(0, 1 - min); }
+    }
+    if (bottom - top < min) {
+      bottom = top + min;
+      if (bottom > 1) { bottom = 1; top = Math.max(0, 1 - min); }
+    }
+    return { left: left, top: top, right: right, bottom: bottom };
+  }
+
+  function crAspectValue(key) {
+    if (key === "9:16") return 9 / 16;
+    if (key === "16:9") return 16 / 9;
+    if (key === "1:1") return 1;
+    if (key === "4:3") return 4 / 3;
+    return null;
+  }
+
+  function crAspectLabel(key) {
+    return key === "free" ? "Free" : key;
+  }
+
+  function crLayoutLabel(key) {
+    if (key === "fill") return "Fill";
+    if (key === "stretch") return "Stretch";
+    return "Fit";
+  }
+
+  function crResLabel(key) {
+    if (key === "1080p") return "1080p";
+    if (key === "720p") return "720p";
+    if (key === "480p") return "480p";
+    return "Original";
+  }
+
+  function crFitRectToAspect(rect, aspect) {
+    if (!(aspect > 0) || !(cr.inW > 0 && cr.inH > 0)) return crClampRect(rect);
+    var target = aspect * cr.inH / cr.inW;
+    var cx = (rect.left + rect.right) / 2;
+    var cy = (rect.top + rect.bottom) / 2;
+    var w = Math.min(1, Math.max(0, rect.right - rect.left));
+    var h = Math.min(1, Math.max(0, rect.bottom - rect.top));
+    if (w <= 0 || h <= 0) { w = 1; h = 1; }
+    if (w / h > target) w = h * target; else h = w / target;
+    if (w > 1) { w = 1; h = w / target; }
+    if (h > 1) { h = 1; w = h * target; }
+    var left = Math.min(Math.max(0, 1 - w), Math.max(0, cx - w / 2));
+    var top = Math.min(Math.max(0, 1 - h), Math.max(0, cy - h / 2));
+    return { left: left, top: top, right: left + w, bottom: top + h };
+  }
+
+  function crOutputSize(cropW, cropH) {
+    if (cr.res === "original") {
+      return { width: crEvenFloor(cropW), height: crEvenFloor(cropH) };
+    }
+    var box = cr.res === "1080p" ? [1920, 1080]
+      : cr.res === "720p" ? [1280, 720]
+      : [854, 480];
+    var portrait = cropH > cropW;
+    var boxW = portrait ? box[1] : box[0];
+    var boxH = portrait ? box[0] : box[1];
+    var cropLong = Math.max(cropW, cropH);
+    var boxLong = Math.max(boxW, boxH);
+    var scale = boxLong > 0 ? Math.min(1, cropLong / boxLong) : 1;
+    return {
+      width: crEvenFloor(Math.round(boxW * scale)),
+      height: crEvenFloor(Math.round(boxH * scale))
+    };
+  }
+
+  function crPlan() {
+    if (!(cr.inW > 0 && cr.inH > 0)) return null;
+    var rect = crClampRect(cr.rect);
+    var cropW = Math.round((rect.right - rect.left) * cr.inW);
+    var cropH = Math.round((rect.bottom - rect.top) * cr.inH);
+    if (cropW < CR_MIN_PX || cropH < CR_MIN_PX) {
+      return { error: "Crop is too small — minimum 16×16 px. Make the selection bigger." };
+    }
+    return { rect: rect, output: crOutputSize(cropW, cropH) };
+  }
+
+  function crIsDefault() {
+    var r = cr.rect;
+    return cr.aspect === "free" && cr.layout === "fit" && cr.res === "original" &&
+      r.left <= 0.001 && r.top <= 0.001 && r.right >= 0.999 && r.bottom >= 0.999;
+  }
+
+  function crRender() {
+    var ready = cr.inW > 0 && cr.inH > 0;
+    var plan = crPlan();
+
+    crAspectBtns.forEach(function (button) {
+      button.classList.toggle("selected", button.getAttribute("data-aspect") === cr.aspect);
+    });
+    crLayoutBtns.forEach(function (button) {
+      button.classList.toggle("selected", button.getAttribute("data-layout") === cr.layout);
+    });
+    crResBtns.forEach(function (button) {
+      button.classList.toggle("selected", button.getAttribute("data-res") === cr.res);
+    });
+    crResetBtn.disabled = !ready || crIsDefault();
+
+    if (ready) {
+      crStage.style.aspectRatio = cr.inW + " / " + cr.inH;
+    }
+    var r = cr.rect;
+    crBox.style.left = (r.left * 100) + "%";
+    crBox.style.top = (r.top * 100) + "%";
+    crBox.style.width = ((r.right - r.left) * 100) + "%";
+    crBox.style.height = ((r.bottom - r.top) * 100) + "%";
+
+    if (plan && plan.output) {
+      crDims.textContent =
+        "Input " + cr.inW + "×" + cr.inH + " → Output " +
+        plan.output.width + "×" + plan.output.height + " · " +
+        crAspectLabel(cr.aspect) + " · " + crLayoutLabel(cr.layout) + " · " + crResLabel(cr.res);
+    } else if (plan && plan.error) {
+      crDims.textContent = plan.error;
+    } else {
+      crDims.textContent = "";
+    }
+    crCta.textContent = ready ? "Save Cropped Copy" : "Reading video…";
+    crCta.disabled = !(plan && plan.output);
+  }
+
+  function crAfterRectEdit() {
+    var target = crAspectValue(cr.aspect);
+    if (target !== null && cr.inW > 0 && cr.inH > 0) {
+      cr.rect = crClampRect(crFitRectToAspect(cr.rect, target));
+    } else {
+      cr.rect = crClampRect(cr.rect);
+    }
+    crRender();
+  }
+
+  function crHitTest(clientX, clientY) {
+    var stage = crStage.getBoundingClientRect();
+    if (stage.width <= 0 || stage.height <= 0) return "none";
+    var x = clientX - stage.left;
+    var y = clientY - stage.top;
+    var r = cr.rect;
+    var l = r.left * stage.width;
+    var t = r.top * stage.height;
+    var rr = r.right * stage.width;
+    var b = r.bottom * stage.height;
+    var cornerPx = 30;
+    var edgePx = 18;
+    var nearL = Math.abs(x - l) <= edgePx;
+    var nearR = Math.abs(x - rr) <= edgePx;
+    var nearT = Math.abs(y - t) <= edgePx;
+    var nearB = Math.abs(y - b) <= edgePx;
+    if (nearL && nearT && Math.abs(x - l) <= cornerPx && Math.abs(y - t) <= cornerPx) return "tl";
+    if (nearR && nearT && Math.abs(x - rr) <= cornerPx && Math.abs(y - t) <= cornerPx) return "tr";
+    if (nearL && nearB && Math.abs(x - l) <= cornerPx && Math.abs(y - b) <= cornerPx) return "bl";
+    if (nearR && nearB && Math.abs(x - rr) <= cornerPx && Math.abs(y - b) <= cornerPx) return "br";
+    if (nearL && y >= t - edgePx && y <= b + edgePx) return "l";
+    if (nearR && y >= t - edgePx && y <= b + edgePx) return "r";
+    if (nearT && x >= l - edgePx && x <= rr + edgePx) return "t";
+    if (nearB && x >= l - edgePx && x <= rr + edgePx) return "b";
+    if (x >= l && x <= rr && y >= t && y <= b) return "move";
+    return "none";
+  }
+
+  function crCursorFor(mode) {
+    if (mode === "tl" || mode === "br") return "nwse-resize";
+    if (mode === "tr" || mode === "bl") return "nesw-resize";
+    if (mode === "l" || mode === "r") return "ew-resize";
+    if (mode === "t" || mode === "b") return "ns-resize";
+    if (mode === "move") return "move";
+    return "";
+  }
+
+  function crApplyDrag(start, mode, dx, dy) {
+    var left = start.left;
+    var top = start.top;
+    var right = start.right;
+    var bottom = start.bottom;
+    if (mode === "move") {
+      var sx = Math.min(Math.max(dx, -start.left), 1 - start.right);
+      var sy = Math.min(Math.max(dy, -start.top), 1 - start.bottom);
+      return { left: left + sx, top: top + sy, right: right + sx, bottom: bottom + sy };
+    }
+    if (mode === "l" || mode === "tl" || mode === "bl") left = start.left + dx;
+    if (mode === "r" || mode === "tr" || mode === "br") right = start.right + dx;
+    if (mode === "t" || mode === "tl" || mode === "tr") top = start.top + dy;
+    if (mode === "b" || mode === "bl" || mode === "br") bottom = start.bottom + dy;
+    return { left: left, top: top, right: right, bottom: bottom };
+  }
+
+  crStage.addEventListener("pointerdown", function (event) {
+    if (!(cr.inW > 0 && cr.inH > 0)) return;
+    var mode = crHitTest(event.clientX, event.clientY);
+    if (mode === "none") return;
+    crDrag = {
+      mode: mode,
+      x: event.clientX,
+      y: event.clientY,
+      rect: { left: cr.rect.left, top: cr.rect.top, right: cr.rect.right, bottom: cr.rect.bottom }
+    };
+    if (crStage.setPointerCapture) {
+      try { crStage.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+    }
+    crStage.style.cursor = crCursorFor(mode);
+    event.preventDefault();
+  });
+
+  crStage.addEventListener("pointermove", function (event) {
+    if (crDrag) {
+      var stage = crStage.getBoundingClientRect();
+      if (stage.width > 0 && stage.height > 0) {
+        var dx = (event.clientX - crDrag.x) / stage.width;
+        var dy = (event.clientY - crDrag.y) / stage.height;
+        cr.rect = crApplyDrag(crDrag.rect, crDrag.mode, dx, dy);
+        crAfterRectEdit();
+      }
+    } else if (cr.inW > 0) {
+      crStage.style.cursor = crCursorFor(crHitTest(event.clientX, event.clientY));
+    }
+  });
+
+  function crEndDrag() {
+    crDrag = null;
+    crStage.style.cursor = "";
+  }
+  crStage.addEventListener("pointerup", crEndDrag);
+  crStage.addEventListener("pointercancel", crEndDrag);
+
+  function openCropResize(file) {
+    if (cr.objectUrl) URL.revokeObjectURL(cr.objectUrl);
+    cr.objectUrl = URL.createObjectURL(file);
+    cr.rect = { left: 0, top: 0, right: 1, bottom: 1 };
+    cr.aspect = "free";
+    cr.layout = "fit";
+    cr.res = "original";
+    cr.inW = 0;
+    cr.inH = 0;
+    cr.bounds = 0;
+    cr.scrubbing = false;
+    crDrag = null;
+    crNote.hidden = true;
+    crHint.hidden = true;
+    crScrub.value = "0";
+    crTime.textContent = "00:00.000 / 00:00.000";
+    crStage.style.aspectRatio = "";
+    crVideo.src = cr.objectUrl;
+    app.hidden = true;
+    cropSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      cropSection.classList.add("open");
+      crRender();
+    });
+    crBack.focus();
+
+    crVideo.onloadedmetadata = function () {
+      cr.bounds = Math.round(crVideo.duration * 1000);
+      cr.inW = crVideo.videoWidth || 0;
+      cr.inH = crVideo.videoHeight || 0;
+      if (cr.inH > 0) {
+        crRes.hidden = false;
+        crRes.textContent = cr.inH + "p";
+      } else {
+        crRes.hidden = true;
+      }
+      if (!(cr.inW > 0 && cr.inH > 0)) {
+        crHint.hidden = false;
+        crHint.textContent = "Can't read this video's dimensions — it may be unsupported.";
+      }
+      crRender();
+    };
+    crVideo.onerror = function () {
+      crHint.hidden = false;
+      crHint.textContent = "Can't play this video in the browser";
+    };
+  }
+
+  function closeCropResize() {
+    crVideo.pause();
+    cropSection.classList.remove("open");
+    window.setTimeout(function () {
+      cropSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      if (cr.objectUrl) {
+        URL.revokeObjectURL(cr.objectUrl);
+        cr.objectUrl = null;
+        crVideo.removeAttribute("src");
+        crVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeCropResize — hoisted function. */
+
+  crAspectBtns.forEach(function (button) {
+    button.addEventListener("click", function () {
+      cr.aspect = button.getAttribute("data-aspect");
+      var target = crAspectValue(cr.aspect);
+      if (target !== null && cr.inW > 0 && cr.inH > 0) {
+        cr.rect = crClampRect(crFitRectToAspect(cr.rect, target));
+      }
+      crRender();
+    });
+  });
+  crLayoutBtns.forEach(function (button) {
+    button.addEventListener("click", function () {
+      cr.layout = button.getAttribute("data-layout");
+      crRender();
+    });
+  });
+  crResBtns.forEach(function (button) {
+    button.addEventListener("click", function () {
+      cr.res = button.getAttribute("data-res");
+      crRender();
+    });
+  });
+  crResetBtn.addEventListener("click", function () {
+    cr.rect = { left: 0, top: 0, right: 1, bottom: 1 };
+    cr.aspect = "free";
+    cr.layout = "fit";
+    cr.res = "original";
+    crRender();
+  });
+
+  crPlay.addEventListener("click", function () {
+    if (crVideo.paused) crVideo.play();
+    else crVideo.pause();
+  });
+  crVideo.addEventListener("play", function () { crPlay.classList.add("playing"); });
+  crVideo.addEventListener("pause", function () { crPlay.classList.remove("playing"); });
+
+  crScrub.addEventListener("input", function () {
+    cr.scrubbing = true;
+    if (cr.bounds > 0) {
+      var ms = (Number(crScrub.value) / 1000) * cr.bounds;
+      crTime.textContent = timecodeMs(ms) + " / " + timecodeMs(cr.bounds);
+    }
+  });
+  crScrub.addEventListener("change", function () {
+    if (cr.bounds > 0) {
+      crVideo.currentTime = (Number(crScrub.value) / 1000) * cr.bounds;
+    }
+    cr.scrubbing = false;
+  });
+
+  window.addEventListener("resize", function () {
+    if (!cropSection.hidden) crRender();
+  });
+
+  (function crTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!cropSection.hidden && cr.bounds > 0 && !cr.scrubbing) {
+        var ms = crVideo.currentTime * 1000;
+        crScrub.value = String(Math.round((ms / cr.bounds) * 1000));
+        crTime.textContent = timecodeMs(ms) + " / " + timecodeMs(cr.bounds);
+      }
+      crTickLoop();
+    });
+  })();
+
+  crBack.addEventListener("click", closeCropResize);
+
+  crCta.addEventListener("click", function () {
+    var plan = crPlan();
+    if (!plan || !plan.output) return;
+    crNote.hidden = false;
+    crNote.textContent =
+      "Cropped copies are saved from the Android app — this site previews locally and never uploads your video.";
+  });
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -1111,6 +1528,10 @@
     pickerTarget = "rotate";
     fileInput.click();
   }
+  function openCropPicker() {
+    pickerTarget = "crop";
+    fileInput.click();
+  }
   chooseCard.addEventListener("click", openPicker);
   chooseCard.addEventListener("keydown", function (event) {
     if (event.key === "Enter" || event.key === " ") {
@@ -1124,6 +1545,7 @@
     if (!file) return;
     if (pickerTarget === "trimmer") openTrimmer(file);
     else if (pickerTarget === "rotate") openRotateFlip(file);
+    else if (pickerTarget === "crop") openCropResize(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -1144,6 +1566,10 @@
     }
     if (tool === "Rotate & Flip") {
       openRotatePicker();
+      return;
+    }
+    if (tool === "Crop & Resize") {
+      openCropPicker();
       return;
     }
     openPanel(

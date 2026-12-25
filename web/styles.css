@@ -767,6 +767,71 @@ input[type="range"]::-moz-range-thumb {
 }
 .rf-disclose { margin-top: 8px; }
 
+/* ---------- Phase 4: Crop & Resize ---------- */
+.cr-stage {
+  aspect-ratio: 16 / 9;
+  max-height: 68vh;
+  margin-inline: auto;
+  width: 100%;
+  touch-action: none;
+}
+.cr-box {
+  position: absolute;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  cursor: move;
+  background:
+    linear-gradient(to right,
+      transparent calc(33.333% - 0.5px), rgba(255, 255, 255, 0.45) calc(33.333% - 0.5px),
+      rgba(255, 255, 255, 0.45) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px),
+      transparent calc(66.666% - 0.5px), rgba(255, 255, 255, 0.45) calc(66.666% - 0.5px),
+      rgba(255, 255, 255, 0.45) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+    linear-gradient(to bottom,
+      transparent calc(33.333% - 0.5px), rgba(255, 255, 255, 0.45) calc(33.333% - 0.5px),
+      rgba(255, 255, 255, 0.45) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px),
+      transparent calc(66.666% - 0.5px), rgba(255, 255, 255, 0.45) calc(66.666% - 0.5px),
+      rgba(255, 255, 255, 0.45) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px));
+}
+.cr-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #fff;
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+.cr-tl { top: -2px; left: -2px; border-top-width: 3px; border-left-width: 3px; }
+.cr-tr { top: -2px; right: -2px; border-top-width: 3px; border-right-width: 3px; }
+.cr-bl { bottom: -2px; left: -2px; border-bottom-width: 3px; border-left-width: 3px; }
+.cr-br { bottom: -2px; right: -2px; border-bottom-width: 3px; border-right-width: 3px; }
+.cr-label {
+  margin-top: 16px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cr-seg {
+  display: flex;
+  gap: 10px;
+}
+.cr-seg .mode-pill { flex: 1; padding: 11px 8px; font-size: 12.5px; }
+.cr-reset-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.cr-reset-row .outlined-btn { padding: 11px 18px; font-size: 12.5px; }
+.cr-dims {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-height: 20px;
+}
+.cr-disclose { margin-top: 8px; }
+
 @media (max-width: 360px) {
   .sp-time { min-width: 104px; font-size: 12px; }
   .sp-big { font-size: 30px; }
