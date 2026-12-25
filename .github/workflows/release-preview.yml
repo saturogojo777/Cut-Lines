@@ -77,11 +77,15 @@ jobs:
 
           echo "--- aapt2 badging (sdk / ABI) ---"
           BADGING="$("${BT}/aapt2" dump badging "$APK")"
-          echo "$BADGING" | grep -E "^(package|sdkVersion|targetSdkVersion|native-code):" || true
-          SDK_LINE="$(echo "$BADGING" | grep -E '^sdkVersion' || true)"
+          echo "$BADGING" | grep -iE "^(package|.*sdkversion|native-code):" || true
+          # Loose match: aapt2 may label this sdkVersion or minSdkVersion.
+          SDK_LINE="$(echo "$BADGING" | grep -iE 'sdkversion' | grep -viE 'target' | head -1 || true)"
+          TARGET_LINE="$(echo "$BADGING" | grep -E '^targetSdkVersion' || true)"
           ABI_LINE="$(echo "$BADGING" | grep -E '^native-code' || true)"
           echo "SDK_LINE=${SDK_LINE}" >> "$GITHUB_ENV"
+          echo "TARGET_LINE=${TARGET_LINE}" >> "$GITHUB_ENV"
           echo "ABI_LINE=${ABI_LINE}" >> "$GITHUB_ENV"
+          echo "::notice title=APK badging::${SDK_LINE} | ${TARGET_LINE} | ${ABI_LINE}"
 
           echo "--- permissions (INTERNET must be absent) ---"
           PERMS="$("${BT}/aapt2" dump permissions "$APK")"
@@ -93,6 +97,8 @@ jobs:
               ;;
           esac
           echo "INTERNET permission absent — OK"
+          PERM_COUNT="$(echo "$PERMS" | grep -c '^uses-permission:' || true)"
+          echo "::notice title=APK permissions (${PERM_COUNT})::$(echo "$PERMS" | paste -sd' ' -)"
 
           echo "--- apksigner verify (debug signature) ---"
           CERTS="$("${BT}/apksigner" verify --print-certs "$APK")"
@@ -146,6 +152,7 @@ jobs:
           - Source commit: \`${SOURCE_SHA}\`
           - Signature: debug (${SIGNER_LINE})
           - ${SDK_LINE}
+          - ${TARGET_LINE}
           - ${ABI_LINE}
           - Permissions verified in CI: zero INTERNET (aapt2), apksigner OK, 16 KiB alignment OK
 
