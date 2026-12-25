@@ -6,6 +6,13 @@ name: Concept pics (temporary)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - 'cutline-concept-gallery.html'
+      - 'concept-previews/render.cjs'
+      - '.github/workflows/concept-pics.yml'
 
 permissions:
   contents: write

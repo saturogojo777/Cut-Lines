@@ -39,3 +39,5 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
   await browser.close();
   console.log('SHOTS DONE');
 })().catch(e => { console.error('ERR', e); process.exit(1); });
+
+// trigger: render on push (temp workflow)
