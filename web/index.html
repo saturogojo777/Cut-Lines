@@ -55,10 +55,10 @@
       </div>
       <div class="header-actions">
         <button id="themeToggle" class="mode-toggle" type="button" aria-label="Switch theme">Light</button>
-        <button class="icon-btn" type="button" aria-label="Profile" title="Profile">
+        <button id="profileBtn" class="icon-btn" type="button" aria-label="Profile" title="Profile">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         </button>
-        <button class="icon-btn" type="button" aria-label="Settings" title="Settings">
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="2.2" fill="currentColor" stroke="none"/></svg>
         </button>
       </div>
@@ -181,6 +181,11 @@
     <div class="sp-video-wrap">
       <video id="spVideo" playsinline preload="metadata"></video>
       <span id="spRes" class="sp-res" hidden></span>
+      <div class="tool-empty" id="spEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="splitter">Choose Video</button>
+      </div>
     </div>
 
     <div class="sp-transport">
@@ -256,6 +261,11 @@
     <div class="sp-video-wrap">
       <video id="tmVideo" playsinline preload="metadata"></video>
       <span id="tmRes" class="sp-res" hidden></span>
+      <div class="tool-empty" id="tmEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="trimmer">Choose Video</button>
+      </div>
     </div>
 
     <div class="sp-transport">
@@ -351,6 +361,11 @@
     <div class="sp-video-wrap rf-stage" id="rfStage">
       <video id="rfVideo" playsinline preload="metadata"></video>
       <span id="rfRes" class="sp-res" hidden></span>
+      <div class="tool-empty" id="rfEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="rotate">Choose Video</button>
+      </div>
     </div>
 
     <div class="sp-transport">
@@ -408,6 +423,11 @@
         <span class="cr-corner cr-tr"></span>
         <span class="cr-corner cr-bl"></span>
         <span class="cr-corner cr-br"></span>
+      </div>
+      <div class="tool-empty" id="crEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="crop">Choose Video</button>
       </div>
       <span id="crRes" class="sp-res" hidden></span>
     </div>
