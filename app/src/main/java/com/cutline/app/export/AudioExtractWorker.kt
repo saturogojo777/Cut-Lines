@@ -387,7 +387,7 @@ class AudioExtractWorker(
                             }
                             dataBytes += frameCount.toLong() * channels * 2
                             if (dataBytes > MAX_WAV_DATA_BYTES) {
-                                throw IllegalStateException(
+                                throw WavTooLongException(
                                     "This audio is too long for WAV (over ~4 GB) — " +
                                         "use a shorter range or the .m4a copy"
                                 )
@@ -413,7 +413,7 @@ class AudioExtractWorker(
                 }
             }
             !isStopped && dataBytes > 0L
-        } catch (e: IllegalStateException) {
+        } catch (e: WavTooLongException) {
             throw e
         } catch (_: Exception) {
             false
@@ -511,3 +511,7 @@ class AudioExtractWorker(
     private fun MediaFormat.getIntOrDefault(key: String, default: Int): Int =
         if (containsKey(key)) getInteger(key) else default
 }
+
+
+/** Raised when decoded PCM would exceed the RIFF/WAV 4 GB ceiling. */
+private class WavTooLongException(message: String) : Exception(message)
