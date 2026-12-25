@@ -31,6 +31,9 @@ def rel(path):
 
 
 def emit(level, file, line, col, title, msg):
+    # NOTE: never put free text in workflow-command properties — titles with
+    # spaces silently fail GitHub's command parser and the annotation is
+    # dropped (verified on CI: plain ::error:: lands, title=... vanishes).
     props = []
     if file:
         props.append("file=" + rel(file))
@@ -38,12 +41,11 @@ def emit(level, file, line, col, title, msg):
         props.append("line=" + str(line))
     if col:
         props.append("col=" + str(col))
-    if title:
-        props.append("title=" + esc(title))
+    text = (title + ": " + msg) if title else msg
     if props:
-        print("::" + level + " " + ",".join(props) + ":" + esc(msg), flush=True)
+        print("::" + level + " " + ",".join(props) + ":" + esc(text), flush=True)
     else:
-        print("::" + level + "::" + esc(msg), flush=True)
+        print("::" + level + "::" + esc(text), flush=True)
 
 
 errors = []
@@ -139,7 +141,7 @@ def write_summary():
 
 
 def main():
-    print("::error::reporter-started", flush=True)
+    print("::warning::reporter-started", flush=True)
     guarded("compiler", collect_compiler_errors)
     guarded("lint", collect_lint_errors)
     guarded("tests", collect_test_errors)
