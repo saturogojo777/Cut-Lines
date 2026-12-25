@@ -856,13 +856,16 @@ private fun probeBounds(context: Context, uri: Uri): Long {
     return SplitPlanner.shortestTrackMs(videoMs, audioMs)
 }
 
+@Suppress("DEPRECATION")
+private fun frameRateString(retriever: MediaMetadataRetriever): String? =
+    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_FRAME_RATE)
+
 private fun probeFps(context: Context, uri: Uri): Double {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(context, uri)
         val raw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            @Suppress("DEPRECATION")
-            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_FRAME_RATE)
+            frameRateString(retriever)
         } else {
             null
         }

@@ -235,9 +235,13 @@ class TrimExportWorker(
                 if (trackIndex < 0) break
                 val timeUs = source.sampleTime
                 if (timeUs < 0 || timeUs >= endUs) break
+                val muxTrack = trackMap[trackIndex]
+                if (muxTrack == null) {
+                    if (!source.advance()) break
+                    continue
+                }
                 val size = source.readSampleData(buffer, 0)
                 if (size < 0) break
-                val muxTrack = trackMap[trackIndex] ?: continue
                 val info = MediaCodec.BufferInfo().apply {
                     offset = 0
                     this.size = size

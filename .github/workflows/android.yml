@@ -211,9 +211,18 @@ jobs:
                   fh.write("\n".join(lines) + "\n")
 
           gradle_failed = os.environ.get("GRADLE_EXIT", "0") not in ("", "0")
-          if gradle_failed and not errors:
-              tail = "\n".join(log_text.splitlines()[-50:])
-              emit("error", "", "", "", "Gradle failed", tail)
+          if gradle_failed or errors:
+              emit("error", "", "", "", "Gradle diagnostics",
+                   "gradle_exit=" + str(os.environ.get("GRADLE_EXIT")) +
+                   " parsed_errors=" + str(len(errors)))
+          if gradle_failed:
+              # Always surface the raw tail: failures that match no parser
+              # (manifest merger, lint crash, daemon OOM, ...) must still be
+              # diagnosable from annotations alone.
+              for tline in log_text.splitlines()[-40:]:
+                  stripped = tline.strip()
+                  if stripped:
+                      emit("error", "", "", "", "Gradle tail", stripped[:300])
           sys.exit(1 if (gradle_failed or errors) else 0)
           PYEOF
 
