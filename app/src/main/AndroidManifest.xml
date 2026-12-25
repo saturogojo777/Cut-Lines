@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         Cutline is fully offline & privacy-first:
         - NO INTERNET permission (never add one)
         - NO ads, accounts, analytics, or cloud uploads
         - Media access uses the system Photo Picker / SAF — no storage permissions required
+
+        Phase 1 (approved scope): foreground export with live progress + cancel.
+        The three permissions below exist ONLY for the local foreground export notification —
+        they grant no network or storage access.
     -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -25,5 +33,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- WorkManager foreground export service must declare its type on API 34+
+             (targetSdk 35) or startForeground() throws MissingForegroundServiceTypeException. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
     </application>
 </manifest>

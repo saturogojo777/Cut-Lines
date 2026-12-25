@@ -1,5 +1,6 @@
 package com.cutline.app
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -12,18 +13,19 @@ import com.cutline.app.ui.screens.HomeScreen
 import com.cutline.app.ui.screens.PlaceholderScreen
 import com.cutline.app.ui.screens.SplashScreen
 import com.cutline.app.ui.screens.ToolPlaceholderScreen
+import com.cutline.app.ui.splitter.SplitterScreen
 import com.cutline.app.ui.theme.CutlineTheme
 import com.cutline.app.ui.tools.CutlineTool
 
 /**
- * Phase 0 navigation shell: Splash → Home Tool Hub → tool placeholders.
- * No tool logic yet — every destination is honest about its phase.
+ * Navigation shell: Splash → Home Tool Hub → Splitter (Phase 1) / honest placeholders.
  */
 class MainActivity : ComponentActivity() {
 
     private sealed interface Route {
         data object Splash : Route
         data object Home : Route
+        data class Splitter(val uri: String, val displayName: String) : Route
         data class Tool(val tool: CutlineTool) : Route
         data class Page(val title: String, val headline: String, val body: String) : Route
     }
@@ -38,6 +40,9 @@ class MainActivity : ComponentActivity() {
                     is Route.Splash -> SplashScreen(onFinished = { route = Route.Home })
 
                     is Route.Home -> HomeScreen(
+                        onVideoPicked = { uri, name ->
+                            route = Route.Splitter(uri.toString(), name)
+                        },
                         onToolClick = { route = Route.Tool(it) },
                         onProjects = {
                             route = Route.Page(
@@ -55,9 +60,28 @@ class MainActivity : ComponentActivity() {
                         }
                     )
 
+                    is Route.Splitter -> {
+                        BackHandler { route = Route.Home }
+                        SplitterScreen(
+                            uri = Uri.parse(current.uri),
+                            displayName = current.displayName,
+                            onBack = { route = Route.Home }
+                        )
+                    }
+
                     is Route.Tool -> {
                         BackHandler { route = Route.Home }
-                        ToolPlaceholderScreen(tool = current.tool, onBack = { route = Route.Home })
+                        if (current.tool == CutlineTool.SPLITTER) {
+                            // Reached only via placeholder paths; picking happens on Home.
+                            PlaceholderScreen(
+                                title = current.tool.title,
+                                headline = "Pick a video first",
+                                body = "Go back Home and tap Splitter (or Choose Video) to open the Photo Picker.",
+                                onBack = { route = Route.Home }
+                            )
+                        } else {
+                            ToolPlaceholderScreen(tool = current.tool, onBack = { route = Route.Home })
+                        }
                     }
 
                     is Route.Page -> {

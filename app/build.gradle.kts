@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.cutline.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.cutline.app"
@@ -47,6 +47,7 @@ android {
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    val media3Version = "1.11.1"
     implementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.15.0")
@@ -59,6 +60,14 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 
     implementation(project(":core"))
+
+    // Media3 ≥ 1.11 (B-frame trim fixes #3527/#3647) — approved in specs/splitter.md
+    implementation("androidx.media3:media3-common:$media3Version")
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
+
+    // Foreground export with live progress (approved Phase 1 scope)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
