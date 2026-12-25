@@ -46,11 +46,19 @@ class SplitExportWorker(
         const val MODE_FAST = "fast"
         const val MODE_EXACT = "exact"
 
+        const val KEY_SPLIT_MODE = "split_mode"
+        const val KEY_BUDGET_MB = "budget_mb"
+
+        const val SPLIT_MARKS = "marks"
+        const val SPLIT_SIZE = "size"
+
         const val KEY_PROGRESS = "progress"
         const val KEY_SNAPPED = "snapped_clips"
         const val KEY_FIRST_URI = "first_uri"
         const val KEY_SAVE_PATH = "save_path"
         const val KEY_ERROR = "error"
+        const val KEY_PART_COUNT = "part_count"
+        const val KEY_OVERSIZED = "oversized_gops"
 
         const val CHANNEL_ID = "cutline_export"
         const val NOTIFICATION_ID = 4211
@@ -118,28 +126,53 @@ class SplitExportWorker(
                 videoMs = videoDuration.takeIf { it > 0 } ?: reportedDuration,
                 audioMs = audioDuration
             )
-            val plan = SplitPlanner.plan(boundsMs, marks)
-            if (plan !is SplitPlanner.PlanResult.Ok) {
-                source.release()
-                val reason = when (plan) {
-                    is SplitPlanner.PlanResult.TooShort ->
-                        "Clip ${plan.clipIndex + 1} is shorter than 0.5s — move the marks"
-                    else -> (plan as SplitPlanner.PlanResult.Empty).reason
+            val splitMode = inputData.getString(KEY_SPLIT_MODE) ?: SPLIT_MARKS
+            val clips: List<SplitPlanner.ClipRange>
+            val totalMs: Long
+            var oversizedCount = 0
+            if (splitMode == SPLIT_SIZE) {
+                // By Size (Phase 5): Fast-only. Enumerate real video samples
+                // once, partition whole GOPs under the MB budget at keyframes.
+                val budgetMb = inputData.getFloat(KEY_BUDGET_MB, 25f).toInt().coerceAtLeast(1)
+                val samples = enumerateVideoSamples(uriString, boundsMs)
+                val parts = SplitPlanner.planBySize(
+                    samples, SplitPlanner.budgetBytes(budgetMb), boundsMs * 1000L
+                )
+                if (parts.isEmpty()) {
+                    source.release()
+                    return@withContext Result.failure(
+                        workDataOf(KEY_ERROR to "Couldn't read this video track for size splitting")
+                    )
                 }
-                return@withContext Result.failure(workDataOf(KEY_ERROR to reason))
+                oversizedCount = parts.count { it.oversizedGop }
+                clips = parts.map { SplitPlanner.ClipRange(it.index, it.startMs, it.endMs) }
+                totalMs = parts.sumOf { it.durationMs }.coerceAtLeast(1L)
+            } else {
+                val plan = SplitPlanner.plan(boundsMs, marks)
+                if (plan !is SplitPlanner.PlanResult.Ok) {
+                    source.release()
+                    val reason = when (plan) {
+                        is SplitPlanner.PlanResult.TooShort ->
+                            "Clip ${plan.clipIndex + 1} is shorter than 0.5s — move the marks"
+                        else -> (plan as SplitPlanner.PlanResult.Empty).reason
+                    }
+                    return@withContext Result.failure(workDataOf(KEY_ERROR to reason))
+                }
+                clips = plan.clips
+                totalMs = plan.totalMs
             }
 
-            setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(0, plan.clips.size)))
+            setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(0, clips.size)))
 
-            if (mode == MODE_EXACT) {
+            if (mode == MODE_EXACT && splitMode == SPLIT_MARKS) {
                 // Exact path (Phase 2): shared Media3 Transformer engine,
                 // frame-accurate re-encode per clip, same closed-file
                 // validation + Movies/Cutline publishing as Fast.
                 tempDir.mkdirs()
-                val ranges = plan.clips.map { clip ->
+                val ranges = clips.map { clip ->
                     com.cutline.core.trim.TrimPlanner.TrimRange(clip.startMs, clip.endMs)
                 }
-                val tempFiles = plan.clips.map { clip ->
+                val tempFiles = clips.map { clip ->
                     File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
                 }
                 var lastAnnounced = -1
@@ -154,7 +187,7 @@ class SplitExportWorker(
                             setForeground(
                                 ForegroundInfo(
                                     NOTIFICATION_ID,
-                                    progressNotification(permille, plan.clips.size)
+                                    progressNotification(permille, clips.size)
                                 )
                             )
                         }
@@ -165,7 +198,7 @@ class SplitExportWorker(
                     return@withContext Result.success() // cancelled — temps cleaned in finally
                 }
                 val savedLocations = mutableListOf<Pair<String?, String>>()
-                for ((clip, tempFile) in plan.clips.zip(tempFiles)) {
+                for ((clip, tempFile) in clips.zip(tempFiles)) {
                     if (!ClipExportSupport.probeClip(tempFile, clip.durationMs)) {
                         return@withContext Result.failure(
                             workDataOf(
@@ -188,6 +221,8 @@ class SplitExportWorker(
                 return@withContext Result.success(
                     workDataOf(
                         KEY_SNAPPED to 0,
+                        KEY_PART_COUNT to clips.size,
+                        KEY_OVERSIZED to oversizedCount,
                         KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                         KEY_SAVE_PATH to savedLocations.first().second,
                         KEY_PROGRESS to 1000
@@ -197,7 +232,7 @@ class SplitExportWorker(
 
             // Keyframe pass (video only): where each clip REALLY starts after snapping.
             source.selectTrack(videoIndex)
-            val snappedStarts = plan.clips.associate { clip ->
+            val snappedStarts = clips.associate { clip ->
                 if (clip.startMs <= 0L) clip.startMs to 0L
                 else {
                     source.seekTo(clip.startMs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
@@ -205,7 +240,7 @@ class SplitExportWorker(
                 }
             }
             source.unselectTrack(videoIndex)
-            val snappedCount = plan.clips.count { clip ->
+            val snappedCount = clips.count { clip ->
                 SplitPlanner.needsKeyframeWarning(
                     markMs = clip.startMs,
                     snappedMs = snappedStarts[clip.startMs] ?: clip.startMs
@@ -221,7 +256,7 @@ class SplitExportWorker(
             var lastAnnounced = -1
             val savedLocations = mutableListOf<Pair<String?, String>>() // contentUri?, path
 
-            for (clip in plan.clips) {
+            for (clip in clips) {
                 if (isStopped) break
                 val tempFile = File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
                 source.seekTo(clip.startMs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
@@ -230,11 +265,11 @@ class SplitExportWorker(
                     listOfNotNull(videoIndex, audioIndex.takeIf { it >= 0 })
                 ) { videoMsInClip ->
                     val overall = completedMs + videoMsInClip.coerceAtLeast(0L)
-                    val permille = ((overall * 1000) / plan.totalMs).toInt().coerceIn(0, 1000)
+                    val permille = ((overall * 1000) / totalMs).toInt().coerceIn(0, 1000)
                     if (permille - lastAnnounced >= 10) {
                         lastAnnounced = permille
                         setProgress(workDataOf(KEY_PROGRESS to permille))
-                        setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(permille, plan.clips.size)))
+                        setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(permille, clips.size)))
                     }
                 }
                 if (!ok) {
@@ -268,6 +303,8 @@ class SplitExportWorker(
             return@withContext Result.success(
                 workDataOf(
                     KEY_SNAPPED to snappedCount,
+                    KEY_PART_COUNT to clips.size,
+                    KEY_OVERSIZED to oversizedCount,
                     KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                     KEY_SAVE_PATH to savedLocations.first().second,
                     KEY_PROGRESS to 1000
@@ -355,6 +392,61 @@ class SplitExportWorker(
             } catch (_: Exception) {
             }
         }
+    }
+
+    /**
+     * Enumerates the video track's samples (time, size, sync flag) once —
+     * no decode — feeding [SplitPlanner.planBySize]. Uses its own extractor
+     * on a fresh descriptor so the copy pass keeps its own position.
+     */
+    private fun enumerateVideoSamples(
+        uriString: String,
+        boundsMs: Long
+    ): List<SplitPlanner.SampleInfo> {
+        val samples = mutableListOf<SplitPlanner.SampleInfo>()
+        var enumPfd: android.os.ParcelFileDescriptor? = null
+        var enumExtractor: MediaExtractor? = null
+        try {
+            enumPfd = applicationContext.contentResolver.openFileDescriptor(
+                Uri.parse(uriString), "r"
+            ) ?: return samples
+            val ex = MediaExtractor()
+            enumExtractor = ex
+            ex.setDataSource(enumPfd.fileDescriptor)
+            var videoIdx = -1
+            for (i in 0 until ex.trackCount) {
+                val mime = ex.getTrackFormat(i).getString(MediaFormat.KEY_MIME) ?: continue
+                if (mime.startsWith("video/")) {
+                    videoIdx = i
+                    break
+                }
+            }
+            if (videoIdx < 0) return samples
+            ex.selectTrack(videoIdx)
+            val limitUs = boundsMs * 1000L
+            while (true) {
+                val t = ex.sampleTime
+                if (t < 0 || t >= limitUs) break
+                samples += SplitPlanner.SampleInfo(
+                    timeUs = t,
+                    sizeBytes = ex.sampleSize,
+                    isSync = ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
+                )
+                if (!ex.advance()) break
+            }
+        } catch (_: Exception) {
+            // A partial list still plans honestly (planner degrades to fewer parts).
+        } finally {
+            try {
+                enumExtractor?.release()
+            } catch (_: Exception) {
+            }
+            try {
+                enumPfd?.close()
+            } catch (_: Exception) {
+            }
+        }
+        return samples
     }
 
     private var cachedVideoTrack = -2

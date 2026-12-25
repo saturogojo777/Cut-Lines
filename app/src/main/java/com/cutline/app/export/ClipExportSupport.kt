@@ -162,6 +162,135 @@ object ClipExportSupport {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
+
+    /**
+     * Closed-file validation for extracted audio (Phase 5): the finished
+     * file must exist, be non-zero, carry a readable audio track (or a
+     * sane RIFF header for WAV), and its duration must sit inside the same
+     * −600 ms / +2 s window used for video clips. Green success is only
+     * reported after this passes.
+     */
+    fun probeAudio(file: File, expectedMs: Long, isWav: Boolean): Boolean {
+        if (!file.exists() || file.length() <= 0L) return false
+        return try {
+            val durationMs = if (isWav) wavDurationMs(file) else extractorAudioDurationMs(file)
+            durationMs > 0 &&
+                durationMs >= expectedMs - MIN_VALID_UNDERSHOOT_MS &&
+                durationMs <= expectedMs + MAX_VALID_OVERSHOOT_MS
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** Duration (ms) of the first audio track via MediaExtractor, or 0. */
+    private fun extractorAudioDurationMs(file: File): Long {
+        val probeExtractor = MediaExtractor()
+        try {
+            probeExtractor.setDataSource(file.absolutePath)
+            for (i in 0 until probeExtractor.trackCount) {
+                val format = probeExtractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                if (mime.startsWith("audio/")) {
+                    return if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                        format.getLong(MediaFormat.KEY_DURATION) / 1000
+                    } else {
+                        0L
+                    }
+                }
+            }
+            return 0L
+        } finally {
+            probeExtractor.release()
+        }
+    }
+
+    /** Duration (ms) from a WAV RIFF header's data chunk, or 0 if unreadable. */
+    private fun wavDurationMs(file: File): Long {
+        val header = ByteArray(64)
+        val read = file.inputStream().use { input ->
+            var total = 0
+            while (total < header.size) {
+                val n = input.read(header, total, header.size - total)
+                if (n < 0) break
+                total += n
+            }
+            total
+        }
+        if (read < 44) return 0L
+        fun ascii(offset: Int): String = String(header, offset, 4, Charsets.US_ASCII)
+        if (ascii(0) != "RIFF" || ascii(8) != "WAVE") return 0L
+        val byteRate = u32le(header, 28)
+        if (byteRate <= 0L) return 0L
+        var offset = 12
+        while (offset + 8 <= read) {
+            val chunkId = ascii(offset)
+            val chunkSize = u32le(header, offset + 4)
+            if (chunkId == "data") {
+                return chunkSize * 1000L / byteRate
+            }
+            // Chunks are word-aligned (padded to even sizes).
+            offset += 8 + chunkSize.toInt() + (chunkSize.toInt() and 1)
+        }
+        return 0L
+    }
+
+    private fun u32le(bytes: ByteArray, offset: Int): Long =
+        (bytes[offset].toLong() and 0xFF) or
+            ((bytes[offset + 1].toLong() and 0xFF) shl 8) or
+            ((bytes[offset + 2].toLong() and 0xFF) shl 16) or
+            ((bytes[offset + 3].toLong() and 0xFF) shl 24)
+
+    /**
+     * Moves validated audio to Music/Cutline/<base>/ (MediaStore Audio
+     * collection on Q+, app files dir before). Returns (contentUri?, path).
+     */
+    fun publishAudio(
+        context: Context,
+        source: File,
+        displayName: String,
+        baseName: String,
+        mimeType: String
+    ): Pair<String?, String> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Audio.Media.DISPLAY_NAME, displayName)
+                put(MediaStore.Audio.Media.MIME_TYPE, mimeType)
+                put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/Cutline/$baseName")
+                put(MediaStore.Audio.Media.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val outUri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+                ?: return legacyAudioSave(context, source, displayName, baseName)
+            val written = resolver.openOutputStream(outUri)?.use { output ->
+                source.inputStream().use { it.copyTo(output) }
+            }
+            if (written == null) {
+                resolver.delete(outUri, null, null)
+                return legacyAudioSave(context, source, displayName, baseName)
+            }
+            values.clear()
+            values.put(MediaStore.Audio.Media.IS_PENDING, 0)
+            resolver.update(outUri, values, null, null)
+            outUri.toString() to "Music/Cutline/$baseName/$displayName"
+        } else {
+            legacyAudioSave(context, source, displayName, baseName)
+        }
+    }
+
+    private fun legacyAudioSave(
+        context: Context,
+        source: File,
+        displayName: String,
+        baseName: String
+    ): Pair<String?, String> {
+        val root = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC)
+            ?: context.filesDir
+        val dir = File(root, "Cutline/$baseName")
+        dir.mkdirs()
+        val dest = File(dir, displayName)
+        source.copyTo(dest, overwrite = true)
+        return null to dest.absolutePath
+    }
 }
 
 /** Raised for any Exact (Transformer) export failure, incl. the stall watchdog. */
