@@ -14,6 +14,7 @@ import com.cutline.app.ui.screens.PlaceholderScreen
 import com.cutline.app.ui.screens.SplashScreen
 import com.cutline.app.ui.screens.ToolPlaceholderScreen
 import com.cutline.app.ui.audio.AudioExtractorScreen
+import com.cutline.app.ui.merger.MergerScreen
 import com.cutline.app.ui.crop.CropResizeScreen
 import com.cutline.app.ui.rotate.RotateFlipScreen
 import com.cutline.app.ui.splitter.SplitterScreen
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
         data class RotateFlip(val uri: String, val displayName: String) : Route
         data class CropResize(val uri: String, val displayName: String) : Route
         data class AudioExtractor(val uri: String, val displayName: String) : Route
+        data class Merger(val uri: String, val displayName: String) : Route
         data class Tool(val tool: CutlineTool) : Route
         data class Page(val title: String, val headline: String, val body: String) : Route
     }
@@ -62,6 +64,9 @@ class MainActivity : ComponentActivity() {
                         },
                         onAudioPicked = { uri, name ->
                             route = Route.AudioExtractor(uri.toString(), name)
+                        },
+                        onMergerPicked = { uri, name ->
+                            route = Route.Merger(uri.toString(), name)
                         },
                         onToolClick = { route = Route.Tool(it) },
                         onProjects = {
@@ -125,13 +130,23 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    is Route.Merger -> {
+                        BackHandler { route = Route.Home }
+                        MergerScreen(
+                            uri = Uri.parse(current.uri),
+                            displayName = current.displayName,
+                            onBack = { route = Route.Home }
+                        )
+                    }
+
                     is Route.Tool -> {
                         BackHandler { route = Route.Home }
                         if (current.tool == CutlineTool.SPLITTER ||
                             current.tool == CutlineTool.TRIMMER ||
                             current.tool == CutlineTool.ROTATE ||
                             current.tool == CutlineTool.CROP ||
-                            current.tool == CutlineTool.AUDIO
+                            current.tool == CutlineTool.AUDIO ||
+                            current.tool == CutlineTool.MERGER
                         ) {
                             // Reached only via placeholder paths; picking happens on Home.
                             PlaceholderScreen(
