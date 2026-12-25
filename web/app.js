@@ -27,7 +27,7 @@
   if (reducedMotion) {
     reveal();
   } else {
-    window.setTimeout(reveal, 1600);
+    window.setTimeout(reveal, 400);
   }
 
   /* ---- Dark / Light toggle (persisted) ---- */
