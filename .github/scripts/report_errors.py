@@ -43,7 +43,9 @@ def emit(level, file, line, col, title, msg):
         props.append("col=" + str(col))
     text = (title + ": " + msg) if title else msg
     if props:
-        print("::" + level + " " + ",".join(props) + ":" + esc(text), flush=True)
+        # Workflow-command syntax requires "::" before the message even with
+        # properties; a single ":" makes the runner drop the command silently.
+        print("::" + level + " " + ",".join(props) + "::" + esc(text), flush=True)
     else:
         print("::" + level + "::" + esc(text), flush=True)
 
@@ -151,7 +153,12 @@ def main():
 
     guarded("summary", write_summary)
 
-    gradle_failed = os.environ.get("GRADLE_EXIT", "0") not in ("", "0")
+    # GRADLE_EXIT can arrive empty (step outputs are unreliable here), so also
+    # treat an explicit BUILD FAILED in the log as a Gradle failure.
+    gradle_failed = (
+        os.environ.get("GRADLE_EXIT", "0") not in ("", "0")
+        or "BUILD FAILED" in log_text
+    )
     if gradle_failed or errors:
         emit("error", "", "", "", "Gradle diagnostics",
              "gradle_exit=" + str(os.environ.get("GRADLE_EXIT")) +
