@@ -8,10 +8,10 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
     args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb']
   });
   const page = await browser.newPage();
-  await page.setViewport({ width: 1760, height: 1100, deviceScaleFactor: 1.5 });
+  await page.setViewport({ width: 1500, height: 1100, deviceScaleFactor: 1.5 });
   const ws = process.env.GITHUB_WORKSPACE || '/home/user/Cut-Lines';
-  await page.goto('file://' + ws + '/cutline-concept-gallery.html', { waitUntil: 'load', timeout: 60000 });
-  await new Promise(r => setTimeout(r, 1000));
+  await page.goto('file://' + ws + '/cutline-concept-gallery.html', { waitUntil: 'networkidle2', timeout: 90000 });
+  await new Promise(r => setTimeout(r, 1800));
 
   const diag = await page.evaluate(() => {
     const out = [];
@@ -19,8 +19,9 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
       const pr = ph.getBoundingClientRect();
       let worst = '';
       ph.querySelectorAll('*').forEach(el => {
+        if (el.className && el.className.baseVal !== undefined && el.tagName === 'svg') return;
         const r = el.getBoundingClientRect();
-        if (r.height > 0 && r.bottom > pr.bottom + 2) worst = el.className + ' +' + Math.round(r.bottom - pr.bottom) + 'px';
+        if (r.height > 0 && r.bottom > pr.bottom + 2) worst = (el.className.baseVal || el.className) + ' +' + Math.round(r.bottom - pr.bottom) + 'px';
       });
       out.push('phone' + i + ' h=' + Math.round(pr.height) + (worst ? ' OVERFLOW ' + worst : ' ok'));
     });
@@ -30,11 +31,11 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
 
   const dir = ws + '/concept-previews';
   await page.screenshot({ path: dir + '/cutline-concepts-full.png', fullPage: true });
-  for (const id of ['concept-a', 'concept-b', 'concept-c', 'concept-d']) {
-    const el = await page.$('#' + id);
-    await el.screenshot({ path: dir + '/' + id + '.png' });
+  for (const cls of ['concept-a', 'concept-b', 'concept-c', 'concept-d']) {
+    const el = await page.$('.' + cls);
+    await el.screenshot({ path: dir + '/' + cls + '.png' });
   }
-  const nav = await page.$('#navmap');
+  const nav = await page.$('.mapsec');
   await nav.screenshot({ path: dir + '/cutline-navmap.png' });
   await browser.close();
   console.log('SHOTS DONE');
