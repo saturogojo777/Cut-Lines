@@ -11,6 +11,7 @@ import android.media.MediaMuxer
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.documentfile.provider.DocumentFile
 import androidx.core.app.NotificationCompat
 import java.io.File
 
@@ -101,14 +102,17 @@ object ClipExportSupport {
         displayName: String,
         baseName: String
     ): Pair<String?, String> {
-        ExportFolder.safRoot(context)?.let { root ->
-            val folder = ExportFolder.childFolder(root, "Video")
-                ?.let { ExportFolder.childFolder(it, baseName) }
-            val uri = folder?.let {
+        val safRoot: DocumentFile? = ExportFolder.safRoot(context)
+        if (safRoot != null) {
+            val kindFolder: DocumentFile? = ExportFolder.childFolder(safRoot, "Video")
+            val targetFolder: DocumentFile? = kindFolder?.let {
+                ExportFolder.childFolder(it, baseName)
+            }
+            val safUri: String? = targetFolder?.let {
                 ExportFolder.writeInto(context, it, source, displayName, "video/mp4")
             }
-            if (uri != null) {
-                return uri to "Custom folder/Video/$baseName/$displayName"
+            if (safUri != null) {
+                return safUri to "Custom folder/Video/$baseName/$displayName"
             }
         }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -151,14 +155,17 @@ object ClipExportSupport {
         baseName: String,
         mimeType: String
     ): Pair<String?, String> {
-        ExportFolder.safRoot(context)?.let { root ->
-            val folder = ExportFolder.childFolder(root, "Pictures")
-                ?.let { ExportFolder.childFolder(it, baseName) }
-            val uri = folder?.let {
+        val safRoot: DocumentFile? = ExportFolder.safRoot(context)
+        if (safRoot != null) {
+            val kindFolder: DocumentFile? = ExportFolder.childFolder(safRoot, "Pictures")
+            val targetFolder: DocumentFile? = kindFolder?.let {
+                ExportFolder.childFolder(it, baseName)
+            }
+            val safUri: String? = targetFolder?.let {
                 ExportFolder.writeInto(context, it, source, displayName, mimeType)
             }
-            if (uri != null) {
-                return uri to "Custom folder/Pictures/$baseName/$displayName"
+            if (safUri != null) {
+                return safUri to "Custom folder/Pictures/$baseName/$displayName"
             }
         }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -321,14 +328,17 @@ object ClipExportSupport {
         baseName: String,
         mimeType: String
     ): Pair<String?, String> {
-        ExportFolder.safRoot(context)?.let { root ->
-            val folder = ExportFolder.childFolder(root, "Audio")
-                ?.let { ExportFolder.childFolder(it, baseName) }
-            val uri = folder?.let {
+        val safRoot: DocumentFile? = ExportFolder.safRoot(context)
+        if (safRoot != null) {
+            val kindFolder: DocumentFile? = ExportFolder.childFolder(safRoot, "Audio")
+            val targetFolder: DocumentFile? = kindFolder?.let {
+                ExportFolder.childFolder(it, baseName)
+            }
+            val safUri: String? = targetFolder?.let {
                 ExportFolder.writeInto(context, it, source, displayName, mimeType)
             }
-            if (uri != null) {
-                return uri to "Custom folder/Audio/$baseName/$displayName"
+            if (safUri != null) {
+                return safUri to "Custom folder/Audio/$baseName/$displayName"
             }
         }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
