@@ -248,7 +248,13 @@ class SplitExportWorker(
                     offset = 0
                     this.size = size
                     presentationTimeUs = timeUs
-                    flags = source.sampleFlags
+                    // MediaMuxer wants MediaCodec.BUFFER_FLAG_*; MediaExtractor reports
+                    // SAMPLE_FLAG_* — map explicitly (sync sample => key frame).
+                    val extractorFlags = source.sampleFlags
+                    flags = (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
+                        android.media.MediaCodec.BUFFER_FLAG_KEY_FRAME else 0) or
+                        (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0)
+                            android.media.MediaCodec.BUFFER_FLAG_PARTIAL_FRAME else 0)
                 }
                 muxer.writeSampleData(muxTrack, buffer, info)
                 if (trackIndex == videoTrackIndex(source)) {
