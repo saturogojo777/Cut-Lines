@@ -1,5 +1,7 @@
 package com.cutline.core.crop
 
+import kotlin.math.roundToInt
+
 /**
  * Pure-Kotlin Crop & Resize planning (Phase 4) — no Android dependencies,
  * fully unit-testable on the JVM.
