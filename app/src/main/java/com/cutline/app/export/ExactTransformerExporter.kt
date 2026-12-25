@@ -179,7 +179,10 @@ class ExactTransformerExporter(private val context: Context) {
         totalDurationMs: Long,
         outputFile: File,
         onProgress: suspend (permille: Int) -> Unit,
-        isCancelled: () -> Boolean
+        isCancelled: () -> Boolean,
+        errorMessage: String = "Merge failed — a clip may use an unsupported codec",
+        stallMessage: String = "Merge stalled — a clip may use variable frame rate. " +
+            "Try removing that clip."
     ): Boolean {
         if (items.isEmpty()) return true
         val trackTypes = if (includeAudio) {
@@ -216,10 +219,7 @@ class ExactTransformerExporter(private val context: Context) {
                     exportException: ExportException
                 ) {
                     done.completeExceptionally(
-                        ExactExportException(
-                            exportException.message
-                                ?: "Merge failed — a clip may use an unsupported codec"
-                        )
+                        ExactExportException(exportException.message ?: errorMessage)
                     )
                 }
             }
@@ -261,10 +261,7 @@ class ExactTransformerExporter(private val context: Context) {
                     withContext(dispatcher) {
                         runCatching { transformer.cancel() }
                     }
-                    throw ExactExportException(
-                        "Merge stalled — a clip may use variable frame rate. " +
-                            "Try removing that clip."
-                    )
+                    throw ExactExportException(stallMessage)
                 }
                 val overall = (totalDurationMs * percent.coerceIn(0, 100) / 100 * 1000L /
                     totalDurationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 1000)

@@ -235,6 +235,7 @@
     if (event.key === "Escape" && !document.getElementById("crop").hidden) closeCropResize();
     if (event.key === "Escape" && !document.getElementById("audio").hidden) closeAudioExtractor();
     if (event.key === "Escape" && !document.getElementById("merger").hidden) closeMerger();
+    if (event.key === "Escape" && !document.getElementById("speed").hidden) closeSpeedChanger();
     if (event.key === "Escape") setActiveNav("home");
   });
 
@@ -2067,6 +2068,156 @@
       "This site previews locally and never uploads your videos.";
   });
 
+  /* ---- Speed Changer screen (Phase 7 — local preview twin) ---- */
+  var speedSection = document.getElementById("speed");
+  var sdBack = document.getElementById("sdBack");
+  var sdVideo = document.getElementById("sdVideo");
+  var sdEmpty = document.getElementById("sdEmpty");
+  var sdPlay = document.getElementById("sdPlay");
+  var sdScrub = document.getElementById("sdScrub");
+  var sdTime = document.getElementById("sdTime");
+  var sdReadout = document.getElementById("sdReadout");
+  var sdStretchNote = document.getElementById("sdStretchNote");
+  var sdCta = document.getElementById("sdCta");
+  var sdNote = document.getElementById("sdNote");
+  var sdModeKeep = document.getElementById("sdModeKeep");
+  var sdModeNatural = document.getElementById("sdModeNatural");
+  var sdModeMute = document.getElementById("sdModeMute");
+  var sdSpeedPills = document.querySelectorAll(".sd-speed-pill");
+
+  var sd = { objectUrl: null, speed: 2, mode: "keep", durationMs: 0, scrubbing: false };
+
+  function sdLabel(v) {
+    return (v % 1 === 0 ? String(Math.round(v)) : String(v)) + "×";
+  }
+
+  function sdApply() {
+    sdVideo.playbackRate = sd.speed;
+    sdVideo.preservesPitch = sd.mode === "keep";
+    sdVideo.muted = sd.mode === "mute";
+    sdSpeedPills.forEach(function (pill) {
+      pill.classList.toggle("selected",
+        Number(pill.getAttribute("data-speed")) === sd.speed);
+    });
+    sdModeKeep.classList.toggle("selected", sd.mode === "keep");
+    sdModeNatural.classList.toggle("selected", sd.mode === "natural");
+    sdModeMute.classList.toggle("selected", sd.mode === "mute");
+    sdStretchNote.hidden = !(sd.speed < 1 && sd.mode === "keep");
+    if (sd.durationMs > 0) {
+      var outMs = Math.round(sd.durationMs / sd.speed);
+      sdReadout.textContent = timecode(sd.durationMs) + " → " + timecode(outMs) +
+        " at " + sdLabel(sd.speed);
+    }
+  }
+
+  function openSpeedChanger(file) {
+    if (sd.objectUrl) URL.revokeObjectURL(sd.objectUrl);
+    sd.objectUrl = URL.createObjectURL(file);
+    sd.durationMs = 0;
+    sdNote.hidden = true;
+    sdEmpty.hidden = true;
+    sdCta.disabled = true;
+    sdVideo.src = sd.objectUrl;
+    app.hidden = true;
+    speedSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      speedSection.classList.add("open");
+    });
+    sdBack.focus();
+
+    sdVideo.onloadedmetadata = function () {
+      sd.durationMs = Math.round((sdVideo.duration || 0) * 1000);
+      sdCta.disabled = !(sd.durationMs > 0);
+      sdApply();
+      var p = sdVideo.play();
+      if (p && p.catch) p.catch(function () { /* autoplay may need a press */ });
+    };
+    sdVideo.onerror = function () {
+      sdReadout.textContent = "Can't play this video in the browser";
+    };
+  }
+
+  function closeSpeedChanger() {
+    sdVideo.pause();
+    speedSection.classList.remove("open");
+    window.setTimeout(function () {
+      speedSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      sdEmpty.hidden = false;
+      sdCta.disabled = true;
+      sd.durationMs = 0;
+      if (sd.objectUrl) {
+        URL.revokeObjectURL(sd.objectUrl);
+        sd.objectUrl = null;
+        sdVideo.removeAttribute("src");
+        sdVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeSpeedChanger — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showSpeedWorkspace() {
+    app.hidden = true;
+    speedSection.hidden = false;
+    sdEmpty.hidden = !!sd.objectUrl;
+    window.requestAnimationFrame(function () {
+      speedSection.classList.add("open");
+      sdApply();
+    });
+    sdBack.focus();
+  }
+
+  sdPlay.addEventListener("click", function () {
+    if (sdVideo.paused) {
+      var p = sdVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else sdVideo.pause();
+  });
+  sdVideo.addEventListener("play", function () { sdPlay.classList.add("playing"); });
+  sdVideo.addEventListener("pause", function () { sdPlay.classList.remove("playing"); });
+  sdScrub.addEventListener("input", function () {
+    sd.scrubbing = true;
+    if (sd.durationMs > 0) {
+      var ms = (Number(sdScrub.value) / 1000) * sd.durationMs;
+      sdTime.textContent = timecode(ms) + " / " + timecode(sd.durationMs);
+    }
+  });
+  sdScrub.addEventListener("change", function () {
+    if (sd.durationMs > 0) sdVideo.currentTime = (Number(sdScrub.value) / 1000) * sd.durationMs;
+    sd.scrubbing = false;
+  });
+  (function sdTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!speedSection.hidden && sd.durationMs > 0 && !sd.scrubbing) {
+        var ms = sdVideo.currentTime * 1000;
+        sdScrub.value = String(Math.round((ms / sd.durationMs) * 1000));
+        sdTime.textContent = timecode(ms) + " / " + timecode(sd.durationMs);
+      }
+      sdTickLoop();
+    });
+  })();
+
+  sdSpeedPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      sd.speed = Number(pill.getAttribute("data-speed")) || 1;
+      sdApply();
+    });
+  });
+  sdModeKeep.addEventListener("click", function () { sd.mode = "keep"; sdApply(); });
+  sdModeNatural.addEventListener("click", function () { sd.mode = "natural"; sdApply(); });
+  sdModeMute.addEventListener("click", function () { sd.mode = "mute"; sdApply(); });
+
+  sdBack.addEventListener("click", closeSpeedChanger);
+  sdCta.addEventListener("click", function () {
+    if (!(sd.durationMs > 0)) return;
+    sdNote.hidden = false;
+    sdNote.textContent =
+      "The speed change runs in the Android app — the video is re-encoded at " +
+      sdLabel(sd.speed) + ". This site previews locally and never uploads your video.";
+  });
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -2107,6 +2258,7 @@
     else if (pickerTarget === "rotate") openRotateFlip(file);
     else if (pickerTarget === "crop") openCropResize(file);
     else if (pickerTarget === "audio") openAudioExtractor(file);
+    else if (pickerTarget === "speed") openSpeedChanger(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -2150,10 +2302,14 @@
       showMergerWorkspace();
       return;
     }
+    if (tool === "Speed Changer") {
+      showSpeedWorkspace();
+      return;
+    }
     openPanel(
       tool,
       "Coming soon",
-      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor and Merger already work — pick a video and try them."
+      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor, Merger and Speed Changer already work — pick a video and try them."
     );
   });
 
@@ -2175,6 +2331,7 @@
     if (!cropSection.hidden) closeCropResize();
     if (!audioSection.hidden) closeAudioExtractor();
     if (!mergerSection.hidden) closeMerger();
+    if (!speedSection.hidden) closeSpeedChanger();
     setActiveNav("home");
   }
 

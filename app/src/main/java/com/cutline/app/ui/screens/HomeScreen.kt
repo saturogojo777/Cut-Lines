@@ -70,6 +70,7 @@ fun HomeScreen(
     onCropPicked: (Uri, String) -> Unit,
     onAudioPicked: (Uri, String) -> Unit,
     onMergerPicked: (Uri, String) -> Unit,
+    onSpeedPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
@@ -142,6 +143,18 @@ fun HomeScreen(
     }
     fun openMergerPicker() {
         pickMediaMerger.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+        )
+    }
+    val pickMediaSpeed = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onSpeedPicked(uri, displayName(context, uri))
+        }
+    }
+    fun openSpeedPicker() {
+        pickMediaSpeed.launch(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
@@ -271,6 +284,7 @@ fun HomeScreen(
                                     CutlineTool.CROP -> openCropPicker()
                                     CutlineTool.AUDIO -> openAudioPicker()
                                     CutlineTool.MERGER -> openMergerPicker()
+                                    CutlineTool.SPEED -> openSpeedPicker()
                                     else -> onToolClick(tool)
                                 }
                             },

@@ -965,6 +965,10 @@ input[type="range"]::-moz-range-thumb {
 .mg-readout { padding: 0 20px; }
 .mg-disclose { display: block; }
 
+/* ---------- Phase 7: Speed Changer ---------- */
+.sd-speeds { flex-wrap: wrap; }
+.sd-speeds .mode-pill { flex: 1 1 21%; }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

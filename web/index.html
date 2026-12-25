@@ -602,6 +602,69 @@
     <p id="mgNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 7 Speed Changer — local preview, zero uploads -->
+  <section id="speed" class="splitter speedchanger" hidden aria-label="Speed Changer">
+    <header class="sp-header">
+      <button id="sdBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Speed Changer</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="sdVideo" playsinline preload="metadata"></video>
+      <div class="tool-empty" id="sdEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="speed">Choose Video</button>
+      </div>
+    </div>
+
+    <div class="sp-transport">
+      <button id="sdPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="sdScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="sdTime" class="sp-time">00:00.00 / 00:00.00</span>
+    </div>
+
+    <div class="sp-readout">
+      <div id="sdReadout" class="sp-selected">Pick a video to change its speed</div>
+    </div>
+
+    <div class="sp-toggle sd-speeds" role="group" aria-label="Speed">
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="0.25">0.25×</button>
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="0.5">0.5×</button>
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="0.75">0.75×</button>
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="1">1×</button>
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="1.5">1.5×</button>
+      <button class="mode-pill sd-speed-pill selected" type="button" data-speed="2">2×</button>
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="3">3×</button>
+      <button class="mode-pill sd-speed-pill" type="button" data-speed="4">4×</button>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Sound">
+      <button id="sdModeKeep" class="mode-pill selected" type="button">Keep Pitch</button>
+      <button id="sdModeNatural" class="mode-pill" type="button">Natural</button>
+      <button id="sdModeMute" class="mode-pill" type="button">Mute</button>
+    </div>
+    <p id="sdStretchNote" class="sp-hint" hidden>Pitch-kept slow motion can sound stretched.</p>
+    <p class="sp-hint">Changing speed re-encodes in the Android app — originals stay untouched. This site previews locally and never uploads.</p>
+
+    <button id="sdCta" class="cta" type="button" disabled>Change Speed</button>
+    <p id="sdNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>
