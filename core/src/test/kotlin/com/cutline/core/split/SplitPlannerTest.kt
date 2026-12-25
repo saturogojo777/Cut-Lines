@@ -31,11 +31,14 @@ class SplitPlannerTest {
     }
 
     @Test
-    fun `clamp to shortest bound moves overlong marks to the bound edge`() {
+    fun `clamp to shortest bound drops marks at or beyond the bound`() {
         val bounds = SplitPlanner.shortestTrackMs(20_000L, 15_000L)
-        assertEquals(listOf(15_000L), SplitPlanner.clampMarks(listOf(18_000L), bounds))
-        // …but marks exactly at the bound are edge marks, not split points
+        // A mark past the shortest track coerces to the bound itself — an edge, not a
+        // split point — so it is dropped rather than kept as a zero-length final clip.
+        assertEquals(emptyList<Long>(), SplitPlanner.clampMarks(listOf(18_000L), bounds))
         assertEquals(emptyList<Long>(), SplitPlanner.clampMarks(listOf(15_000L), 15_000L))
+        // Marks strictly inside the bound survive untouched.
+        assertEquals(listOf(14_000L), SplitPlanner.clampMarks(listOf(14_000L), bounds))
     }
 
     // --- plan ---

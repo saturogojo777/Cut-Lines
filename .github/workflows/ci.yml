@@ -19,7 +19,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Hosted Android SDK (platform 35 + build-tools)
+      - name: Hosted Android SDK (platform 36 + build-tools)
         run: |
           set -euo pipefail
           echo "ANDROID_HOME=${ANDROID_HOME}"
