@@ -136,8 +136,8 @@ object CropPlanner {
 
     /** Cropped pixel dims in source-display space (rounded like Crop.configure). */
     fun croppedPixels(rect: CropRect, displayWidth: Int, displayHeight: Int): Size = Size(
-        width = kotlin.math.round(rect.width * displayWidth),
-        height = kotlin.math.round(rect.height * displayHeight)
+        width = (rect.width * displayWidth).roundToInt(),
+        height = (rect.height * displayHeight).roundToInt()
     )
 
     /**
@@ -164,8 +164,8 @@ object CropPlanner {
         val boxLong = maxOf(boxW, boxH).toFloat()
         val scale = if (boxLong > 0f) minOf(1f, cropLong / boxLong) else 1f
         return Size(
-            width = evenFloor(kotlin.math.round(boxW * scale)),
-            height = evenFloor(kotlin.math.round(boxH * scale))
+            width = evenFloor((boxW * scale).roundToInt()),
+            height = evenFloor((boxH * scale).roundToInt())
         )
     }
 
