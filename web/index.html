@@ -810,6 +810,76 @@
     <p id="cpNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 10 Video to GIF — local preview, zero uploads -->
+  <section id="gif" class="splitter videotogif" hidden aria-label="Video to GIF">
+    <header class="sp-header">
+      <button id="gfBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Video to GIF</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="gfVideo" playsinline preload="metadata"></video>
+      <div class="tool-empty" id="gfEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="gif">Choose Video</button>
+      </div>
+    </div>
+
+    <div class="sp-transport">
+      <button id="gfPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="gfScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="gfTime" class="sp-time">00:00.00 / 00:00.00</span>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Range">
+      <button id="gfSetStart" class="mode-pill" type="button">Set Start</button>
+      <button id="gfSetEnd" class="mode-pill" type="button">Set End</button>
+    </div>
+    <div class="sp-readout">
+      <div id="gfReadout" class="sp-selected">Pick a video to animate</div>
+    </div>
+    <p id="gfRangeNote" class="sp-hint" hidden></p>
+
+    <div class="sp-toggle" role="group" aria-label="Frame rate">
+      <button class="mode-pill gf-fps-pill" type="button" data-fps="5">5 fps</button>
+      <button class="mode-pill gf-fps-pill" type="button" data-fps="8">8 fps</button>
+      <button class="mode-pill gf-fps-pill selected" type="button" data-fps="10">10 fps</button>
+      <button class="mode-pill gf-fps-pill" type="button" data-fps="12">12 fps</button>
+      <button class="mode-pill gf-fps-pill" type="button" data-fps="15">15 fps</button>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Width">
+      <button class="mode-pill gf-width-pill" type="button" data-width="320">320px</button>
+      <button class="mode-pill gf-width-pill selected" type="button" data-width="480">480px</button>
+      <button class="mode-pill gf-width-pill" type="button" data-width="640">640px</button>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Loop">
+      <button id="gfLoopInfinite" class="mode-pill selected" type="button">Loop</button>
+      <button id="gfLoopOnce" class="mode-pill" type="button">Once</button>
+    </div>
+
+    <p class="sp-hint">GIFs can be much larger than videos — long, wide, smooth GIFs can reach many megabytes.</p>
+
+    <button id="gfCta" class="cta" type="button" disabled>Make GIF</button>
+    <p id="gfNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>
