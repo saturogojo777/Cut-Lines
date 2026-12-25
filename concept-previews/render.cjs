@@ -8,11 +8,17 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
     args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb']
   });
   const page = await browser.newPage();
-  await page.setViewport({ width: 1500, height: 1100, deviceScaleFactor: 1.5 });
   const ws = process.env.GITHUB_WORKSPACE || '/home/user/Cut-Lines';
+  const dir = ws + '/concept-previews';
+
+  // Full gallery at scale 1 (very tall page), then per-theme sheets at 1.5.
+  await page.setViewport({ width: 1500, height: 1100, deviceScaleFactor: 1 });
   await page.goto('file://' + ws + '/cutline-concept-gallery.html', { waitUntil: 'networkidle2', timeout: 90000 });
   await new Promise(r => setTimeout(r, 1800));
+  await page.screenshot({ path: dir + '/cutline-concepts-full.png', fullPage: true });
 
+  await page.setViewport({ width: 1500, height: 1100, deviceScaleFactor: 1.5 });
+  await new Promise(r => setTimeout(r, 600));
   const diag = await page.evaluate(() => {
     const out = [];
     document.querySelectorAll('.phone').forEach((ph, i) => {
@@ -29,9 +35,14 @@ const puppeteer = require('/tmp/shot/node_modules/puppeteer-core');
   });
   console.log(diag.join('\n'));
 
-  const dir = ws + '/concept-previews';
-  await page.screenshot({ path: dir + '/cutline-concepts-full.png', fullPage: true });
-  const shots = [['theme-emerald', 'theme1-emerald.png'], ['theme-mono', 'theme2-mono.png']];
+  const shots = [
+    ['theme-emerald', 'theme1-emerald.png'],
+    ['theme-mono', 'theme2-mono.png'],
+    ['theme-violet', 'theme3-violet.png'],
+    ['theme-sand', 'theme4-sand.png'],
+    ['theme-teal', 'theme5-teal.png'],
+    ['theme-amber', 'theme6-amber.png']
+  ];
   for (const [cls, file] of shots) {
     const el = await page.$('.' + cls);
     await el.screenshot({ path: dir + '/' + file });
