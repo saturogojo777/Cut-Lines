@@ -171,12 +171,12 @@ fun SplitterScreen(
 
     // ---- media probe: shortest A/V bounds, resolution, thumbnails ----
     var boundsMs by remember { mutableStateOf(0L) }
-    var videoHeightP by remember { mutableStateOf<Int?>(null) }
+    var videoBadge by remember { mutableStateOf<String?>(null) }
     var thumbnails by remember { mutableStateOf<List<Bitmap>>(emptyList()) }
     LaunchedEffect(uri) {
         val probe = withContext(Dispatchers.IO) { probeBounds(context, uri) }
         boundsMs = probe.boundsMs
-        videoHeightP = probe.height.takeIf { it > 0 }
+        videoBadge = formatResolutionBadge(probe.width, probe.height)
         thumbnails = withContext(Dispatchers.IO) { extractThumbnails(context, uri, probe.boundsMs) }
     }
 
@@ -237,6 +237,7 @@ fun SplitterScreen(
             return@LaunchedEffect
         }
         sizePartsReady = false
+        sizeParts = emptyList()
         val parts = withContext(Dispatchers.IO) {
             val samples = enumerateVideoSamples(context, uri, boundsMs)
             SplitPlanner.planBySize(samples, SplitPlanner.budgetBytes(effectiveMb), boundsMs * 1000L)
@@ -428,7 +429,7 @@ fun SplitterScreen(
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player, showBuffering = false)
-                videoHeightP?.let { height ->
+                videoBadge?.let { label ->
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
@@ -440,7 +441,7 @@ fun SplitterScreen(
                             )
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
-                        Text("${height}p", color = Color.White, fontSize = 11.sp)
+                        Text(label, color = Color.White, fontSize = 11.sp)
                     }
                 }
             }
@@ -539,10 +540,17 @@ fun SplitterScreen(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (sizeMode) {
-                        "≈${sizeParts.size} parts · ≤$effectiveMb MB each"
+                        if (sizePartsReady && sizeParts.isNotEmpty()) {
+                            "≈${sizeParts.size} parts · ≤$effectiveMb MB each"
+                        } else if (sizePartsReady) {
+                            "Couldn't read this video for size splitting"
+                        } else {
+                            "Calculating parts…"
+                        }
                     } else {
+                        val clipCount = planOk?.clips?.size ?: 0
                         "Selected: ${TimeFormat.timecode(planOk?.totalMs ?: 0L)} · " +
-                            "${planOk?.clips?.size ?: 0} Clips"
+                            "$clipCount ${if (clipCount == 1) "Clip" else "Clips"}"
                     },
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
                     fontSize = 14.sp
@@ -702,6 +710,10 @@ fun SplitterScreen(
                                 selected = sizePreset == preset,
                                 onClick = {
                                     sizePreset = preset
+                                    // Invalidate the previous count immediately —
+                                    // the effect recalculates, never flash stale parts.
+                                    sizeParts = emptyList()
+                                    sizePartsReady = false
                                     hint = null
                                 },
                                 modifier = Modifier.weight(1f)
@@ -832,7 +844,10 @@ fun SplitterScreen(
                     Text(
                         when {
                             boundsMs <= 0L -> "Reading video…"
+                            sizeMode && !sizePartsReady -> "Calculating parts…"
+                            sizeMode && sizeParts.isEmpty() -> "Split Video"
                             sizeMode -> "Split Video (${sizeParts.size} parts ≤$effectiveMb MB)"
+                            count == 1 -> "Split Video (1 Clip)"
                             else -> "Split Video ($count Clips)"
                         },
                         fontSize = 16.sp,
@@ -975,6 +990,8 @@ fun SplitterScreen(
                 if (mb > 0) {
                     customMb = mb
                     sizePreset = SplitPlanner.SizePreset.CUSTOM
+                    sizeParts = emptyList()
+                    sizePartsReady = false
                     hint = null
                 }
             }
@@ -1244,14 +1261,15 @@ private fun NumberDialog(
 
 // ---------------------------------------------------------------- probing
 
-private data class Probe(val boundsMs: Long, val height: Int)
+private data class Probe(val boundsMs: Long, val width: Int, val height: Int)
 
 private fun probeBounds(context: Context, uri: Uri): Probe {
     var videoMs = 0L
     var audioMs: Long? = null
+    var width = -1
     var height = -1
     try {
-        val pfd = context.contentResolver.openFileDescriptor(uri, "r") ?: return Probe(0L, -1)
+        val pfd = context.contentResolver.openFileDescriptor(uri, "r") ?: return Probe(0L, -1, -1)
         pfd.use { fd ->
             val extractor = MediaExtractor()
             try {
@@ -1265,6 +1283,11 @@ private fun probeBounds(context: Context, uri: Uri): Probe {
                                 format.getLong(MediaFormat.KEY_DURATION) / 1000
                             } else {
                                 0L
+                            }
+                            width = if (format.containsKey("width")) {
+                                format.getInteger("width")
+                            } else {
+                                -1
                             }
                             height = if (format.containsKey("height")) {
                                 format.getInteger("height")
@@ -1286,9 +1309,18 @@ private fun probeBounds(context: Context, uri: Uri): Probe {
             }
         }
     } catch (_: Exception) {
-        return Probe(0L, -1)
+        return Probe(0L, -1, -1)
     }
-    return Probe(SplitPlanner.shortestTrackMs(videoMs, audioMs), height)
+    return Probe(SplitPlanner.shortestTrackMs(videoMs, audioMs), width, height)
+}
+
+/**
+ * Resolution badge: landscape reads as a Vertical-res label ("1080p");
+ * portrait shows the full frame ("480×1072") instead of an awkward "1072p".
+ */
+private fun formatResolutionBadge(width: Int, height: Int): String? {
+    if (width <= 0 || height <= 0) return null
+    return if (width >= height) "${height}p" else "${width}×${height}"
 }
 
 private fun extractThumbnails(context: Context, uri: Uri, durationMs: Long): List<Bitmap> {
