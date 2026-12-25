@@ -1,0 +1,37 @@
+name: Web
+
+# Split out of the old combined ci.yml. Only web/** changes trigger this
+# workflow; Android changes never run the (fast) web checks and vice versa.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+
+# Cancel superseded PR runs; never cancel post-merge main runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web scaffold (syntax + leak gate)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Syntax + no-leak checks
+        run: |
+          set -euo pipefail
+          node --check web/app.js
+          node --check web/scripts/check-no-leaks.mjs
+          node web/scripts/check-no-leaks.mjs
