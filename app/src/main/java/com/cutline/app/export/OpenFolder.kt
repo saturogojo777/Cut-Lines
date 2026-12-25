@@ -73,7 +73,7 @@ object OpenFolder {
         val treeUri = runCatching {
             val authority = documentUri.authority ?: "com.android.externalstorage.documents"
             val treeId = DocumentsContract.getTreeDocumentId(documentUri)
-            DocumentsContract.getTreeDocumentUri(authority, treeId)
+            DocumentsContract.buildTreeDocumentUri(authority, treeId)
         }.getOrNull() ?: return false
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(treeUri, "vnd.android.document/directory")

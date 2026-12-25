@@ -130,6 +130,9 @@ object ExportFolder {
     }
 
     /** Tree-document URI for "Open Folder" (system Files app), or null. */
-    fun treeUriFor(folder: DocumentFile): Uri? =
-        runCatching { DocumentsContract.getTreeDocumentUri(folder.uri) }.getOrNull()
+    fun treeUriFor(folder: DocumentFile): Uri? = runCatching {
+        val authority = folder.uri.authority ?: "com.android.externalstorage.documents"
+        val treeId = DocumentsContract.getTreeDocumentId(folder.uri)
+        DocumentsContract.buildTreeDocumentUri(authority, treeId)
+    }.getOrNull()
 }

@@ -683,7 +683,7 @@ fun CompressorScreen(
                                 if (state.outWidth > 0 && state.outHeight > 0) {
                                     append(" \u00b7 ${state.outWidth}\u00d7${state.outHeight}")
                                 }
-                                val durationMs = p?.durationMs ?: 0L
+                                val durationMs = probed?.durationMs ?: 0L
                                 if (durationMs > 0L) {
                                     append(" \u00b7 ${TimeFormat.timecode(durationMs)}")
                                 }
