@@ -207,13 +207,30 @@
       <div id="spSelected" class="sp-selected">Selected: 00:00.00 · 0 Clips</div>
     </div>
 
+    <div class="sp-toggle" role="group" aria-label="Split mode">
+      <button id="spByMarks" class="mode-pill selected" type="button">By Marks</button>
+      <button id="spBySize" class="mode-pill" type="button">By Size (MB)</button>
+    </div>
+
     <div class="sp-toggle" role="group" aria-label="Export mode">
       <button id="spFast" class="mode-pill selected" type="button">Fast (No re-encode)</button>
       <button id="spExact" class="mode-pill" type="button">Exact (Frame cut)</button>
     </div>
     <p id="spHint" class="sp-hint" hidden></p>
 
-    <div class="sp-quickmarks">
+    <div class="sp-quickmarks" id="spSizeBlock" hidden>
+      <span class="qm-label">Part size</span>
+      <div class="qm-row">
+        <button class="quick-pill size-pill selected" data-mb="16" type="button">16 MB</button>
+        <button class="quick-pill size-pill" data-mb="25" type="button">25 MB</button>
+        <button class="quick-pill size-pill" data-mb="50" type="button">50 MB</button>
+        <button class="quick-pill size-pill" data-mb="custom" type="button">Custom MB</button>
+      </div>
+      <input id="spCustomMb" class="sp-num-input" type="number" min="1" value="25" hidden aria-label="Custom size in MB" />
+      <p id="spSizeNote" class="sp-hint" hidden></p>
+    </div>
+
+    <div class="sp-quickmarks" id="spQuickMarks">
       <span class="qm-label">Quick marks</span>
       <div class="qm-row">
         <button class="quick-pill" data-interval="15" type="button">15s</button>
@@ -236,7 +253,7 @@
       </div>
     </div>
 
-    <div class="sp-actions">
+    <div class="sp-actions" id="spActions">
       <button id="spAdd" class="outlined-btn" type="button">＋ Add Split</button>
       <button id="spClear" class="outlined-btn" type="button">Clear Marks</button>
     </div>
@@ -480,6 +497,74 @@
 
     <button id="crCta" class="cta" type="button" disabled>Reading video…</button>
     <p id="crNote" class="sp-export-note" hidden></p>
+  </section>
+
+  <!-- Phase 5 Audio Extractor — local preview, zero uploads -->
+  <section id="audio" class="splitter audioextract" hidden aria-label="Audio Extractor">
+    <header class="sp-header">
+      <button id="auBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Audio Extractor</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="auVideo" playsinline preload="metadata"></video>
+      <span id="auRes" class="sp-res" hidden></span>
+      <div class="tool-empty" id="auEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="audio">Choose Video</button>
+      </div>
+    </div>
+
+    <div class="sp-transport">
+      <button id="auPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="auScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="auTime" class="sp-time">00:00.00 / 00:00.00</span>
+    </div>
+
+    <div class="sp-readout">
+      <div id="auInfo" class="sp-selected">Pick a video to see its audio track</div>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Audio format">
+      <button id="auM4a" class="mode-pill selected" type="button">.m4a</button>
+      <button id="auWav" class="mode-pill" type="button">.wav</button>
+      <button id="auMp3" class="mode-pill is-disabled" type="button">MP3 · planned</button>
+    </div>
+    <p id="auFormatNote" class="sp-hint" hidden></p>
+
+    <label class="au-fullrow">
+      <input id="auFull" type="checkbox" checked />
+      <span>Full clip</span>
+    </label>
+    <div id="auRange" class="au-range" hidden>
+      <label class="au-field">
+        <span>Start (MM:SS)</span>
+        <input id="auStart" type="text" inputmode="numeric" value="0:00" aria-label="Start time MM:SS" />
+      </label>
+      <label class="au-field">
+        <span>End (MM:SS)</span>
+        <input id="auEnd" type="text" inputmode="numeric" placeholder="Full length" aria-label="End time MM:SS" />
+      </label>
+    </div>
+    <p id="auHint" class="sp-hint" hidden></p>
+
+    <button id="auCta" class="cta" type="button" disabled>Extract Audio</button>
+    <p id="auNote" class="sp-export-note" hidden></p>
   </section>
 
   <script src="app.js"></script>

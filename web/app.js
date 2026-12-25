@@ -233,6 +233,7 @@
     if (event.key === "Escape" && !document.getElementById("rotate").hidden) closeRotateFlip();
     if (event.key === "Escape" && !document.getElementById("splitter").hidden) closeSplitter();
     if (event.key === "Escape" && !document.getElementById("crop").hidden) closeCropResize();
+    if (event.key === "Escape" && !document.getElementById("audio").hidden) closeAudioExtractor();
     if (event.key === "Escape") setActiveNav("home");
   });
 
@@ -259,7 +260,10 @@
     objectUrl: null,
     scrubbing: false,
     hintTimer: 0,
-    mode: "fast"
+    mode: "fast",
+    splitBySize: false,
+    budgetMb: 25,
+    fileSize: 0
   };
 
   function showHint(text, isWarning) {
@@ -276,7 +280,24 @@
     return plan(state.bounds, state.marks);
   }
 
+  function sizePartCount() {
+    if (!(state.fileSize > 0) || !(state.budgetMb > 0)) return 0;
+    return Math.max(1, Math.ceil(state.fileSize / (state.budgetMb * 1000 * 1000)));
+  }
+
   function refreshReadout() {
+    if (state.splitBySize) {
+      var parts = sizePartCount();
+      spSelected.textContent = state.bounds > 0
+        ? "≈" + parts + " parts · ≤" + state.budgetMb + " MB each"
+        : "Reading video…";
+      spCta.textContent = state.bounds > 0
+        ? "Split Video (" + parts + " parts ≤" + state.budgetMb + " MB)"
+        : "Reading video…";
+      spCta.disabled = !(state.bounds > 0 && state.fileSize > 0);
+      renderTicks();
+      return;
+    }
     var p = currentPlan();
     var count = p.ok ? p.clips.length : 0;
     spSelected.textContent =
@@ -394,6 +415,7 @@
     state.objectUrl = URL.createObjectURL(file);
     state.marks = [];
     state.bounds = 0;
+    state.fileSize = file.size || 0;
     spExportNote.hidden = true;
     spHint.hidden = true;
     spEmpty.hidden = true;
@@ -413,6 +435,7 @@
       }
       renderTicks();
       refreshReadout();
+      if (state.splitBySize) refreshSizeNote();
       renderMarks();
       generateThumbnails();
     };
@@ -537,6 +560,10 @@
   var spFastBtn = document.getElementById("spFast");
   var spExactBtn = document.getElementById("spExact");
   function setSplitterMode(mode) {
+    if (mode === "exact" && state.splitBySize) {
+      showHint("By Size uses Fast stream-copy — no re-encode.", false);
+      return;
+    }
     state.mode = mode;
     spFastBtn.classList.toggle("selected", mode === "fast");
     spExactBtn.classList.toggle("selected", mode === "exact");
@@ -548,6 +575,68 @@
   }
   spFastBtn.addEventListener("click", function () { setSplitterMode("fast"); });
   spExactBtn.addEventListener("click", function () { setSplitterMode("exact"); });
+
+  /* ---- By Marks / By Size (Phase 5) ---- */
+  var spByMarksBtn = document.getElementById("spByMarks");
+  var spBySizeBtn = document.getElementById("spBySize");
+  var spSizeBlock = document.getElementById("spSizeBlock");
+  var spQuickMarks = document.getElementById("spQuickMarks");
+  var spActions = document.getElementById("spActions");
+  var spSizeNote = document.getElementById("spSizeNote");
+  var spCustomMb = document.getElementById("spCustomMb");
+  function refreshSizeNote() {
+    var parts = sizePartCount();
+    spSizeNote.hidden = false;
+    spSizeNote.textContent = state.fileSize > 0
+      ? "≈" + parts + " parts of ≤" + state.budgetMb + " MB — in the app, cuts land " +
+        "only on keyframes. 16 MB parts fit WhatsApp's limit."
+      : "Pick a video to estimate part sizes.";
+  }
+  function setSplitBySize(on) {
+    state.splitBySize = on;
+    spByMarksBtn.classList.toggle("selected", !on);
+    spBySizeBtn.classList.toggle("selected", on);
+    spSizeBlock.hidden = !on;
+    spQuickMarks.hidden = on;
+    spStrip.hidden = on;
+    if (spActions) spActions.hidden = on;
+    if (on) {
+      if (state.mode === "exact") setSplitterMode("fast");
+      refreshSizeNote();
+    } else {
+      spSizeNote.hidden = true;
+      spHint.hidden = true;
+    }
+    refreshReadout();
+  }
+  spByMarksBtn.addEventListener("click", function () { setSplitBySize(false); });
+  spBySizeBtn.addEventListener("click", function () { setSplitBySize(true); });
+  document.querySelectorAll(".size-pill").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var val = button.getAttribute("data-mb");
+      document.querySelectorAll(".size-pill").forEach(function (b) {
+        b.classList.toggle("selected", b === button);
+      });
+      if (val === "custom") {
+        spCustomMb.hidden = false;
+        var custom = parseInt(spCustomMb.value, 10);
+        if (custom > 0) state.budgetMb = custom;
+      } else {
+        spCustomMb.hidden = true;
+        state.budgetMb = Number(val);
+      }
+      refreshSizeNote();
+      refreshReadout();
+    });
+  });
+  spCustomMb.addEventListener("input", function () {
+    var custom = parseInt(spCustomMb.value, 10);
+    if (custom > 0) {
+      state.budgetMb = custom;
+      refreshSizeNote();
+      refreshReadout();
+    }
+  });
 
   document.querySelectorAll(".quick-pill[data-interval]").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -584,6 +673,14 @@
   spBack.addEventListener("click", closeSplitter);
 
   spCta.addEventListener("click", function () {
+    if (state.splitBySize) {
+      spExportNote.hidden = false;
+      spExportNote.textContent =
+        "Size splitting runs in the Android app — parts of about " + state.budgetMb +
+        " MB, cut at keyframes with no re-encode, plus an Open Folder button when done. " +
+        "This site previews locally and never uploads your video.";
+      return;
+    }
     var p = currentPlan();
     if (!p.ok) { showHint(p.reason, true); return; }
     spExportNote.hidden = false;
@@ -1584,6 +1681,227 @@
       "Cropped copies are saved from the Android app — this site previews locally and never uploads your video.";
   });
 
+  /* ---- Audio Extractor screen (Phase 5 — local preview twin) ---- */
+  var audioSection = document.getElementById("audio");
+  var auVideo = document.getElementById("auVideo");
+  var auRes = document.getElementById("auRes");
+  var auPlay = document.getElementById("auPlay");
+  var auScrub = document.getElementById("auScrub");
+  var auTime = document.getElementById("auTime");
+  var auInfo = document.getElementById("auInfo");
+  var auEmpty = document.getElementById("auEmpty");
+  var auBack = document.getElementById("auBack");
+  var auCta = document.getElementById("auCta");
+  var auNote = document.getElementById("auNote");
+  var auHint = document.getElementById("auHint");
+  var auFormatNote = document.getElementById("auFormatNote");
+  var auFull = document.getElementById("auFull");
+  var auRange = document.getElementById("auRange");
+  var auStart = document.getElementById("auStart");
+  var auEnd = document.getElementById("auEnd");
+
+  var au = {
+    bounds: 0,
+    objectUrl: null,
+    scrubbing: false,
+    format: "m4a",
+    fileSize: 0,
+    rangeValid: true,
+    hintTimer: 0
+  };
+
+  function auSizeLabel(bytes) {
+    return (bytes / 1000 / 1000).toFixed(1) + " MB";
+  }
+
+  function showAuHint(text, isError) {
+    auHint.hidden = false;
+    auHint.textContent = text;
+    auHint.classList.toggle("error", !!isError);
+    window.clearTimeout(au.hintTimer);
+    au.hintTimer = window.setTimeout(function () { auHint.hidden = true; }, 5000);
+  }
+
+  function parseClockMs(text) {
+    var trimmed = String(text || "").trim();
+    if (!trimmed) return null;
+    var parts = trimmed.split(":");
+    if (parts.length > 2) return null;
+    var total = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^\d+$/.test(parts[i])) return null;
+      total = total * 60 + Number(parts[i]);
+    }
+    return total * 1000;
+  }
+
+  function auRefreshCta() {
+    auCta.disabled = !(au.bounds > 0 && au.rangeValid);
+  }
+
+  function auValidateRange() {
+    au.rangeValid = true;
+    if (auFull.checked) {
+      auHint.hidden = true;
+    } else {
+      var start = parseClockMs(auStart.value);
+      var endText = auEnd.value.trim();
+      var end = endText ? parseClockMs(endText) : au.bounds;
+      if (start === null || end === null) {
+        au.rangeValid = false;
+        showAuHint("Use MM:SS times, like 1:30", true);
+      } else if (end <= start) {
+        au.rangeValid = false;
+        showAuHint("End must be after Start", true);
+      } else if (end - start < 500) {
+        au.rangeValid = false;
+        showAuHint("Selection is under 0.5s — widen the range", true);
+      } else if (au.bounds > 0 && end > au.bounds) {
+        au.rangeValid = false;
+        showAuHint("End is past the end of the video", true);
+      } else {
+        auHint.hidden = true;
+      }
+    }
+    auRefreshCta();
+  }
+
+  function auRefreshInfo() {
+    if (au.bounds > 0) {
+      auInfo.textContent = "Duration " + timecode(au.bounds) +
+        (au.fileSize > 0 ? " · " + auSizeLabel(au.fileSize) : "") +
+        " · soundtrack ready to extract";
+    } else {
+      auInfo.textContent = "Pick a video to see its audio track";
+    }
+  }
+
+  function openAudioExtractor(file) {
+    if (au.objectUrl) URL.revokeObjectURL(au.objectUrl);
+    au.objectUrl = URL.createObjectURL(file);
+    au.fileSize = file.size || 0;
+    au.bounds = 0;
+    auNote.hidden = true;
+    auHint.hidden = true;
+    auEmpty.hidden = true;
+    auVideo.src = au.objectUrl;
+    app.hidden = true;
+    audioSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      audioSection.classList.add("open");
+    });
+    auBack.focus();
+
+    auVideo.onloadedmetadata = function () {
+      au.bounds = Math.round(auVideo.duration * 1000) || 0;
+      if (auVideo.videoHeight > 0) {
+        auRes.hidden = false;
+        auRes.textContent = auVideo.videoHeight + "p";
+      } else {
+        auRes.hidden = true;
+      }
+      auRefreshInfo();
+      auValidateRange();
+    };
+    auVideo.onerror = function () {
+      showAuHint("Can't play this video in the browser", true);
+    };
+  }
+
+  function closeAudioExtractor() {
+    auVideo.pause();
+    audioSection.classList.remove("open");
+    window.setTimeout(function () {
+      audioSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      auEmpty.hidden = false;
+      if (au.objectUrl) {
+        URL.revokeObjectURL(au.objectUrl);
+        au.objectUrl = null;
+        auVideo.removeAttribute("src");
+        auVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeAudioExtractor — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showAudioWorkspace() {
+    app.hidden = true;
+    audioSection.hidden = false;
+    auEmpty.hidden = !!au.objectUrl;
+    window.requestAnimationFrame(function () {
+      audioSection.classList.add("open");
+      auRefreshInfo();
+    });
+    auBack.focus();
+  }
+
+  auPlay.addEventListener("click", function () {
+    if (auVideo.paused) {
+      var p = auVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else auVideo.pause();
+  });
+  auVideo.addEventListener("play", function () { auPlay.classList.add("playing"); });
+  auVideo.addEventListener("pause", function () { auPlay.classList.remove("playing"); });
+  auScrub.addEventListener("input", function () {
+    au.scrubbing = true;
+    if (au.bounds > 0) {
+      var ms = (Number(auScrub.value) / 1000) * au.bounds;
+      auTime.textContent = timecode(ms) + " / " + timecode(au.bounds);
+    }
+  });
+  auScrub.addEventListener("change", function () {
+    if (au.bounds > 0) auVideo.currentTime = (Number(auScrub.value) / 1000) * au.bounds;
+    au.scrubbing = false;
+  });
+  (function auTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!audioSection.hidden && au.bounds > 0 && !au.scrubbing) {
+        var ms = auVideo.currentTime * 1000;
+        auScrub.value = String(Math.round((ms / au.bounds) * 1000));
+        auTime.textContent = timecode(ms) + " / " + timecode(au.bounds);
+      }
+      auTickLoop();
+    });
+  })();
+
+  var auM4aBtn = document.getElementById("auM4a");
+  var auWavBtn = document.getElementById("auWav");
+  var auMp3Btn = document.getElementById("auMp3");
+  function setAuFormat(format) {
+    au.format = format;
+    auM4aBtn.classList.toggle("selected", format === "m4a");
+    auWavBtn.classList.toggle("selected", format === "wav");
+    auFormatNote.hidden = false;
+    auFormatNote.textContent = format === "m4a"
+      ? ".m4a copies the audio with no quality loss — the fast path in the app."
+      : ".wav converts the audio — works with every codec, larger file.";
+  }
+  auM4aBtn.addEventListener("click", function () { setAuFormat("m4a"); });
+  auWavBtn.addEventListener("click", function () { setAuFormat("wav"); });
+  auMp3Btn.addEventListener("click", function () {
+    auFormatNote.hidden = false;
+    auFormatNote.textContent =
+      "MP3 needs an extra encoder under the hood — it arrives in a dedicated update. .m4a and .wav are ready in the app now.";
+  });
+  auFull.addEventListener("change", function () {
+    auRange.hidden = auFull.checked;
+    auValidateRange();
+  });
+  auStart.addEventListener("input", auValidateRange);
+  auEnd.addEventListener("input", auValidateRange);
+  auBack.addEventListener("click", closeAudioExtractor);
+  auCta.addEventListener("click", function () {
+    if (!(au.bounds > 0) || !au.rangeValid) return;
+    auNote.hidden = false;
+    auNote.textContent = au.format === "wav"
+      ? "Extraction runs in the Android app — .wav converts the soundtrack. This site previews locally and never uploads your video."
+      : "Extraction runs in the Android app — .m4a copies the soundtrack with no quality loss. This site previews locally and never uploads your video.";
+  });
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -1605,6 +1923,10 @@
     pickerTarget = "crop";
     fileInput.click();
   }
+  function openAudioPicker() {
+    pickerTarget = "audio";
+    fileInput.click();
+  }
   chooseCard.addEventListener("click", openPicker);
   chooseCard.addEventListener("keydown", function (event) {
     if (event.key === "Enter" || event.key === " ") {
@@ -1619,6 +1941,7 @@
     if (pickerTarget === "trimmer") openTrimmer(file);
     else if (pickerTarget === "rotate") openRotateFlip(file);
     else if (pickerTarget === "crop") openCropResize(file);
+    else if (pickerTarget === "audio") openAudioExtractor(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -1654,10 +1977,14 @@
       showCropWorkspace();
       return;
     }
+    if (tool === "Audio Extractor") {
+      showAudioWorkspace();
+      return;
+    }
     openPanel(
       tool,
       "Coming soon",
-      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip and Crop & Resize already work — pick a video and try them."
+      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize and Audio Extractor already work — pick a video and try them."
     );
   });
 
@@ -1677,6 +2004,7 @@
     if (!trimmer.hidden) closeTrimmer();
     if (!rotateSection.hidden) closeRotateFlip();
     if (!cropSection.hidden) closeCropResize();
+    if (!audioSection.hidden) closeAudioExtractor();
     setActiveNav("home");
   }
 
