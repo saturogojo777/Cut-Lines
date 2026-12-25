@@ -72,6 +72,7 @@
   .tname{font-weight:700;font-size:13.5px;line-height:1.2}
   .tsub{font-size:11px;color:var(--muted);line-height:1.3}
   .concept[data-theme="b"] .phone.homephone,.concept[data-theme="c"] .phone.homephone{height:948px}
+  .concept[data-theme="a"] .phone.homephone,.concept[data-theme="d"] .phone.homephone{height:978px}
   .concept[data-theme="a"] .tool{min-height:104px}
   .concept[data-theme="b"] .tool{box-shadow:0 12px 26px rgba(46,38,24,.08);border-color:rgba(20,20,20,.05)}
   .concept[data-theme="b"] .tico{background:#f1ece3}
@@ -116,7 +117,7 @@
   .seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:9px;font:inherit;font-size:13.5px;font-weight:700}
   .concept[data-theme="c"] .seg button{border-radius:6px}
   .seg button.on{background:var(--cta);color:var(--cta-ink)}
-  .lbl{margin:17px 2px 9px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .lbl{margin:14px 2px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .pills{display:flex;flex-wrap:wrap;gap:8px}
   .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:650}
   .concept[data-theme="c"] .pill{border-radius:8px}
@@ -128,11 +129,11 @@
   .track i{display:block;height:100%;width:38%;background:var(--scrub);border-radius:99px}
   .slider-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:7px}
   .slider-row b{color:var(--ink);font-size:12px}
-  .readout{margin-top:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .readout{margin-top:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-size:12.5px;color:var(--muted);line-height:1.45}
   .readout b{color:var(--ink)}
   .concept[data-theme="c"] .readout{border-radius:9px}
   .filmstrip{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
-  .thumb{height:46px;border-radius:8px;background:linear-gradient(160deg,#2b2e35,#101114 72%);border:1px solid var(--line);position:relative}
+  .thumb{height:42px;border-radius:8px;background:linear-gradient(160deg,#2b2e35,#101114 72%);border:1px solid var(--line);position:relative}
   .thumb.cut::after{content:"";position:absolute;top:-4px;bottom:-4px;left:50%;width:2.5px;margin-left:-1px;background:var(--good);border-radius:2px}
   .z2fade{position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none}
   .z3{margin-top:auto;padding:13px 18px 27px;border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:4}
@@ -150,15 +151,20 @@
   .folderchip{display:inline-block;margin-top:12px;border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:650}
   .summary{margin:18px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:19px 18px 8px}
   .concept[data-theme="b"] .summary{box-shadow:0 12px 26px rgba(46,38,24,.08);border-color:rgba(20,20,20,.05)}
-  .beforeafter{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .beforeafter{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
   .ba small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
-  .ba b{font-size:25px;letter-spacing:-.02em}
+  .ba b{font-size:22px;letter-spacing:-.02em;white-space:nowrap}
   .ba-arrow{color:var(--faint);font-size:20px;padding-bottom:5px}
-  .savebadge{background:var(--good);color:var(--good-ink);padding:6px 10px;border-radius:999px;font-weight:800;font-size:12.5px;white-space:nowrap}
+  .savebadge{background:var(--good);color:var(--good-ink);padding:5px 8px;border-radius:999px;font-weight:800;font-size:11.5px;white-space:nowrap}
   .fnamerow{margin-top:13px;font-size:12.5px;color:var(--muted);font-weight:650}
   .fnamerow b{color:var(--ink)}
   .metaline{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:11px 2px;font-size:12.5px;color:var(--muted)}
   .metaline b{color:var(--ink);font-weight:700}
+  .recent{margin:14px 18px 0;border:1px dashed var(--line);border-radius:var(--radius);padding:13px 15px 9px}
+  .recent-head{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+  .recent-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 0}
+  .recent-name{font-weight:650;color:var(--ink)}
+  .recent-meta{color:var(--muted);white-space:nowrap}
   .btnrow{display:flex;gap:10px;margin-top:10px}
   .btn2{flex:1;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:750;font-size:14px;font-family:inherit}
   .concept[data-theme="c"] .btn2{border-radius:9px}
@@ -216,7 +222,7 @@
 
   <div class="screen">
     <div class="caption"><span><span class="no">01</span>&nbsp; Home</span><span class="zone">2-column tool grid</span></div>
-    <div class="phone">
+    <div class="phone homephone">
       <div class="status"><span>9:41</span><span class="status-r">5G <i class="batt"></i></span></div>
       <div class="appbar">
         <svg class="logo" viewBox="0 0 108 108"><rect x="6" y="6" width="96" height="96" rx="24" fill="#0b0b0b" stroke="rgba(150,150,150,.5)" stroke-width="3"/><rect x="24" y="36" width="60" height="38" rx="7" fill="none" stroke="#fff" stroke-width="6"/><path d="M48 47 L48 63 L63 55 Z" fill="#fff"/><line x1="20" y1="88" x2="88" y2="20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
@@ -313,6 +319,11 @@
         <div class="metaline"><span>Resolution</span><b>720×1280</b></div>
         <div class="metaline"><span>Duration</span><b>0:42 total</b></div>
         <div class="metaline"><span>Tool</span><b>Splitter · 7 parts</b></div>
+      </div>
+      <div class="recent">
+        <div class="recent-head"><span>Recent exports</span><span>Projects →</span></div>
+        <div class="recent-row"><span class="recent-name">beach_part_2of7.mp4</span><span class="recent-meta">Splitter · 2.6 MB</span></div>
+        <div class="recent-row"><span class="recent-name">sunset_trim.mp4</span><span class="recent-meta">Trimmer · 1.1 MB</span></div>
       </div>
       <section class="z3">
         <button class="cta">Share</button>
@@ -435,6 +446,11 @@
         <div class="metaline"><span>Duration</span><b>0:42 total</b></div>
         <div class="metaline"><span>Tool</span><b>Splitter · 7 parts</b></div>
       </div>
+      <div class="recent">
+        <div class="recent-head"><span>Recent exports</span><span>Projects →</span></div>
+        <div class="recent-row"><span class="recent-name">beach_part_2of7.mp4</span><span class="recent-meta">Splitter · 2.6 MB</span></div>
+        <div class="recent-row"><span class="recent-name">sunset_trim.mp4</span><span class="recent-meta">Trimmer · 1.1 MB</span></div>
+      </div>
       <section class="z3">
         <button class="cta">Share</button>
         <div class="btnrow"><button class="btn2">Open Folder</button><button class="btn2">Change Folder</button></div>
@@ -556,6 +572,11 @@
         <div class="metaline"><span>Duration</span><b>0:42 total</b></div>
         <div class="metaline"><span>Tool</span><b>Splitter · 7 parts</b></div>
       </div>
+      <div class="recent">
+        <div class="recent-head"><span>Recent exports</span><span>Projects →</span></div>
+        <div class="recent-row"><span class="recent-name">beach_part_2of7.mp4</span><span class="recent-meta">Splitter · 2.6 MB</span></div>
+        <div class="recent-row"><span class="recent-name">sunset_trim.mp4</span><span class="recent-meta">Trimmer · 1.1 MB</span></div>
+      </div>
       <section class="z3">
         <button class="cta">Share</button>
         <div class="btnrow"><button class="btn2">Open Folder</button><button class="btn2">Change Folder</button></div>
@@ -579,7 +600,7 @@
 
   <div class="screen">
     <div class="caption"><span><span class="no">01</span>&nbsp; Home</span><span class="zone">Bento grid + quick strip</span></div>
-    <div class="phone">
+    <div class="phone homephone">
       <div class="status"><span>9:41</span><span class="status-r">5G <i class="batt"></i></span></div>
       <div class="appbar">
         <svg class="logo" viewBox="0 0 108 108"><rect x="6" y="6" width="96" height="96" rx="24" fill="#0b0b0b" stroke="rgba(150,150,150,.5)" stroke-width="3"/><rect x="24" y="36" width="60" height="38" rx="7" fill="none" stroke="#fff" stroke-width="6"/><path d="M48 47 L48 63 L63 55 Z" fill="#fff"/><line x1="20" y1="88" x2="88" y2="20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
@@ -681,6 +702,11 @@
         <div class="metaline"><span>Resolution</span><b>720×1280</b></div>
         <div class="metaline"><span>Duration</span><b>0:42 total</b></div>
         <div class="metaline"><span>Tool</span><b>Splitter · 7 parts</b></div>
+      </div>
+      <div class="recent">
+        <div class="recent-head"><span>Recent exports</span><span>Projects →</span></div>
+        <div class="recent-row"><span class="recent-name">beach_part_2of7.mp4</span><span class="recent-meta">Splitter · 2.6 MB</span></div>
+        <div class="recent-row"><span class="recent-name">sunset_trim.mp4</span><span class="recent-meta">Trimmer · 1.1 MB</span></div>
       </div>
       <section class="z3">
         <button class="cta">Share</button>
