@@ -47,6 +47,16 @@ object ExportShare {
         return runCatching { FileProvider.getUriForFile(context, AUTHORITY, file) }.getOrNull()
     }
 
+    /** ACTION_VIEW for a single export (Projects re-open; no-op if unshareable). */
+    fun openOne(context: Context, contentUri: String?, path: String, displayName: String) {
+        val uri = shareUri(context, contentUri, path, displayName) ?: return
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mimeForDisplayName(displayName))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching { context.startActivity(intent) }
+    }
+
     /** ACTION_SEND for a single export (no-op when nothing shareable exists). */
     fun shareOne(context: Context, contentUri: String?, path: String, displayName: String) {
         val uri = shareUri(context, contentUri, path, displayName) ?: return

@@ -77,6 +77,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.export.SpeedExportWorker
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
@@ -192,6 +195,18 @@ fun SpeedScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Speed Changer",
+                            info.outputData.getString(SpeedExportWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(SpeedExportWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(SpeedExportWorker.KEY_SAVE_PATH) ?: "",
+                            0L,
+                            "video"
+                        )
+                    }
                     exportUi = SpeedExportUi.Success(
                         firstUri = info.outputData.getString(SpeedExportWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(SpeedExportWorker.KEY_SAVE_PATH) ?: ""
@@ -472,23 +487,30 @@ fun SpeedScreen(
                         color = CutlineColors.StatusGreen,
                         text = "✓ Saved → ${state.savePath}"
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                OpenFolder.open(
-                                    context, state.firstUri,
-                                    state.savePath.substringBeforeLast('/', ""),
-                                    "video/mp4"
-                                )
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Open Folder", fontSize = 13.sp)
-                        }
-                        TextButton(onClick = { exportUi = SpeedExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
+                    if (inputMs > 0L) {
+                        val fpsText = fpsCap?.let { " · capped at $it fps" } ?: ""
+                        StatusRow(
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                            text = "${TimeFormat.timecode(inputMs)} \u2192 ${TimeFormat.timecode(outputMs)}" +
+                                " \u00b7 ${SpeedPlanner.speedLabel(speed)}\u00d7$fpsText"
+                        )
                     }
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, state.firstUri, state.savePath,
+                                state.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
+                            OpenFolder.open(
+                                context, state.firstUri,
+                                state.savePath.substringBeforeLast('/', ""),
+                                "video/mp4"
+                            )
+                        },
+                        onDone = { exportUi = SpeedExportUi.Idle }
+                    )
                 }
 
                 is SpeedExportUi.Failed -> Column(

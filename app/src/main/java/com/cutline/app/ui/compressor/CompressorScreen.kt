@@ -78,6 +78,9 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.CompressExportWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
 import com.cutline.core.compress.CompressPlanner
@@ -95,7 +98,9 @@ private sealed interface CompressExportUi {
         val firstUri: String,
         val savePath: String,
         val beforeBytes: Long,
-        val afterBytes: Long
+        val afterBytes: Long,
+        val outWidth: Int = 0,
+        val outHeight: Int = 0
     ) : CompressExportUi
     data class Failed(val message: String) : CompressExportUi
 }
@@ -173,6 +178,7 @@ fun CompressorScreen(
     var quality by remember { mutableStateOf(CompressPlanner.QualityPreset.BALANCED) }
     var cap by remember { mutableStateOf(CompressPlanner.ResolutionCap.ORIGINAL) }
     var targetPresetMb by remember { mutableStateOf(25.0) }
+    var statusLimitSec by remember { mutableStateOf<Int?>(null) }
     var customMb by remember { mutableStateOf(25.0) }
     var useCustom by remember { mutableStateOf(false) }
     val targetMb = if (useCustom) customMb else targetPresetMb
@@ -202,11 +208,25 @@ fun CompressorScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Compressor",
+                            info.outputData.getString(CompressExportWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(CompressExportWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(CompressExportWorker.KEY_SAVE_PATH) ?: "",
+                            info.outputData.getLong(CompressExportWorker.KEY_AFTER_BYTES, 0L),
+                            "video"
+                        )
+                    }
                     exportUi = CompressExportUi.Success(
                         firstUri = info.outputData.getString(CompressExportWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(CompressExportWorker.KEY_SAVE_PATH) ?: "",
                         beforeBytes = info.outputData.getLong(CompressExportWorker.KEY_BEFORE_BYTES, -1L),
-                        afterBytes = info.outputData.getLong(CompressExportWorker.KEY_AFTER_BYTES, -1L)
+                        afterBytes = info.outputData.getLong(CompressExportWorker.KEY_AFTER_BYTES, -1L),
+                        outWidth = info.outputData.getInt(CompressExportWorker.KEY_OUT_W, 0),
+                        outHeight = info.outputData.getInt(CompressExportWorker.KEY_OUT_H, 0)
                     )
                     pendingWorkId = null
                     break
@@ -427,20 +447,48 @@ fun CompressorScreen(
                     Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf(16.0, 25.0, 50.0).forEach { mb ->
-                        ModePill(
-                            text = "${mb.toInt()} MB",
-                            selected = !useCustom && targetPresetMb == mb,
-                            onClick = {
-                                useCustom = false
-                                targetPresetMb = mb
-                            }
-                        )
-                    }
+                    listOf(16.0 to "WhatsApp \u00b7 16 MB", 25.0 to "Email \u00b7 25 MB", 50.0 to "50 MB")
+                        .forEach { (mb, label) ->
+                            ModePill(
+                                text = label,
+                                selected = !useCustom && targetPresetMb == mb,
+                                onClick = {
+                                    useCustom = false
+                                    targetPresetMb = mb
+                                    statusLimitSec = null
+                                }
+                            )
+                        }
                     ModePill(
                         text = "Custom",
                         selected = useCustom,
                         onClick = { useCustom = true }
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ModePill(
+                        text = "Status \u00b7 60s",
+                        selected = statusLimitSec == 60,
+                        onClick = {
+                            useCustom = false
+                            targetPresetMb = 16.0
+                            cap = CompressPlanner.ResolutionCap.P720
+                            statusLimitSec = 60
+                        }
+                    )
+                    ModePill(
+                        text = "Status \u00b7 90s",
+                        selected = statusLimitSec == 90,
+                        onClick = {
+                            useCustom = false
+                            targetPresetMb = 16.0
+                            cap = CompressPlanner.ResolutionCap.P720
+                            statusLimitSec = 90
+                        }
                     )
                 }
                 if (useCustom) {
@@ -523,6 +571,14 @@ fun CompressorScreen(
                 }
                 problems.forEach { problem ->
                     StatusRow(color = CutlineColors.StatusRed, text = problem)
+                }
+                val limitSec = statusLimitSec
+                if (limitSec != null && p.durationMs > limitSec * 1000L) {
+                    StatusRow(
+                        color = CutlineColors.StatusAmber,
+                        text = "Status videos are limited to ${limitSec}s \u2014 this clip is longer, " +
+                            "so trim it first for a true status."
+                    )
                 }
                 StatusRow(
                     color = CutlineColors.StatusAmber,
@@ -616,8 +672,22 @@ fun CompressorScreen(
                     if (state.beforeBytes > 0L && state.afterBytes > 0L) {
                         StatusRow(
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                            text = "${CompressPlanner.formatBytes(state.beforeBytes)} → " +
-                                CompressPlanner.formatBytes(state.afterBytes)
+                            text = buildString {
+                                append("${CompressPlanner.formatBytes(state.beforeBytes)} \u2192 ")
+                                append(CompressPlanner.formatBytes(state.afterBytes))
+                                if (state.afterBytes < state.beforeBytes && state.beforeBytes > 0L) {
+                                    val savedPct =
+                                        (state.beforeBytes - state.afterBytes) * 100 / state.beforeBytes
+                                    append(" \u00b7 \u2212$savedPct%")
+                                }
+                                if (state.outWidth > 0 && state.outHeight > 0) {
+                                    append(" \u00b7 ${state.outWidth}\u00d7${state.outHeight}")
+                                }
+                                val durationMs = p?.durationMs ?: 0L
+                                if (durationMs > 0L) {
+                                    append(" \u00b7 ${TimeFormat.timecode(durationMs)}")
+                                }
+                            }
                         )
                         if (state.afterBytes >= state.beforeBytes) {
                             StatusRow(
@@ -626,23 +696,22 @@ fun CompressorScreen(
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                OpenFolder.open(
-                                    context, state.firstUri,
-                                    state.savePath.substringBeforeLast('/', ""),
-                                    "video/mp4"
-                                )
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Open Folder", fontSize = 13.sp)
-                        }
-                        TextButton(onClick = { exportUi = CompressExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
-                    }
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, state.firstUri, state.savePath,
+                                state.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
+                            OpenFolder.open(
+                                context, state.firstUri,
+                                state.savePath.substringBeforeLast('/', ""),
+                                "video/mp4"
+                            )
+                        },
+                        onDone = { exportUi = CompressExportUi.Idle }
+                    )
                 }
 
                 is CompressExportUi.Failed -> Column(

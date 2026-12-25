@@ -84,6 +84,9 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.CropExportWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.crop.CropPlanner
 import com.cutline.core.rotate.RotatePlanner
@@ -221,6 +224,18 @@ fun CropResizeScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Crop & Resize",
+                            info.outputData.getString(CropExportWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(CropExportWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(CropExportWorker.KEY_SAVE_PATH) ?: "",
+                            0L,
+                            "video"
+                        )
+                    }
                     exportUi = CropExportUi.Success(
                         savePath = info.outputData.getString(CropExportWorker.KEY_SAVE_PATH) ?: "",
                         firstUri = info.outputData.getString(CropExportWorker.KEY_FIRST_URI) ?: ""
@@ -545,21 +560,22 @@ fun CropResizeScreen(
                         text = "Saved to ${ui.savePath}"
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, ui.firstUri, ui.savePath,
+                                ui.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
                             OpenFolder.open(
                                 context, ui.firstUri,
                                 ui.savePath.substringBeforeLast('/', ""),
                                 "video/mp4"
                             )
                         },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Open Folder") }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { exportUi = CropExportUi.Idle },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Done") }
+                        onDone = { exportUi = CropExportUi.Idle }
+                    )
                 }
                 is CropExportUi.Failed -> Column(Modifier.fillMaxWidth()) {
                     StatusRow(color = CutlineColors.StatusRed, text = ui.message)

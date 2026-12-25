@@ -78,6 +78,9 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.GifExportWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
 import com.cutline.core.compress.CompressPlanner
@@ -215,6 +218,18 @@ fun VideoToGifScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Video to GIF",
+                            info.outputData.getString(GifExportWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(GifExportWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(GifExportWorker.KEY_SAVE_PATH) ?: "",
+                            info.outputData.getLong(GifExportWorker.KEY_BYTES, 0L),
+                            "gif"
+                        )
+                    }
                     exportUi = GifExportUi.Success(
                         frames = info.outputData.getInt(GifExportWorker.KEY_FRAMES, 0),
                         bytes = info.outputData.getLong(GifExportWorker.KEY_BYTES, -1L),
@@ -598,23 +613,22 @@ fun VideoToGifScreen(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
                         text = "${state.frames} frames$sizeText"
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                OpenFolder.open(
-                                    context, state.firstUri,
-                                    state.savePath.substringBeforeLast('/', ""),
-                                    "image/gif"
-                                )
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Open Folder", fontSize = 13.sp)
-                        }
-                        TextButton(onClick = { exportUi = GifExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
-                    }
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, state.firstUri, state.savePath,
+                                state.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
+                            OpenFolder.open(
+                                context, state.firstUri,
+                                state.savePath.substringBeforeLast('/', ""),
+                                "image/gif"
+                            )
+                        },
+                        onDone = { exportUi = GifExportUi.Idle }
+                    )
                 }
 
                 is GifExportUi.Failed -> Column(

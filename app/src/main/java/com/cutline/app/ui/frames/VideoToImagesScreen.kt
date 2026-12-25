@@ -77,6 +77,9 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.FrameExtractWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
 import com.cutline.core.frames.FrameExtractPlanner
@@ -88,7 +91,14 @@ import java.util.UUID
 private sealed interface FrameExportUi {
     data object Idle : FrameExportUi
     data class Running(val permille: Int) : FrameExportUi
-    data class Success(val count: Int, val firstUri: String, val folderPath: String) : FrameExportUi
+    data class Success(
+        val count: Int,
+        val firstUri: String,
+        val folderPath: String,
+        val uris: List<String> = emptyList(),
+        val names: List<String> = emptyList(),
+        val paths: List<String> = emptyList()
+    ) : FrameExportUi
     data class Failed(val message: String) : FrameExportUi
 }
 
@@ -197,10 +207,31 @@ fun VideoToImagesScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    val savedUris = info.outputData.getStringArray(FrameExtractWorker.KEY_URIS)?.toList()
+                        ?: emptyList()
+                    val savedNames = info.outputData.getStringArray(FrameExtractWorker.KEY_NAMES)?.toList()
+                        ?: emptyList()
+                    val savedPaths = info.outputData.getStringArray(FrameExtractWorker.KEY_PATHS)?.toList()
+                        ?: emptyList()
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Video to Images",
+                            savedNames.firstOrNull() ?: displayName,
+                            info.outputData.getString(FrameExtractWorker.KEY_FIRST_URI) ?: "",
+                            savedPaths.firstOrNull()
+                                ?: (info.outputData.getString(FrameExtractWorker.KEY_SAVE_PATH) ?: ""),
+                            0L,
+                            "image"
+                        )
+                    }
                     exportUi = FrameExportUi.Success(
                         count = info.outputData.getInt(FrameExtractWorker.KEY_COUNT, 0),
                         firstUri = info.outputData.getString(FrameExtractWorker.KEY_FIRST_URI) ?: "",
-                        folderPath = info.outputData.getString(FrameExtractWorker.KEY_SAVE_PATH) ?: ""
+                        folderPath = info.outputData.getString(FrameExtractWorker.KEY_SAVE_PATH) ?: "",
+                        uris = savedUris,
+                        names = savedNames,
+                        paths = savedPaths
                     )
                     pendingWorkId = null
                     break
@@ -539,21 +570,22 @@ fun VideoToImagesScreen(
                         color = CutlineColors.StatusGreen,
                         text = "✓ ${state.count} frame${if (state.count == 1) "" else "s"} saved → ${state.folderPath}"
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                OpenFolder.open(
-                                    context, state.firstUri, state.folderPath, format.mimeType
-                                )
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Open Folder", fontSize = 13.sp)
-                        }
-                        TextButton(onClick = { exportUi = FrameExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
-                    }
+                    ExportResultActions(
+                        onShare = {
+                            val items = if (state.paths.size == state.uris.size) {
+                                state.uris.zip(state.paths)
+                            } else {
+                                state.uris.map { it to "" }
+                            }
+                            ExportShare.shareMany(context, items, state.names)
+                        },
+                        onOpenFolder = {
+                            OpenFolder.open(
+                                context, state.firstUri, state.folderPath, format.mimeType
+                            )
+                        },
+                        onDone = { exportUi = FrameExportUi.Idle }
+                    )
                 }
 
                 is FrameExportUi.Failed -> Column(

@@ -3,15 +3,12 @@ package com.cutline.app.export
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.ContentValues
 import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
@@ -574,14 +571,6 @@ class SplitExportWorker(
     // every other tool, including the exact path below).
     private fun publish(source: File, displayName: String, baseName: String): Pair<String?, String> =
         ClipExportSupport.publish(applicationContext, source, displayName, baseName)
-
-    private fun legacySave(source: File, displayName: String, baseName: String): Pair<String?, String> {
-        val dir = File(applicationContext.getExternalFilesDir(Environment.DIRECTORY_MOVIES), "Cutline/$baseName")
-        dir.mkdirs()
-        val dest = File(dir, displayName)
-        source.copyTo(dest, overwrite = true)
-        return null to dest.absolutePath
-    }
 
     private fun progressNotification(permille: Int, clipCount: Int): Notification {
         ensureChannel(applicationContext)

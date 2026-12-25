@@ -23,6 +23,13 @@ object OpenFolder {
     fun open(context: Context, firstUri: String?, folderPath: String, fileMimeType: String) {
         val folder = folderPath.trim()
 
+        // 0) Custom SAF folder: the published document URI lives under the
+        //    user's chosen tree — open that tree root (then Video/<base> or
+        //    Pictures/<base> inside it) in the system Files app.
+        if (folder.startsWith("Custom folder/") && !firstUri.isNullOrBlank()) {
+            if (tryOpenTree(context, firstUri)) return
+        }
+
         // 1) The folder itself, via the documents provider (MediaStore-relative path).
         if (folder.isNotEmpty() && !folder.startsWith("/")) {
             val treeUri = runCatching {
@@ -58,5 +65,20 @@ object OpenFolder {
         // 3) Honest fallback: tell the user where the file lives.
         val shown = folder.ifBlank { "the Cutline exports folder" }
         Toast.makeText(context, "Saved in $shown", Toast.LENGTH_LONG).show()
+    }
+
+    /** Opens the chooser-tree root that owns [documentUriString]; true if launched. */
+    private fun tryOpenTree(context: Context, documentUriString: String): Boolean {
+        val documentUri = runCatching { Uri.parse(documentUriString) }.getOrNull() ?: return false
+        val treeUri = runCatching {
+            val authority = documentUri.authority ?: "com.android.externalstorage.documents"
+            val treeId = DocumentsContract.getTreeDocumentId(documentUri)
+            DocumentsContract.getTreeDocumentUri(authority, treeId)
+        }.getOrNull() ?: return false
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(treeUri, "vnd.android.document/directory")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        return runCatching { context.startActivity(intent) }.isSuccess
     }
 }

@@ -93,7 +93,11 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.TrimExportWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
+import com.cutline.core.compress.CompressPlanner
 import com.cutline.core.split.SplitPlanner
 import com.cutline.core.trim.TrimPlanner
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +109,7 @@ import kotlin.math.roundToInt
 private sealed interface TrimExportUi {
     data object Idle : TrimExportUi
     data class Running(val permille: Int) : TrimExportUi
-    data class Success(val savePath: String, val firstUri: String = "") : TrimExportUi
+    data class Success(val savePath: String, val firstUri: String = "", val bytes: Long = 0L) : TrimExportUi
     data class Failed(val message: String) : TrimExportUi
 }
 
@@ -243,9 +247,22 @@ fun TrimmerScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Trimmer",
+                            info.outputData.getString(TrimExportWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(TrimExportWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(TrimExportWorker.KEY_SAVE_PATH) ?: "",
+                            info.outputData.getLong(TrimExportWorker.KEY_BYTES, 0L),
+                            "video"
+                        )
+                    }
                     exportUi = TrimExportUi.Success(
                         savePath = info.outputData.getString(TrimExportWorker.KEY_SAVE_PATH) ?: "",
-                        firstUri = info.outputData.getString(TrimExportWorker.KEY_FIRST_URI) ?: ""
+                        firstUri = info.outputData.getString(TrimExportWorker.KEY_FIRST_URI) ?: "",
+                        bytes = info.outputData.getLong(TrimExportWorker.KEY_BYTES, 0L)
                     )
                     pendingWorkId = null
                     break
@@ -575,22 +592,29 @@ fun TrimmerScreen(
                         color = CutlineColors.StatusGreen,
                         text = "Saved to ${ui.savePath}"
                     )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
+                    if (ui.bytes > 0L) {
+                        StatusRow(
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                            text = CompressPlanner.formatBytes(ui.bytes)
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, ui.firstUri, ui.savePath,
+                                ui.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
                             OpenFolder.open(
                                 context, ui.firstUri,
                                 ui.savePath.substringBeforeLast('/', ""),
                                 "video/mp4"
                             )
                         },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Open Folder") }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { exportUi = TrimExportUi.Idle },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Done") }
+                        onDone = { exportUi = TrimExportUi.Idle }
+                    )
                 }
                 is TrimExportUi.Failed -> Column(Modifier.fillMaxWidth()) {
                     StatusRow(color = CutlineColors.StatusRed, text = ui.message)
