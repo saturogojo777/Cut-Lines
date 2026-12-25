@@ -63,8 +63,18 @@ object GifPlanner {
 
     /** GIF delays are centiseconds: 5/8/10/12/15 fps → 20/12/10/8/7 cs. */
     fun delayCs(fps: Int): Int {
-        if (fps <= 0) return 2
-        return maxOf(2, (100.0 / fps).roundToInt())
+        // Locked preset table (spec): 5/8/10/12/15 fps -> 20/12/10/8/7 cs.
+        // A table is required because round(100/8) ties at 12.5, where
+        // roundToInt rounds up to 13 but the spec (and the web mirror's
+        // half-even rounding) use 12.
+        return when (fps) {
+            5 -> 20
+            8 -> 12
+            10 -> 10
+            12 -> 8
+            15 -> 7
+            else -> if (fps <= 0) 2 else maxOf(2, (100.0 / fps).roundToInt())
+        }
     }
 
     /** Output size: preset width, never upscale, aspect preserved. */
