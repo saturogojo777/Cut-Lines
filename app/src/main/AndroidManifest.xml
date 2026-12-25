@@ -34,6 +34,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Share sheet only: wraps legacy pre-Q export files as content URIs.
+             Grants are per-Intent, user-picked app only — Cutline stays offline. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.cutline.app.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- WorkManager foreground export service must declare its type on API 34+
              (targetSdk 35) or startForeground() throws MissingForegroundServiceTypeException. -->
         <service

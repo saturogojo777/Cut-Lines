@@ -109,6 +109,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.export.SplitExportWorker
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
@@ -126,7 +129,10 @@ private sealed interface ExportUi {
         val clipCount: Int,
         val firstUri: String,
         val savePath: String,
-        val oversized: Int = 0
+        val oversized: Int = 0,
+        val names: List<String> = emptyList(),
+        val uris: List<String> = emptyList(),
+        val folders: List<String> = emptyList()
     ) : ExportUi
     data class Failed(val message: String) : ExportUi
 }
@@ -255,12 +261,47 @@ fun SplitterScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    val savedNames = info.outputData.getStringArray(SplitExportWorker.KEY_NAMES)?.toList()
+                        ?: emptyList()
+                    val savedUris = info.outputData.getStringArray(SplitExportWorker.KEY_URIS)?.toList()
+                        ?: emptyList()
+                    val savedFolders = info.outputData.getStringArray(SplitExportWorker.KEY_FOLDERS)?.toList()
+                        ?: emptyList()
+                    withContext(Dispatchers.IO) {
+                        if (savedNames.isEmpty()) {
+                            ExportHistory.record(
+                                context,
+                                "Splitter",
+                                info.outputData.getString(SplitExportWorker.KEY_SAVE_PATH)
+                                    ?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: displayName,
+                                info.outputData.getString(SplitExportWorker.KEY_FIRST_URI) ?: "",
+                                info.outputData.getString(SplitExportWorker.KEY_SAVE_PATH) ?: "",
+                                0L,
+                                "video"
+                            )
+                        } else {
+                            savedNames.forEachIndexed { idx, fileName ->
+                                ExportHistory.record(
+                                    context,
+                                    "Splitter",
+                                    fileName,
+                                    savedUris.getOrElse(idx) { "" },
+                                    if (idx < savedFolders.size) "${savedFolders[idx]}/$fileName" else "",
+                                    0L,
+                                    "video"
+                                )
+                            }
+                        }
+                    }
                     exportUi = ExportUi.Success(
                         clipCount = info.outputData.getInt(SplitExportWorker.KEY_PART_COUNT, 0)
                             .takeIf { it > 0 } ?: (planOk?.clips?.size ?: 0),
                         firstUri = info.outputData.getString(SplitExportWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(SplitExportWorker.KEY_SAVE_PATH) ?: "",
-                        oversized = info.outputData.getInt(SplitExportWorker.KEY_OVERSIZED, 0)
+                        oversized = info.outputData.getInt(SplitExportWorker.KEY_OVERSIZED, 0),
+                        names = savedNames,
+                        uris = savedUris,
+                        folders = savedFolders
                     )
                     pendingWorkId = null
                     break
@@ -889,11 +930,8 @@ fun SplitterScreen(
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()
                 ) {
-                    val location = if (state.firstUri.isEmpty() && state.savePath.isNotBlank()) {
-                        state.savePath
-                    } else {
-                        "Movies/Cutline/$baseName/"
-                    }
+                    val location = state.savePath.substringBeforeLast('/', "")
+                        .ifBlank { "Movies/Cutline/$baseName/" }
                     StatusRow(
                         color = CutlineColors.StatusGreen,
                         text = "✓ ${state.clipCount} clips saved → $location"
@@ -905,30 +943,45 @@ fun SplitterScreen(
                                 "cuts only happen at keyframes"
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = {
+                    ExportResultActions(
+                        onShare = {
+                            val items = state.names.mapIndexed { idx, fileName ->
+                                val folder = state.folders.getOrElse(idx) { "" }
+                                val reconstructed = if (folder.isNotBlank()) {
+                                    "$folder/$fileName"
+                                } else {
+                                    state.savePath
+                                }
+                                state.uris.getOrElse(idx) { "" } to reconstructed
+                            }.ifEmpty { listOf(state.firstUri to state.savePath) }
+                            ExportShare.shareMany(
+                                context,
+                                items,
+                                state.names.ifEmpty {
+                                    listOf(state.savePath.substringAfterLast('/'))
+                                }
+                            )
+                        },
+                        onOpenFolder = {
                             OpenFolder.open(
                                 context, state.firstUri,
-                                "Movies/Cutline/$baseName", "video/mp4"
+                                state.folders.firstOrNull()
+                                    ?: "Movies/Cutline/$baseName", "video/mp4"
                             )
-                        }) {
-                            Text("Open Folder", color = CutlineColors.StatusGreen, fontSize = 13.sp)
-                        }
-                        if (state.firstUri.isNotEmpty()) {
-                            TextButton(onClick = {
+                        },
+                        onOpenFile = if (state.firstUri.isNotEmpty()) {
+                            {
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
                                     setDataAndType(Uri.parse(state.firstUri), "video/mp4")
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 runCatching { context.startActivity(intent) }
-                            }) {
-                                Text("Open", color = CutlineColors.StatusGreen, fontSize = 13.sp)
                             }
-                        }
-                        TextButton(onClick = { exportUi = ExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
-                    }
+                        } else {
+                            null
+                        },
+                        onDone = { exportUi = ExportUi.Idle }
+                    )
                 }
 
                 is ExportUi.Failed -> Column(

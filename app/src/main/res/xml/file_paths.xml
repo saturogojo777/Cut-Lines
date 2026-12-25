@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Legacy pre-Q exports live under app-specific external files dirs;
+         share wraps them through our provider (content URI out, no perms). -->
+    <external-files-path name="exports" path="." />
+    <files-path name="internal" path="." />
+</paths>

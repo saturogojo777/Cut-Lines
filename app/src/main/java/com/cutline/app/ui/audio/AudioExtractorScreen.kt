@@ -83,6 +83,9 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.AudioExtractWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
 import com.cutline.core.audio.AudioExtractPlanner
@@ -202,6 +205,18 @@ fun AudioExtractorScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Audio Extractor",
+                            info.outputData.getString(AudioExtractWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(AudioExtractWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(AudioExtractWorker.KEY_SAVE_PATH) ?: "",
+                            0L,
+                            "audio"
+                        )
+                    }
                     exportUi = AudioExportUi.Success(
                         firstUri = info.outputData.getString(AudioExtractWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(AudioExtractWorker.KEY_SAVE_PATH) ?: "",
@@ -590,30 +605,29 @@ fun AudioExtractorScreen(
                         color = CutlineColors.StatusGreen,
                         text = "✓ Audio saved → $location"
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                OpenFolder.open(context, state.firstUri, state.folderPath, format.mimeType)
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Open Folder", fontSize = 13.sp)
-                        }
-                        if (state.firstUri.isNotEmpty()) {
-                            TextButton(onClick = {
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, state.firstUri, state.savePath,
+                                state.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
+                            OpenFolder.open(context, state.firstUri, state.folderPath, format.mimeType)
+                        },
+                        onOpenFile = if (state.firstUri.isNotEmpty()) {
+                            {
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
                                     setDataAndType(Uri.parse(state.firstUri), format.mimeType)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 runCatching { context.startActivity(intent) }
-                            }) {
-                                Text("Open", color = CutlineColors.StatusGreen, fontSize = 13.sp)
                             }
-                        }
-                        TextButton(onClick = { exportUi = AudioExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
-                    }
+                        } else {
+                            null
+                        },
+                        onDone = { exportUi = AudioExportUi.Idle }
+                    )
                 }
 
                 is AudioExportUi.Failed -> Column(

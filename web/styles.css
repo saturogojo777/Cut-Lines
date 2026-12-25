@@ -345,6 +345,14 @@ button { font-family: inherit; cursor: pointer; }
 }
 .splitter.open { opacity: 1; transform: none; }
 
+/* 3-zone parity: the export CTA stays pinned near the bottom while the
+   tool controls scroll underneath it. */
+.splitter > .cta {
+  position: sticky;
+  bottom: 12px;
+  z-index: 6;
+}
+
 .sp-header {
   display: flex;
   align-items: center;

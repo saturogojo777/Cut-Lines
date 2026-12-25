@@ -139,6 +139,24 @@ class SplitPlannerTest {
     }
 
     @Test
+    fun `part names carry the total when known and stay clean`() {
+        assertEquals(
+            "Beach_part_1of7.mp4",
+            SplitPlanner.clipFileName("Beach", 0, total = 7)
+        )
+        assertEquals(
+            "Beach_part_3of7.mp4",
+            SplitPlanner.clipFileName("Beach.mp4", 2, total = 7)
+        )
+        assertEquals(
+            "Beach_part_7of7.mp4",
+            SplitPlanner.clipFileName("Beach", 6, total = 7)
+        )
+        // Single-part split keeps the plain numbered form.
+        assertEquals("Beach_01.mp4", SplitPlanner.clipFileName("Beach", 0, total = 1))
+    }
+
+    @Test
     fun `sanitize strips illegal characters and always returns a usable base`() {
         assertEquals("My_Trip_2026", SplitPlanner.sanitizeBaseName("My Trip/2026!.mp4"))
         assertEquals("video", SplitPlanner.sanitizeBaseName("///"))

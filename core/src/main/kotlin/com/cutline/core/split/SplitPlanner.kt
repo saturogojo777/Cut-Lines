@@ -121,10 +121,25 @@ object SplitPlanner {
         return cleaned.ifBlank { "video" }.take(64)
     }
 
-    /** Deterministic numbered output name: `Beach_01.mp4`, `Beach_02.mp4`, … */
-    fun clipFileName(baseName: String, index: Int, extension: String = "mp4"): String {
-        val number = (index + 1).coerceAtLeast(1).toString().padStart(2, '0')
-        return "${sanitizeBaseName(baseName)}_$number.$extension"
+    /**
+     * Deterministic part name. With a known [total] the format is
+     * `Beach_part_3of7.mp4` — unambiguous when parts from different splits
+     * share a folder. Without a total (legacy calls) it stays `Beach_03.mp4`.
+     */
+    fun clipFileName(
+        baseName: String,
+        index: Int,
+        extension: String = "mp4",
+        total: Int = 0
+    ): String {
+        val base = sanitizeBaseName(baseName)
+        return if (total > 1) {
+            val number = (index + 1).coerceIn(1, total)
+            "${base}_part_${number}of$total.$extension"
+        } else {
+            val number = (index + 1).coerceAtLeast(1).toString().padStart(2, '0')
+            "${base}_$number.$extension"
+        }
     }
 
     // ------------------------------------------------------------ By Size (MB)

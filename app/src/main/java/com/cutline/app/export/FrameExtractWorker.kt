@@ -50,6 +50,9 @@ class FrameExtractWorker(
 
         const val KEY_PROGRESS = "progress"
         const val KEY_COUNT = "count"
+        const val KEY_URIS = "uris"
+        const val KEY_NAMES = "names"
+        const val KEY_PATHS = "paths"
         const val KEY_FIRST_URI = "first_uri"
         const val KEY_SAVE_PATH = "save_path"
         const val KEY_ERROR = "error"
@@ -132,6 +135,7 @@ class FrameExtractWorker(
             var saved = 0
             var firstUri = ""
             var folderPath = ""
+            val savedLocations = mutableListOf<Pair<String?, String>>()
             var lastAnnounced = -1
 
             for ((index, timestampMs) in timestamps.withIndex()) {
@@ -182,6 +186,7 @@ class FrameExtractWorker(
                     val (contentUri, path) = ClipExportSupport.publishImage(
                         applicationContext, tempFile, tempFile.name, baseName, format.mimeType
                     )
+                    savedLocations += (contentUri to path)
                     tempFile.delete()
                     saved++
                     if (firstUri.isEmpty() && contentUri != null) {
@@ -206,6 +211,9 @@ class FrameExtractWorker(
                     KEY_COUNT to saved,
                     KEY_FIRST_URI to firstUri,
                     KEY_SAVE_PATH to folderPath,
+                    KEY_URIS to savedLocations.map { it.first ?: "" }.toTypedArray(),
+                    KEY_NAMES to savedLocations.map { it.second.substringAfterLast('/') }.toTypedArray(),
+                    KEY_PATHS to savedLocations.map { it.second }.toTypedArray(),
                     KEY_PROGRESS to 1000
                 )
             )

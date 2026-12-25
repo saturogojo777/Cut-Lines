@@ -212,7 +212,7 @@ class AudioExtractWorker(
                 workDataOf(
                     KEY_FIRST_URI to (contentUri ?: ""),
                     KEY_SAVE_PATH to path,
-                    KEY_FOLDER_PATH to "Music/Cutline/$baseName",
+                    KEY_FOLDER_PATH to path.substringBeforeLast('/', ""),
                     KEY_PROGRESS to 1000
                 )
             )

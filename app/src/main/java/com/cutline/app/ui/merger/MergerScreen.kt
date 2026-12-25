@@ -69,6 +69,9 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cutline.app.export.MergeExportWorker
 import com.cutline.app.export.OpenFolder
+import com.cutline.app.export.ExportHistory
+import com.cutline.app.export.ExportShare
+import com.cutline.app.ui.screens.ExportResultActions
 import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.core.TimeFormat
 import com.cutline.core.merge.MergePlanner
@@ -184,6 +187,18 @@ fun MergerScreen(
             } ?: break
             when (info.state) {
                 WorkInfo.State.SUCCEEDED -> {
+                    withContext(Dispatchers.IO) {
+                        ExportHistory.record(
+                            context,
+                            "Merger",
+                            info.outputData.getString(MergeExportWorker.KEY_SAVE_PATH)?.substringAfterLast('/')
+                                ?.takeIf { it.isNotBlank() } ?: displayName,
+                            info.outputData.getString(MergeExportWorker.KEY_FIRST_URI) ?: "",
+                            info.outputData.getString(MergeExportWorker.KEY_SAVE_PATH) ?: "",
+                            0L,
+                            "video"
+                        )
+                    }
                     exportUi = MergeExportUi.Success(
                         firstUri = info.outputData.getString(MergeExportWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(MergeExportWorker.KEY_SAVE_PATH) ?: ""
@@ -508,23 +523,22 @@ fun MergerScreen(
                         color = CutlineColors.StatusGreen,
                         text = "✓ Merged video saved → $location"
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                OpenFolder.open(
-                                    context, state.firstUri,
-                                    state.savePath.substringBeforeLast('/', ""),
-                                    "video/mp4"
-                                )
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Open Folder", fontSize = 13.sp)
-                        }
-                        TextButton(onClick = { exportUi = MergeExportUi.Idle }) {
-                            Text("Done", fontSize = 13.sp)
-                        }
-                    }
+                    ExportResultActions(
+                        onShare = {
+                            ExportShare.shareOne(
+                                context, state.firstUri, state.savePath,
+                                state.savePath.substringAfterLast('/').ifBlank { displayName }
+                            )
+                        },
+                        onOpenFolder = {
+                            OpenFolder.open(
+                                context, state.firstUri,
+                                state.savePath.substringBeforeLast('/', ""),
+                                "video/mp4"
+                            )
+                        },
+                        onDone = { exportUi = MergeExportUi.Idle }
+                    )
                 }
 
                 is MergeExportUi.Failed -> Column(

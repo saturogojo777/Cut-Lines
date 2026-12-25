@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cutline.app.ui.screens.HomeScreen
+import com.cutline.app.ui.screens.ProjectsScreen
+import com.cutline.app.ui.screens.SettingsScreen
 import com.cutline.app.ui.screens.PlaceholderScreen
 import com.cutline.app.ui.screens.ToolPlaceholderScreen
 import com.cutline.app.ui.audio.AudioExtractorScreen
@@ -33,6 +35,8 @@ class MainActivity : ComponentActivity() {
 
     private sealed interface Route {
         data object Home : Route
+        data object Projects : Route
+        data object Settings : Route
         data class Splitter(val uri: String, val displayName: String) : Route
         data class Trimmer(val uri: String, val displayName: String) : Route
         data class RotateFlip(val uri: String, val displayName: String) : Route
@@ -89,21 +93,19 @@ class MainActivity : ComponentActivity() {
                             route = Route.Gif(uri.toString(), name)
                         },
                         onToolClick = { route = Route.Tool(it) },
-                        onProjects = {
-                            route = Route.Page(
-                                title = "Projects",
-                                headline = "Projects",
-                                body = "Export history arrives in a later phase — see the Master Plan roadmap."
-                            )
-                        },
-                        onSettings = {
-                            route = Route.Page(
-                                title = "Settings",
-                                headline = "Settings",
-                                body = "Settings arrive in a later phase. Theme already follows your system (dark / light)."
-                            )
-                        }
+                        onProjects = { route = Route.Projects },
+                        onSettings = { route = Route.Settings }
                     )
+
+                    is Route.Projects -> {
+                        BackHandler { route = Route.Home }
+                        ProjectsScreen(onBack = { route = Route.Home })
+                    }
+
+                    is Route.Settings -> {
+                        BackHandler { route = Route.Home }
+                        SettingsScreen(onBack = { route = Route.Home })
+                    }
 
                     is Route.Splitter -> {
                         BackHandler { route = Route.Home }

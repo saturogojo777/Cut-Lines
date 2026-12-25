@@ -63,6 +63,8 @@ class CompressExportWorker(
         const val KEY_SAVE_PATH = "save_path"
         const val KEY_BEFORE_BYTES = "before_bytes"
         const val KEY_AFTER_BYTES = "after_bytes"
+        const val KEY_OUT_W = "out_w"
+        const val KEY_OUT_H = "out_h"
         const val KEY_ERROR = "error"
 
         const val NOTIFICATION_ID = 4219
@@ -213,6 +215,8 @@ class CompressExportWorker(
                     KEY_SAVE_PATH to path,
                     KEY_BEFORE_BYTES to probed.fileSizeBytes,
                     KEY_AFTER_BYTES to afterBytes,
+                    KEY_OUT_W to plan.outputWidth,
+                    KEY_OUT_H to plan.outputHeight,
                     KEY_PROGRESS to 1000
                 )
             )

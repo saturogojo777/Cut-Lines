@@ -54,6 +54,8 @@ dependencies {
     // Android 12+ splash API with backward-compatible exit animation (instant launch)
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.activity:activity-compose:1.9.3")
+    // SAF document tree APIs for the custom export folder (PR2; Apache-2.0 AndroidX)
+    implementation("androidx.documentfile:documentfile:1.0.1")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
