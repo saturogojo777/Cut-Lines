@@ -59,6 +59,9 @@ class SplitExportWorker(
         const val KEY_SNAPPED = "snapped_clips"
         const val KEY_FIRST_URI = "first_uri"
         const val KEY_SAVE_PATH = "save_path"
+        const val KEY_NAMES = "names"
+        const val KEY_URIS = "uris"
+        const val KEY_FOLDERS = "folders"
         const val KEY_ERROR = "error"
         const val KEY_PART_COUNT = "part_count"
         const val KEY_OVERSIZED = "oversized_gops"
@@ -176,7 +179,7 @@ class SplitExportWorker(
                     com.cutline.core.trim.TrimPlanner.TrimRange(clip.startMs, clip.endMs)
                 }
                 val tempFiles = clips.map { clip ->
-                    File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
+                    File(tempDir, SplitPlanner.clipFileName(baseName, clip.index, total = clips.size))
                 }
                 var lastAnnounced = -1
                 val completed = ExactTransformerExporter(applicationContext).exportRanges(
@@ -213,7 +216,7 @@ class SplitExportWorker(
                     savedLocations += ClipExportSupport.publish(
                         applicationContext,
                         tempFile,
-                        SplitPlanner.clipFileName(baseName, clip.index),
+                        SplitPlanner.clipFileName(baseName, clip.index, total = clips.size),
                         baseName
                     )
                     tempFile.delete()
@@ -228,6 +231,9 @@ class SplitExportWorker(
                         KEY_OVERSIZED to oversizedCount,
                         KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                         KEY_SAVE_PATH to savedLocations.first().second,
+                        KEY_NAMES to savedLocations.map { it.second.substringAfterLast('/') }.toTypedArray(),
+                        KEY_URIS to savedLocations.map { it.first ?: "" }.toTypedArray(),
+                        KEY_FOLDERS to savedLocations.map { it.second.substringBeforeLast('/') }.toTypedArray(),
                         KEY_PROGRESS to 1000
                     )
                 )
@@ -261,7 +267,7 @@ class SplitExportWorker(
 
             fun openClip(pos: Int, startUs: Long): Boolean {
                 val clip = clips[pos]
-                val file = File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
+                val file = File(tempDir, SplitPlanner.clipFileName(baseName, clip.index, total = clips.size))
                 val newMuxer = MediaMuxer(
                     file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
                 )
@@ -308,7 +314,7 @@ class SplitExportWorker(
                 // the rollover loop), so part numbers never skip.
                 val actualIndex = savedLocations.size
                 savedLocations += publish(
-                    file, SplitPlanner.clipFileName(baseName, actualIndex), baseName
+                    file, SplitPlanner.clipFileName(baseName, actualIndex, total = clips.size), baseName
                 )
                 file.delete()
                 clipFile = null
@@ -443,6 +449,9 @@ class SplitExportWorker(
                     KEY_OVERSIZED to oversizedCount,
                     KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                     KEY_SAVE_PATH to savedLocations.first().second,
+                    KEY_NAMES to savedLocations.map { it.second.substringAfterLast('/') }.toTypedArray(),
+                    KEY_URIS to savedLocations.map { it.first ?: "" }.toTypedArray(),
+                    KEY_FOLDERS to savedLocations.map { it.second.substringBeforeLast('/') }.toTypedArray(),
                     KEY_PROGRESS to 1000
                 )
             )
@@ -560,31 +569,11 @@ class SplitExportWorker(
     }
 
     /** Moves a validated clip to Movies/Cutline/<base>/ (MediaStore on Q+, files dir before). */
-    private fun publish(source: File, displayName: String, baseName: String): Pair<String?, String> {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
-                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Cutline/$baseName")
-                put(MediaStore.Video.Media.IS_PENDING, 1)
-            }
-            val resolver = applicationContext.contentResolver
-            val outUri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
-                ?: return legacySave(source, displayName, baseName)
-            resolver.openOutputStream(outUri)?.use { output ->
-                source.inputStream().use { it.copyTo(output) }
-            } ?: run {
-                resolver.delete(outUri, null, null)
-                return legacySave(source, displayName, baseName)
-            }
-            values.clear()
-            values.put(MediaStore.Video.Media.IS_PENDING, 0)
-            resolver.update(outUri, values, null, null)
-            outUri.toString() to "Movies/Cutline/$baseName/$displayName"
-        } else {
-            legacySave(source, displayName, baseName)
-        }
-    }
+    // PR2: legacy duplicated MediaStore publish removed — Fast path now
+    // routes through ClipExportSupport.publish (same SAF-first logic as
+    // every other tool, including the exact path below).
+    private fun publish(source: File, displayName: String, baseName: String): Pair<String?, String> =
+        ClipExportSupport.publish(applicationContext, source, displayName, baseName)
 
     private fun legacySave(source: File, displayName: String, baseName: String): Pair<String?, String> {
         val dir = File(applicationContext.getExternalFilesDir(Environment.DIRECTORY_MOVIES), "Cutline/$baseName")

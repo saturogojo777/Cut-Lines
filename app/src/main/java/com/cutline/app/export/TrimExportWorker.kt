@@ -44,6 +44,7 @@ class TrimExportWorker(
         const val KEY_PROGRESS = "progress"
         const val KEY_FIRST_URI = "first_uri"
         const val KEY_SAVE_PATH = "save_path"
+        const val KEY_BYTES = "bytes"
         const val KEY_ERROR = "error"
 
         const val NOTIFICATION_ID = 4212
@@ -179,6 +180,7 @@ class TrimExportWorker(
                     workDataOf(KEY_ERROR to "Validation failed — nothing was published")
                 )
             }
+            val outBytes = tempFile.length()
             val (contentUri, path) = ClipExportSupport.publish(
                 applicationContext, tempFile, displayName, baseName
             )
@@ -187,6 +189,7 @@ class TrimExportWorker(
                 workDataOf(
                     KEY_FIRST_URI to (contentUri ?: ""),
                     KEY_SAVE_PATH to path,
+                    KEY_BYTES to outBytes,
                     KEY_PROGRESS to 1000
                 )
             )

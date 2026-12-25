@@ -89,13 +89,28 @@ object ClipExportSupport {
         }
     }
 
-    /** Moves a validated clip to Movies/Cutline/<base>/ (MediaStore on Q+, files dir before). */
+    /**
+     * Moves a validated clip to Movies/Cutline/<base>/ (MediaStore on Q+,
+     * files dir before). PR2: when the user picked a custom export folder
+     * (SAF), the clip goes to <chosen>/Video/<base>/ instead — any SAF
+     * failure falls back to this default path with the temp file intact.
+     */
     fun publish(
         context: Context,
         source: File,
         displayName: String,
         baseName: String
     ): Pair<String?, String> {
+        ExportFolder.safRoot(context)?.let { root ->
+            val folder = ExportFolder.childFolder(root, "Video")
+                ?.let { ExportFolder.childFolder(it, baseName) }
+            val uri = folder?.let {
+                ExportFolder.writeInto(context, it, source, displayName, "video/mp4")
+            }
+            if (uri != null) {
+                return uri to "Custom folder/Video/$baseName/$displayName"
+            }
+        }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
@@ -136,6 +151,16 @@ object ClipExportSupport {
         baseName: String,
         mimeType: String
     ): Pair<String?, String> {
+        ExportFolder.safRoot(context)?.let { root ->
+            val folder = ExportFolder.childFolder(root, "Pictures")
+                ?.let { ExportFolder.childFolder(it, baseName) }
+            val uri = folder?.let {
+                ExportFolder.writeInto(context, it, source, displayName, mimeType)
+            }
+            if (uri != null) {
+                return uri to "Custom folder/Pictures/$baseName/$displayName"
+            }
+        }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
@@ -296,6 +321,16 @@ object ClipExportSupport {
         baseName: String,
         mimeType: String
     ): Pair<String?, String> {
+        ExportFolder.safRoot(context)?.let { root ->
+            val folder = ExportFolder.childFolder(root, "Audio")
+                ?.let { ExportFolder.childFolder(it, baseName) }
+            val uri = folder?.let {
+                ExportFolder.writeInto(context, it, source, displayName, mimeType)
+            }
+            if (uri != null) {
+                return uri to "Custom folder/Audio/$baseName/$displayName"
+            }
+        }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Audio.Media.DISPLAY_NAME, displayName)
