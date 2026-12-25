@@ -20,7 +20,7 @@ class MergePlannerTest {
     ) = ClipSpec(name, durationMs, w, h, rotation, audio)
 
     @Test
-    fun validate requires at least two readable clips() {
+    fun `validate requires at least two readable clips`() {
         assertTrue(MergePlanner.validate(emptyList()) is Validation.Invalid)
         assertTrue(MergePlanner.validate(listOf(clip())) is Validation.Invalid)
         assertEquals(Validation.Ok, MergePlanner.validate(listOf(clip(), clip())))
@@ -30,7 +30,7 @@ class MergePlannerTest {
     }
 
     @Test
-    fun validate caps the list at ten clips() {
+    fun `validate caps the list at ten clips`() {
         val ten = List(10) { clip() }
         val eleven = List(11) { clip() }
         assertEquals(Validation.Ok, MergePlanner.validate(ten))
@@ -38,7 +38,7 @@ class MergePlannerTest {
     }
 
     @Test
-    fun move up and down reorder without mutating the input() {
+    fun `move up and down reorder without mutating the input`() {
         val a = clip("a"); val b = clip("b"); val c = clip("c")
         val list = listOf(a, b, c)
         assertEquals(listOf(b, a, c), MergePlanner.moveUp(list, 1))
@@ -49,28 +49,28 @@ class MergePlannerTest {
     }
 
     @Test
-    fun remove drops exactly one clip() {
+    fun `remove drops exactly one clip`() {
         val a = clip("a"); val b = clip("b"); val c = clip("c")
         assertEquals(listOf(a, c), MergePlanner.removeAt(listOf(a, b, c), 1))
         assertEquals(listOf(a, b, c), MergePlanner.removeAt(listOf(a, b, c), 9))
     }
 
     @Test
-    fun total duration sums effective clip durations() {
+    fun `total duration sums effective clip durations`() {
         val clips = listOf(clip(durationMs = 1500L), clip(durationMs = 2500L), clip(durationMs = 500L))
         assertEquals(4500L, MergePlanner.totalDurationMs(clips))
         assertEquals(0L, MergePlanner.totalDurationMs(emptyList()))
     }
 
     @Test
-    fun naming follows the first clip with the merged suffix() {
+    fun `naming follows the first clip with the merged suffix`() {
         assertEquals("beach_merged", MergePlanner.mergedBaseName("beach"))
         assertEquals("beach_merged.mp4", MergePlanner.outputFileName("beach"))
         assertEquals("my_video_merged.mp4", MergePlanner.outputFileName("my video"))
     }
 
     @Test
-    fun match first uses the first clip display size even floored() {
+    fun `match first uses the first clip display size even floored`() {
         val clips = listOf(clip(w = 1919, h = 1079), clip(w = 640, h = 480))
         val size = MergePlanner.resolveOutputSize(clips, ResolutionPreset.MATCH_FIRST)
         assertEquals(1918, size.width)
@@ -78,7 +78,7 @@ class MergePlannerTest {
     }
 
     @Test
-    fun rotation swaps display dimensions for portrait clips() {
+    fun `rotation swaps display dimensions for portrait clips`() {
         val portrait = clip(w = 1080, h = 1920, rotation = 90)
         assertEquals(1920, MergePlanner.displaySize(portrait).width)
         assertEquals(1080, MergePlanner.displaySize(portrait).height)
@@ -90,7 +90,7 @@ class MergePlannerTest {
     }
 
     @Test
-    fun boxed presets fit inside the box and never upscale() {
+    fun `boxed presets fit inside the box and never upscale`() {
         // 4K source fits down to the 1080p box preserving aspect
         val big = listOf(clip(w = 3840, h = 2160))
         val down = MergePlanner.resolveOutputSize(big, ResolutionPreset.P1080)
@@ -109,7 +109,7 @@ class MergePlannerTest {
     }
 
     @Test
-    fun audio helpers count silent segments only in audible merges() {
+    fun `audio helpers count silent segments only in audible merges`() {
         val mixed = listOf(clip(audio = true), clip(audio = false), clip(audio = false))
         assertTrue(MergePlanner.anyAudio(mixed))
         assertEquals(2, MergePlanner.silentSegmentCount(mixed))
@@ -119,7 +119,7 @@ class MergePlannerTest {
     }
 
     @Test
-    fun empty list resolves to a sane default canvas() {
+    fun `empty list resolves to a sane default canvas`() {
         val size = MergePlanner.resolveOutputSize(emptyList(), ResolutionPreset.MATCH_FIRST)
         assertEquals(1280, size.width)
         assertEquals(720, size.height)
