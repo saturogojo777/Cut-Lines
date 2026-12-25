@@ -169,8 +169,8 @@ class GifStreamWriter(
                 }
             }
             if (split >= sorted.size) split = sorted.size - 1
-            boxes.add(sorted.subList(0, split))
-            boxes.add(sorted.subList(split, sorted.size))
+            boxes.add(sorted.subList(0, split).toMutableList())
+            boxes.add(sorted.subList(split, sorted.size).toMutableList())
         }
         return IntArray(boxes.size) { index ->
             val box = boxes[index]
