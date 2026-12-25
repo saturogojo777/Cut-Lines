@@ -65,6 +65,7 @@ import com.cutline.app.ui.tools.ToolIcon
 @Composable
 fun HomeScreen(
     onVideoPicked: (Uri, String) -> Unit,
+    onTrimmerPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
@@ -79,6 +80,18 @@ fun HomeScreen(
     }
     fun openPicker() {
         pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+    }
+    val pickMediaTrimmer = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onTrimmerPicked(uri, displayName(context, uri))
+        }
+    }
+    fun openTrimmerPicker() {
+        pickMediaTrimmer.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+        )
     }
     val isDark = isSystemInDarkTheme()
     val cardBg = if (isDark) Color.White else Color.Black
@@ -199,7 +212,11 @@ fun HomeScreen(
                         ToolCard(
                             tool = tool,
                             onClick = {
-                                if (tool == CutlineTool.SPLITTER) openPicker() else onToolClick(tool)
+                                when (tool) {
+                                    CutlineTool.SPLITTER -> openPicker()
+                                    CutlineTool.TRIMMER -> openTrimmerPicker()
+                                    else -> onToolClick(tool)
+                                }
                             },
                             modifier = Modifier.weight(1f)
                         )

@@ -214,6 +214,7 @@ fun SplitterScreen(
     // ---- export state ----
     var exportUi by remember { mutableStateOf<ExportUi>(ExportUi.Idle) }
     var pendingWorkId by remember { mutableStateOf<UUID?>(null) }
+    var exactMode by remember { mutableStateOf(false) }
     LaunchedEffect(pendingWorkId) {
         val id = pendingWorkId ?: return@LaunchedEffect
         val workManager = WorkManager.getInstance(context)
@@ -266,7 +267,9 @@ fun SplitterScreen(
                     SplitExportWorker.KEY_MARKS to
                         ok.clips.drop(1).map { it.startMs }.toLongArray(),
                     SplitExportWorker.KEY_DURATION_MS to boundsMs,
-                    SplitExportWorker.KEY_BASE_NAME to baseName
+                    SplitExportWorker.KEY_BASE_NAME to baseName,
+                    SplitExportWorker.KEY_MODE to
+                        if (exactMode) SplitExportWorker.MODE_EXACT else SplitExportWorker.MODE_FAST
                 )
             )
             .build()
@@ -346,11 +349,17 @@ fun SplitterScreen(
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
                             text = { Text("Fast stream-copy path — no re-encode") },
-                            onClick = { menuOpen = false }
+                            onClick = {
+                                exactMode = false
+                                menuOpen = false
+                            }
                         )
                         DropdownMenuItem(
-                            text = { Text("Exact frame cuts — Phase 2") },
-                            onClick = { menuOpen = false }
+                            text = { Text("Exact frame cuts — re-encode") },
+                            onClick = {
+                                exactMode = true
+                                menuOpen = false
+                            }
                         )
                     }
                 },
@@ -507,23 +516,34 @@ fun SplitterScreen(
             ) {
                 ModePill(
                     text = "Fast (No re-encode)",
-                    selected = true,
-                    onClick = { hint = null },
+                    selected = !exactMode,
+                    onClick = {
+                        exactMode = false
+                        hint = null
+                    },
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "Exact · Phase 2",
-                    selected = false,
-                    onClick = { hint = "Exact frame cuts arrive with Phase 2" },
+                    text = "Exact (Frame cut)",
+                    selected = exactMode,
+                    onClick = {
+                        exactMode = true
+                        hint = null
+                    },
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            if (snapWarning) {
+            if (exactMode) {
+                StatusRow(
+                    color = CutlineColors.StatusAmber,
+                    text = "Exact re-encodes every clip — slower, but cuts land on the exact frame."
+                )
+            } else if (snapWarning) {
                 StatusRow(
                     color = CutlineColors.StatusAmber,
                     text = "Snapped to keyframe — Fast cuts start at the previous keyframe. " +
-                        "Exact (Phase 2) cuts frame-accurately."
+                        "Exact cuts frame-accurately."
                 )
             }
             hint?.let { message ->

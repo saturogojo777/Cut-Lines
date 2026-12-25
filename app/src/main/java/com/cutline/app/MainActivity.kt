@@ -15,6 +15,7 @@ import com.cutline.app.ui.screens.SplashScreen
 import com.cutline.app.ui.screens.ToolPlaceholderScreen
 import com.cutline.app.ui.splitter.SplitterScreen
 import com.cutline.app.ui.theme.CutlineTheme
+import com.cutline.app.ui.trimmer.TrimmerScreen
 import com.cutline.app.ui.tools.CutlineTool
 
 /**
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
         data object Splash : Route
         data object Home : Route
         data class Splitter(val uri: String, val displayName: String) : Route
+        data class Trimmer(val uri: String, val displayName: String) : Route
         data class Tool(val tool: CutlineTool) : Route
         data class Page(val title: String, val headline: String, val body: String) : Route
     }
@@ -42,6 +44,9 @@ class MainActivity : ComponentActivity() {
                     is Route.Home -> HomeScreen(
                         onVideoPicked = { uri, name ->
                             route = Route.Splitter(uri.toString(), name)
+                        },
+                        onTrimmerPicked = { uri, name ->
+                            route = Route.Trimmer(uri.toString(), name)
                         },
                         onToolClick = { route = Route.Tool(it) },
                         onProjects = {
@@ -69,14 +74,26 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    is Route.Trimmer -> {
+                        BackHandler { route = Route.Home }
+                        TrimmerScreen(
+                            uri = Uri.parse(current.uri),
+                            displayName = current.displayName,
+                            onBack = { route = Route.Home }
+                        )
+                    }
+
                     is Route.Tool -> {
                         BackHandler { route = Route.Home }
-                        if (current.tool == CutlineTool.SPLITTER) {
+                        if (current.tool == CutlineTool.SPLITTER ||
+                            current.tool == CutlineTool.TRIMMER
+                        ) {
                             // Reached only via placeholder paths; picking happens on Home.
                             PlaceholderScreen(
                                 title = current.tool.title,
                                 headline = "Pick a video first",
-                                body = "Go back Home and tap Splitter (or Choose Video) to open the Photo Picker.",
+                                body = "Go back Home and tap ${current.tool.title} (or Choose Video) " +
+                                    "to open the Photo Picker.",
                                 onBack = { route = Route.Home }
                             )
                         } else {

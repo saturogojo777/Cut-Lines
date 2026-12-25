@@ -204,7 +204,7 @@
 
     <div class="sp-toggle" role="group" aria-label="Export mode">
       <button id="spFast" class="mode-pill selected" type="button">Fast (No re-encode)</button>
-      <button id="spExact" class="mode-pill" type="button">Exact · Phase 2</button>
+      <button id="spExact" class="mode-pill" type="button">Exact (Frame cut)</button>
     </div>
     <p id="spHint" class="sp-hint" hidden></p>
 
@@ -238,6 +238,101 @@
 
     <button id="spCta" class="cta" type="button" disabled>Reading video…</button>
     <p id="spExportNote" class="sp-export-note" hidden></p>
+  </section>
+
+  <!-- Phase 2 Trimmer — local preview, zero uploads -->
+  <section id="trimmer" class="splitter trimmer" hidden aria-label="Trimmer">
+    <header class="sp-header">
+      <button id="tmBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Trimmer</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="tmVideo" playsinline preload="metadata"></video>
+      <span id="tmRes" class="sp-res" hidden></span>
+    </div>
+
+    <div class="sp-transport">
+      <button id="tmPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="tmScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="tmTime" class="sp-time">00:00.000 / 00:00.000</span>
+    </div>
+
+    <div class="sp-readout">
+      <div class="sp-big"><span class="dot-red" aria-hidden="true"></span><span id="tmPos">00:00.000</span></div>
+      <div id="tmDur" class="sp-selected">Clip 00:00.000</div>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Export mode">
+      <button id="tmFast" class="mode-pill selected" type="button">Fast (No re-encode)</button>
+      <button id="tmExact" class="mode-pill" type="button">Exact (Frame cut)</button>
+    </div>
+    <p id="tmModeNote" class="sp-hint" hidden></p>
+    <p id="tmHint" class="sp-hint" hidden></p>
+
+    <div class="filmstrip" id="tmStrip" aria-label="Trim range">
+      <div class="thumbs" id="tmThumbs"></div>
+      <div class="tm-dims" aria-hidden="true">
+        <div id="tmDimL" class="tm-dim"></div>
+        <div id="tmDimR" class="tm-dim"></div>
+      </div>
+      <div class="marks">
+        <button id="tmHandleStart" class="mark-handle tm-handle" type="button" aria-label="Start handle">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="4" cy="12.5" r="2.2" fill="none" stroke="#0A0A0A" stroke-width="1.2"/><circle cx="12" cy="12.5" r="2.2" fill="none" stroke="#0A0A0A" stroke-width="1.2"/><line x1="5" y1="10.5" x2="13" y2="2.5" stroke="#0A0A0A" stroke-width="1.2"/><line x1="11" y1="10.5" x2="3" y2="2.5" stroke="#0A0A0A" stroke-width="1.2"/></svg>
+        </button>
+        <button id="tmHandleEnd" class="mark-handle tm-handle" type="button" aria-label="End handle">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="4" cy="12.5" r="2.2" fill="none" stroke="#0A0A0A" stroke-width="1.2"/><circle cx="12" cy="12.5" r="2.2" fill="none" stroke="#0A0A0A" stroke-width="1.2"/><line x1="5" y1="10.5" x2="13" y2="2.5" stroke="#0A0A0A" stroke-width="1.2"/><line x1="11" y1="10.5" x2="3" y2="2.5" stroke="#0A0A0A" stroke-width="1.2"/></svg>
+        </button>
+      </div>
+      <div class="sp-ticks">
+        <span id="tmTick0">00:00.000</span>
+        <span id="tmTick1">00:00.000</span>
+        <span id="tmTick2">00:00.000</span>
+        <span id="tmTick3">00:00.000</span>
+      </div>
+    </div>
+
+    <div class="tm-times">
+      <label class="tm-field">
+        <span>Start</span>
+        <input id="tmStartText" type="text" inputmode="numeric" value="00:00.000" aria-label="Start timecode MM:SS.mmm" />
+      </label>
+      <label class="tm-field">
+        <span>End</span>
+        <input id="tmEndText" type="text" inputmode="numeric" value="00:00.000" aria-label="End timecode MM:SS.mmm" />
+      </label>
+    </div>
+    <p class="tm-fmt">MM:SS.mmm · frame step ≈33ms (30fps)</p>
+
+    <div class="tm-steps">
+      <div class="tm-step-row">
+        <span class="tm-step-label">Start</span>
+        <button id="tmStartMinus" class="outlined-btn" type="button">−1 frame</button>
+        <button id="tmStartPlus" class="outlined-btn" type="button">+1 frame</button>
+      </div>
+      <div class="tm-step-row">
+        <span class="tm-step-label">End</span>
+        <button id="tmEndMinus" class="outlined-btn" type="button">−1 frame</button>
+        <button id="tmEndPlus" class="outlined-btn" type="button">+1 frame</button>
+      </div>
+    </div>
+
+    <button id="tmCta" class="cta" type="button" disabled>Reading video…</button>
+    <p id="tmNote" class="sp-export-note" hidden></p>
   </section>
 
   <script src="app.js"></script>
