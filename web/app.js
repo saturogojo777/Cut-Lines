@@ -2752,7 +2752,7 @@
     objectUrl: null, durationMs: 0, fileSizeBytes: 0,
     width: 0, height: 0, scrubbing: false,
     mode: "quality", quality: "balanced",
-    targetMb: 25, custom: false, cap: "original"
+    targetMb: 25, custom: false, cap: "original", statusSec: 0
   };
 
   function cpFormatBytes(bytes) {
@@ -2813,7 +2813,9 @@
     cpQHigh.classList.toggle("selected", cp.quality === "high");
     cpTargetPills.forEach(function (pill) {
       pill.classList.toggle("selected",
-        !cp.custom && Number(pill.getAttribute("data-mb")) === cp.targetMb);
+        !cp.custom && Number(pill.getAttribute("data-mb")) === cp.targetMb &&
+        (!pill.getAttribute("data-status") ||
+          Number(pill.getAttribute("data-status")) === cp.statusSec));
     });
     cpTargetCustom.classList.toggle("selected", cp.custom);
     cpCustomRow.hidden = !(cp.mode === "target" && cp.custom);
@@ -2944,10 +2946,12 @@
     pill.addEventListener("click", function () {
       cp.custom = false;
       cp.targetMb = Number(pill.getAttribute("data-mb")) || 25;
+      cp.statusSec = Number(pill.getAttribute("data-status")) || 0;
+      if (cp.statusSec > 0) cp.cap = "p720";
       cpApply();
     });
   });
-  cpTargetCustom.addEventListener("click", function () { cp.custom = true; cpApply(); });
+  cpTargetCustom.addEventListener("click", function () { cp.custom = true; cp.statusSec = 0; cpApply(); });
   cpCustomMb.addEventListener("input", function () {
     var v = Number(cpCustomMb.value);
     if (v > 0) {
@@ -3121,14 +3125,17 @@
       openPanel(
         "Projects",
         "Projects",
-        "Export history arrives in a later phase — see the Master Plan roadmap."
+        "Your recent exports appear here with their tool, size and date. " +
+        "Open or share any of them again with one tap, straight from the app \u2014 no sign-in, nothing leaves this device unless you choose to share it."
       );
     } else if (section === "settings") {
       setActiveNav("settings");
       openPanel(
         "Settings",
         "Settings",
-        "Settings arrive in a later phase. Theme already follows your system (dark / light)."
+        "Export folder: Default folders. In the app you can choose any folder once " +
+        "with the system picker \u2014 exports then save into its Video, Audio and Pictures " +
+        "subfolders, and you can reset to the defaults anytime. No broad storage access is ever requested."
       );
     }
   });
@@ -3140,7 +3147,9 @@
       openPanel(
         "Settings",
         "Settings",
-        "Settings arrive in a later phase. Theme already follows your system (dark / light)."
+        "Export folder: Default folders. In the app you can choose any folder once " +
+        "with the system picker \u2014 exports then save into its Video, Audio and Pictures " +
+        "subfolders, and you can reset to the defaults anytime. No broad storage access is ever requested."
       );
     });
   }
