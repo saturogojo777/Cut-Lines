@@ -237,6 +237,7 @@
     if (event.key === "Escape" && !document.getElementById("merger").hidden) closeMerger();
     if (event.key === "Escape" && !document.getElementById("speed").hidden) closeSpeedChanger();
     if (event.key === "Escape" && !document.getElementById("frames").hidden) closeFrames();
+    if (event.key === "Escape" && !document.getElementById("compressor").hidden) closeCompress();
     if (event.key === "Escape") setActiveNav("home");
   });
 
@@ -2503,6 +2504,262 @@
   fxBack.addEventListener("click", closeFrames);
   fxCta.addEventListener("click", fxCaptureAll);
 
+  /* ---- Compressor screen (Phase 9 — local preview twin) ---- */
+  var compressSection = document.getElementById("compressor");
+  var cpBack = document.getElementById("cpBack");
+  var cpVideo = document.getElementById("cpVideo");
+  var cpEmpty = document.getElementById("cpEmpty");
+  var cpPlay = document.getElementById("cpPlay");
+  var cpScrub = document.getElementById("cpScrub");
+  var cpTime = document.getElementById("cpTime");
+  var cpReadout = document.getElementById("cpReadout");
+  var cpModeQuality = document.getElementById("cpModeQuality");
+  var cpModeTarget = document.getElementById("cpModeTarget");
+  var cpQualityRow = document.getElementById("cpQualityRow");
+  var cpTargetRow = document.getElementById("cpTargetRow");
+  var cpQSmall = document.getElementById("cpQSmall");
+  var cpQBalanced = document.getElementById("cpQBalanced");
+  var cpQHigh = document.getElementById("cpQHigh");
+  var cpTargetPills = document.querySelectorAll(".cp-target-pill");
+  var cpTargetCustom = document.getElementById("cpTargetCustom");
+  var cpCustomRow = document.getElementById("cpCustomRow");
+  var cpCustomMb = document.getElementById("cpCustomMb");
+  var cpCapPills = document.querySelectorAll(".cp-cap-pill");
+  var cpEstimate = document.getElementById("cpEstimate");
+  var cpEstimateText = document.getElementById("cpEstimateText");
+  var cpSmallerNote = document.getElementById("cpSmallerNote");
+  var cpCta = document.getElementById("cpCta");
+  var cpNote = document.getElementById("cpNote");
+
+  var CP_MIN_BPS = 200 * 1000;
+  var CP_AUDIO_BPS = 128 * 1000;
+  var CP_FRACTIONS = { small: 0.4, balanced: 0.65, high: 0.9 };
+
+  var cp = {
+    objectUrl: null, durationMs: 0, fileSizeBytes: 0,
+    width: 0, height: 0, scrubbing: false,
+    mode: "quality", quality: "balanced",
+    targetMb: 25, custom: false, cap: "original"
+  };
+
+  function cpFormatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    var units = ["KB", "MB", "GB", "TB"];
+    var value = bytes;
+    var unit = -1;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit++;
+    }
+    var text = value.toFixed(1);
+    if (text.slice(-2) === ".0") text = text.slice(0, -2);
+    return text + " " + units[unit];
+  }
+
+  function cpSourceBps() {
+    if (cp.fileSizeBytes <= 0 || cp.durationMs <= 0) return 0;
+    return Math.floor((cp.fileSizeBytes * 8 * 1000) / cp.durationMs);
+  }
+
+  /* Mirrors the Android planner: request clamped to [floor, source]. */
+  function cpPlan() {
+    if (cp.durationMs <= 0) return null;
+    var durationSec = cp.durationMs / 1000;
+    var audioBps = CP_AUDIO_BPS;
+    var total = cpSourceBps();
+    var sourceVideo = total > 0 ? Math.max(0, total - audioBps) : 0;
+    var alreadySmaller = false;
+    var videoBps;
+    if (cp.mode === "quality") {
+      if (sourceVideo <= 0) return null;
+      var requested = Math.round(sourceVideo * CP_FRACTIONS[cp.quality]);
+      videoBps = Math.min(Math.max(requested, CP_MIN_BPS), Math.max(CP_MIN_BPS, sourceVideo));
+    } else {
+      var targetBytes = cp.targetMb * 1000 * 1000;
+      if (cp.fileSizeBytes > 0 && cp.fileSizeBytes <= targetBytes) alreadySmaller = true;
+      var totalBps = Math.round((cp.targetMb * 8 * 1000 * 1000) / durationSec);
+      var wanted = totalBps - audioBps;
+      videoBps = sourceVideo > 0
+        ? Math.min(Math.max(wanted, CP_MIN_BPS), Math.max(CP_MIN_BPS, sourceVideo))
+        : Math.max(wanted, CP_MIN_BPS);
+    }
+    return {
+      videoBps: videoBps,
+      alreadySmaller: alreadySmaller,
+      estimatedBytes: Math.floor(((videoBps + audioBps) * cp.durationMs) / 8000)
+    };
+  }
+
+  function cpApply() {
+    cpModeQuality.classList.toggle("selected", cp.mode === "quality");
+    cpModeTarget.classList.toggle("selected", cp.mode === "target");
+    cpQualityRow.hidden = cp.mode !== "quality";
+    cpTargetRow.hidden = cp.mode !== "target";
+    cpQSmall.classList.toggle("selected", cp.quality === "small");
+    cpQBalanced.classList.toggle("selected", cp.quality === "balanced");
+    cpQHigh.classList.toggle("selected", cp.quality === "high");
+    cpTargetPills.forEach(function (pill) {
+      pill.classList.toggle("selected",
+        !cp.custom && Number(pill.getAttribute("data-mb")) === cp.targetMb);
+    });
+    cpTargetCustom.classList.toggle("selected", cp.custom);
+    cpCustomRow.hidden = !(cp.mode === "target" && cp.custom);
+    cpCapPills.forEach(function (pill) {
+      pill.classList.toggle("selected", pill.getAttribute("data-cap") === cp.cap);
+    });
+
+    if (cp.durationMs > 0) {
+      var bps = cpSourceBps();
+      var rate = bps <= 0 ? "bitrate unknown"
+        : bps >= 1000 * 1000 ? (bps / (1000 * 1000)).toFixed(1) + " Mbps"
+        : Math.round(bps / 1000) + " kbps";
+      cpReadout.textContent =
+        cpFormatBytes(cp.fileSizeBytes) + " · " + cp.width + " × " + cp.height +
+        " · ≈ " + rate + " · " + timecode(cp.durationMs);
+      var plan = cpPlan();
+      if (plan) {
+        cpEstimate.hidden = false;
+        cpEstimateText.textContent =
+          "Estimated size ≈ " + cpFormatBytes(plan.estimatedBytes) +
+          " (from " + cpFormatBytes(cp.fileSizeBytes) + ")";
+        cpSmallerNote.hidden = !plan.alreadySmaller;
+      } else {
+        cpEstimate.hidden = true;
+        cpSmallerNote.hidden = true;
+      }
+    }
+    cpCta.disabled = !(cp.durationMs > 0);
+  }
+
+  function openCompress(file) {
+    if (cp.objectUrl) URL.revokeObjectURL(cp.objectUrl);
+    cp.objectUrl = URL.createObjectURL(file);
+    cp.durationMs = 0;
+    cp.fileSizeBytes = file.size || 0;
+    cpNote.hidden = true;
+    cpEmpty.hidden = true;
+    cpCta.disabled = true;
+    cpVideo.src = cp.objectUrl;
+    app.hidden = true;
+    compressSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      compressSection.classList.add("open");
+    });
+    cpBack.focus();
+
+    cpVideo.onloadedmetadata = function () {
+      cp.durationMs = Math.round((cpVideo.duration || 0) * 1000);
+      cp.width = cpVideo.videoWidth || 0;
+      cp.height = cpVideo.videoHeight || 0;
+      cpApply();
+      var p = cpVideo.play();
+      if (p && p.catch) p.catch(function () { /* autoplay may need a press */ });
+    };
+    cpVideo.onerror = function () {
+      cpReadout.textContent = "Can't play this video in the browser";
+    };
+  }
+
+  function closeCompress() {
+    cpVideo.pause();
+    compressSection.classList.remove("open");
+    window.setTimeout(function () {
+      compressSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      cpEmpty.hidden = false;
+      cpCta.disabled = true;
+      cp.durationMs = 0;
+      if (cp.objectUrl) {
+        URL.revokeObjectURL(cp.objectUrl);
+        cp.objectUrl = null;
+        cpVideo.removeAttribute("src");
+        cpVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeCompress — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showCompressWorkspace() {
+    app.hidden = true;
+    compressSection.hidden = false;
+    cpEmpty.hidden = !!cp.objectUrl;
+    window.requestAnimationFrame(function () {
+      compressSection.classList.add("open");
+      cpApply();
+    });
+    cpBack.focus();
+  }
+
+  cpPlay.addEventListener("click", function () {
+    if (cpVideo.paused) {
+      var p = cpVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else cpVideo.pause();
+  });
+  cpVideo.addEventListener("play", function () { cpPlay.classList.add("playing"); });
+  cpVideo.addEventListener("pause", function () { cpPlay.classList.remove("playing"); });
+  cpScrub.addEventListener("input", function () {
+    cp.scrubbing = true;
+    if (cp.durationMs > 0) {
+      var ms = (Number(cpScrub.value) / 1000) * cp.durationMs;
+      cpTime.textContent = timecode(ms) + " / " + timecode(cp.durationMs);
+    }
+  });
+  cpScrub.addEventListener("change", function () {
+    if (cp.durationMs > 0) cpVideo.currentTime = (Number(cpScrub.value) / 1000) * cp.durationMs;
+    cp.scrubbing = false;
+  });
+  (function cpTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!compressSection.hidden && cp.durationMs > 0 && !cp.scrubbing) {
+        var ms = cpVideo.currentTime * 1000;
+        cpScrub.value = String(Math.round((ms / cp.durationMs) * 1000));
+        cpTime.textContent = timecode(ms) + " / " + timecode(cp.durationMs);
+      }
+      cpTickLoop();
+    });
+  })();
+
+  cpModeQuality.addEventListener("click", function () { cp.mode = "quality"; cpApply(); });
+  cpModeTarget.addEventListener("click", function () { cp.mode = "target"; cpApply(); });
+  cpQSmall.addEventListener("click", function () { cp.quality = "small"; cpApply(); });
+  cpQBalanced.addEventListener("click", function () { cp.quality = "balanced"; cpApply(); });
+  cpQHigh.addEventListener("click", function () { cp.quality = "high"; cpApply(); });
+  cpTargetPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      cp.custom = false;
+      cp.targetMb = Number(pill.getAttribute("data-mb")) || 25;
+      cpApply();
+    });
+  });
+  cpTargetCustom.addEventListener("click", function () { cp.custom = true; cpApply(); });
+  cpCustomMb.addEventListener("input", function () {
+    var v = Number(cpCustomMb.value);
+    if (v > 0) {
+      cp.targetMb = Math.min(Math.max(v, 1), 1000);
+      cpApply();
+    }
+  });
+  cpCapPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      cp.cap = pill.getAttribute("data-cap") || "original";
+      cpApply();
+    });
+  });
+
+  cpBack.addEventListener("click", closeCompress);
+  cpCta.addEventListener("click", function () {
+    if (!(cp.durationMs > 0)) return;
+    cpNote.hidden = false;
+    cpNote.textContent =
+      "Compression runs in the Android app — the video is re-encoded at a " +
+      "smaller bitrate on your device. This site shows the size math locally " +
+      "and never uploads your video.";
+  });
+
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -2545,6 +2802,7 @@
     else if (pickerTarget === "audio") openAudioExtractor(file);
     else if (pickerTarget === "speed") openSpeedChanger(file);
     else if (pickerTarget === "frames") openFrames(file);
+    else if (pickerTarget === "compressor") openCompress(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -2596,10 +2854,14 @@
       showFramesWorkspace();
       return;
     }
+    if (tool === "Compressor") {
+      showCompressWorkspace();
+      return;
+    }
     openPanel(
       tool,
       "Coming soon",
-      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor, Merger, Speed Changer and Video to Images already work — pick a video and try them."
+      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor, Merger, Speed Changer, Compressor and Video to Images already work — pick a video and try them."
     );
   });
 
@@ -2623,6 +2885,7 @@
     if (!mergerSection.hidden) closeMerger();
     if (!speedSection.hidden) closeSpeedChanger();
     if (!framesSection.hidden) closeFrames();
+    if (!compressSection.hidden) closeCompress();
     setActiveNav("home");
   }
 

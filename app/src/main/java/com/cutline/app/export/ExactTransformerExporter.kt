@@ -14,6 +14,7 @@ import androidx.media3.effect.Crop
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.Codec
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
@@ -182,7 +183,8 @@ class ExactTransformerExporter(private val context: Context) {
         isCancelled: () -> Boolean,
         errorMessage: String = "Merge failed — a clip may use an unsupported codec",
         stallMessage: String = "Merge stalled — a clip may use variable frame rate. " +
-            "Try removing that clip."
+            "Try removing that clip.",
+        encoderFactory: Codec.EncoderFactory? = null
     ): Boolean {
         if (items.isEmpty()) return true
         val trackTypes = if (includeAudio) {
@@ -225,11 +227,12 @@ class ExactTransformerExporter(private val context: Context) {
             }
 
             val transformer = withContext(dispatcher) {
-                Transformer.Builder(context)
+                val builder = Transformer.Builder(context)
                     .setLooper(looper)
                     .addListener(listener)
                     .experimentalSetTrimOptimizationEnabled(true)
-                    .build()
+                if (encoderFactory != null) builder.setEncoderFactory(encoderFactory)
+                builder.build()
             }
             withContext(dispatcher) {
                 transformer.start(composition, outputFile.absolutePath)

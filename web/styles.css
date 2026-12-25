@@ -994,6 +994,17 @@ input[type="range"]::-moz-range-thumb {
   background: var(--surface);
 }
 
+/* ---------- Phase 9: Compressor ---------- */
+.cp-param-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 20px 0;
+  font-size: 13px;
+  color: var(--text);
+}
+.cp-param-row[hidden] { display: none; }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
