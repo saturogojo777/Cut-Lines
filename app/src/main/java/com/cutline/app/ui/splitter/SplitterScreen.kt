@@ -1,6 +1,7 @@
 package com.cutline.app.ui.splitter
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -128,6 +129,9 @@ private sealed interface ExportUi {
  * Locked Cutline B&W Splitter screen — Fast stream-copy path (Phase 1).
  * Photo Picker uri in → preview, marks, presets → foreground WorkManager export.
  */
+// @OptIn satisfies the Kotlin compiler; lint's UnsafeOptInUsageError detector
+// false-flags the @OptIn line itself, hence the targeted suppression.
+@SuppressLint("UnsafeOptInUsageError")
 @OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
 @Composable
 fun SplitterScreen(
