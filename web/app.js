@@ -238,7 +238,220 @@
     if (event.key === "Escape" && !document.getElementById("speed").hidden) closeSpeedChanger();
     if (event.key === "Escape" && !document.getElementById("frames").hidden) closeFrames();
     if (event.key === "Escape" && !document.getElementById("compressor").hidden) closeCompress();
+    if (event.key === "Escape" && !document.getElementById("gif").hidden) closeGif();
     if (event.key === "Escape") setActiveNav("home");
+  });
+
+  /* ---- Video to GIF screen (Phase 10 — local preview twin) ---- */
+  var gifSection = document.getElementById("gif");
+  var gfBack = document.getElementById("gfBack");
+  var gfVideo = document.getElementById("gfVideo");
+  var gfEmpty = document.getElementById("gfEmpty");
+  var gfPlay = document.getElementById("gfPlay");
+  var gfScrub = document.getElementById("gfScrub");
+  var gfTime = document.getElementById("gfTime");
+  var gfSetStart = document.getElementById("gfSetStart");
+  var gfSetEnd = document.getElementById("gfSetEnd");
+  var gfReadout = document.getElementById("gfReadout");
+  var gfRangeNote = document.getElementById("gfRangeNote");
+  var gfFpsPills = document.querySelectorAll(".gf-fps-pill");
+  var gfWidthPills = document.querySelectorAll(".gf-width-pill");
+  var gfLoopInfinite = document.getElementById("gfLoopInfinite");
+  var gfLoopOnce = document.getElementById("gfLoopOnce");
+  var gfCta = document.getElementById("gfCta");
+  var gfNote = document.getElementById("gfNote");
+
+  var GF_MAX_SPAN_MS = 20 * 1000;
+
+  var gf = {
+    objectUrl: null, durationMs: 0, scrubbing: false,
+    startMs: 0, endOverrideMs: null,
+    fps: 10, width: 480, loop: "infinite"
+  };
+
+  /* Half-to-even rounding, matching the Android planner's roundToInt. */
+  function gfRound(x) {
+    var f = Math.floor(x);
+    var d = x - f;
+    if (d > 0.5) return f + 1;
+    if (d < 0.5) return f;
+    return f % 2 === 0 ? f : f + 1;
+  }
+
+  function gfEndMs() {
+    return gf.endOverrideMs !== null ? gf.endOverrideMs : gf.durationMs;
+  }
+
+  function gfFrameCount() {
+    var endMs = gfEndMs();
+    if (gf.durationMs <= 0 || endMs <= gf.startMs) return 0;
+    var count = 0;
+    for (var k = 0; ; k++) {
+      if (gf.startMs + gfRound((k * 1000) / gf.fps) >= endMs) break;
+      count++;
+    }
+    return count;
+  }
+
+  function gfProblem() {
+    if (gf.durationMs <= 0) return "";
+    var endMs = gfEndMs();
+    if (endMs <= gf.startMs) return "End must be after the start.";
+    if (endMs - gf.startMs > GF_MAX_SPAN_MS) {
+      return "Selection is longer than 20 seconds — trim it down.";
+    }
+    return "";
+  }
+
+  function gfApply() {
+    gfFpsPills.forEach(function (pill) {
+      pill.classList.toggle("selected",
+        Number(pill.getAttribute("data-fps")) === gf.fps);
+    });
+    gfWidthPills.forEach(function (pill) {
+      pill.classList.toggle("selected",
+        Number(pill.getAttribute("data-width")) === gf.width);
+    });
+    gfLoopInfinite.classList.toggle("selected", gf.loop === "infinite");
+    gfLoopOnce.classList.toggle("selected", gf.loop === "once");
+
+    if (gf.durationMs > 0) {
+      var endMs = gfEndMs();
+      var spanSec = Math.max(0, endMs - gf.startMs) / 1000;
+      var spanText = spanSec.toFixed(1).replace(/\.0$/, "");
+      gfReadout.textContent =
+        timecode(gf.startMs) + " → " + timecode(endMs) +
+        " (" + spanText + " sec · " + gfFrameCount() + " frames)";
+      var problem = gfProblem();
+      gfRangeNote.hidden = !problem;
+      if (problem) gfRangeNote.textContent = problem;
+    }
+    gfCta.disabled = !(gf.durationMs > 0 && gfProblem() === "" && gfFrameCount() > 0);
+  }
+
+  function openGif(file) {
+    if (gf.objectUrl) URL.revokeObjectURL(gf.objectUrl);
+    gf.objectUrl = URL.createObjectURL(file);
+    gf.durationMs = 0;
+    gf.startMs = 0;
+    gf.endOverrideMs = null;
+    gfNote.hidden = true;
+    gfEmpty.hidden = true;
+    gfCta.disabled = true;
+    gfVideo.src = gf.objectUrl;
+    app.hidden = true;
+    gifSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      gifSection.classList.add("open");
+    });
+    gfBack.focus();
+
+    gfVideo.onloadedmetadata = function () {
+      gf.durationMs = Math.round((gfVideo.duration || 0) * 1000);
+      gfApply();
+      var p = gfVideo.play();
+      if (p && p.catch) p.catch(function () { /* autoplay may need a press */ });
+    };
+    gfVideo.onerror = function () {
+      gfReadout.textContent = "Can't play this video in the browser";
+    };
+  }
+
+  function closeGif() {
+    gfVideo.pause();
+    gifSection.classList.remove("open");
+    window.setTimeout(function () {
+      gifSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      gfEmpty.hidden = false;
+      gfCta.disabled = true;
+      gf.durationMs = 0;
+      if (gf.objectUrl) {
+        URL.revokeObjectURL(gf.objectUrl);
+        gf.objectUrl = null;
+        gfVideo.removeAttribute("src");
+        gfVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeGif — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showGifWorkspace() {
+    app.hidden = true;
+    gifSection.hidden = false;
+    gfEmpty.hidden = !!gf.objectUrl;
+    window.requestAnimationFrame(function () {
+      gifSection.classList.add("open");
+      gfApply();
+    });
+    gfBack.focus();
+  }
+
+  gfPlay.addEventListener("click", function () {
+    if (gfVideo.paused) {
+      var p = gfVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else gfVideo.pause();
+  });
+  gfVideo.addEventListener("play", function () { gfPlay.classList.add("playing"); });
+  gfVideo.addEventListener("pause", function () { gfPlay.classList.remove("playing"); });
+  gfScrub.addEventListener("input", function () {
+    gf.scrubbing = true;
+    if (gf.durationMs > 0) {
+      var ms = (Number(gfScrub.value) / 1000) * gf.durationMs;
+      gfTime.textContent = timecode(ms) + " / " + timecode(gf.durationMs);
+    }
+  });
+  gfScrub.addEventListener("change", function () {
+    if (gf.durationMs > 0) gfVideo.currentTime = (Number(gfScrub.value) / 1000) * gf.durationMs;
+    gf.scrubbing = false;
+  });
+  (function gfTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!gifSection.hidden && gf.durationMs > 0 && !gf.scrubbing) {
+        var ms = gfVideo.currentTime * 1000;
+        gfScrub.value = String(Math.round((ms / gf.durationMs) * 1000));
+        gfTime.textContent = timecode(ms) + " / " + timecode(gf.durationMs);
+      }
+      gfTickLoop();
+    });
+  })();
+
+  gfSetStart.addEventListener("click", function () {
+    if (!(gf.durationMs > 0)) return;
+    gf.startMs = Math.round((gfVideo.currentTime || 0) * 1000);
+    gfApply();
+  });
+  gfSetEnd.addEventListener("click", function () {
+    if (!(gf.durationMs > 0)) return;
+    gf.endOverrideMs = Math.round((gfVideo.currentTime || 0) * 1000);
+    gfApply();
+  });
+  gfFpsPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      gf.fps = Number(pill.getAttribute("data-fps")) || 10;
+      gfApply();
+    });
+  });
+  gfWidthPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      gf.width = Number(pill.getAttribute("data-width")) || 480;
+      gfApply();
+    });
+  });
+  gfLoopInfinite.addEventListener("click", function () { gf.loop = "infinite"; gfApply(); });
+  gfLoopOnce.addEventListener("click", function () { gf.loop = "once"; gfApply(); });
+
+  gfBack.addEventListener("click", closeGif);
+  gfCta.addEventListener("click", function () {
+    if (!(gf.durationMs > 0)) return;
+    gfNote.hidden = false;
+    gfNote.textContent =
+      "GIF creation runs in the Android app — the clip is grabbed frame by " +
+      "frame and encoded on your device. This site previews the plan locally " +
+      "and never uploads your video.";
   });
 
   /* ---- Splitter screen (local <input type=file> preview, zero uploads) ---- */
@@ -2803,6 +3016,7 @@
     else if (pickerTarget === "speed") openSpeedChanger(file);
     else if (pickerTarget === "frames") openFrames(file);
     else if (pickerTarget === "compressor") openCompress(file);
+    else if (pickerTarget === "gif") openGif(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -2858,6 +3072,10 @@
       showCompressWorkspace();
       return;
     }
+    if (tool === "Video to GIF") {
+      showGifWorkspace();
+      return;
+    }
     openPanel(
       tool,
       "Coming soon",
@@ -2886,6 +3104,7 @@
     if (!speedSection.hidden) closeSpeedChanger();
     if (!framesSection.hidden) closeFrames();
     if (!compressSection.hidden) closeCompress();
+    if (!gifSection.hidden) closeGif();
     setActiveNav("home");
   }
 

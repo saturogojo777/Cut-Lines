@@ -73,6 +73,7 @@ fun HomeScreen(
     onSpeedPicked: (Uri, String) -> Unit,
     onImagesPicked: (Uri, String) -> Unit,
     onCompressorPicked: (Uri, String) -> Unit,
+    onGifPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
@@ -181,6 +182,18 @@ fun HomeScreen(
     }
     fun openCompressorPicker() {
         pickMediaCompressor.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+        )
+    }
+    val pickMediaGif = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onGifPicked(uri, displayName(context, uri))
+        }
+    }
+    fun openGifPicker() {
+        pickMediaGif.launch(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
@@ -313,6 +326,7 @@ fun HomeScreen(
                                     CutlineTool.SPEED -> openSpeedPicker()
                                     CutlineTool.IMAGES -> openImagesPicker()
                                     CutlineTool.COMPRESSOR -> openCompressorPicker()
+                                    CutlineTool.GIF -> openGifPicker()
                                     else -> onToolClick(tool)
                                 }
                             },
