@@ -128,8 +128,7 @@ private sealed interface ExportUi {
  * Locked Cutline B&W Splitter screen — Fast stream-copy path (Phase 1).
  * Photo Picker uri in → preview, marks, presets → foreground WorkManager export.
  */
-@OptIn(ExperimentalMaterial3Api::class)
-@OptIn(UnstableApi::class)
+@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
 @Composable
 fun SplitterScreen(
     uri: Uri,
