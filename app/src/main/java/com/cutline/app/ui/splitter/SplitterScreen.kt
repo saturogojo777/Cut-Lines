@@ -1,5 +1,3 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
-
 package com.cutline.app.ui.splitter
 
 import android.Manifest
@@ -103,6 +101,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
@@ -130,6 +129,7 @@ private sealed interface ExportUi {
  * Photo Picker uri in → preview, marks, presets → foreground WorkManager export.
  */
 @OptIn(ExperimentalMaterial3Api::class)
+@OptIn(UnstableApi::class)
 @Composable
 fun SplitterScreen(
     uri: Uri,
