@@ -17,6 +17,7 @@ import com.cutline.app.ui.audio.AudioExtractorScreen
 import com.cutline.app.ui.merger.MergerScreen
 import com.cutline.app.ui.speed.SpeedScreen
 import com.cutline.app.ui.frames.VideoToImagesScreen
+import com.cutline.app.ui.compressor.CompressorScreen
 import com.cutline.app.ui.crop.CropResizeScreen
 import com.cutline.app.ui.rotate.RotateFlipScreen
 import com.cutline.app.ui.splitter.SplitterScreen
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
         data class Merger(val uri: String, val displayName: String) : Route
         data class Speed(val uri: String, val displayName: String) : Route
         data class Images(val uri: String, val displayName: String) : Route
+        data class Compressor(val uri: String, val displayName: String) : Route
         data class Tool(val tool: CutlineTool) : Route
         data class Page(val title: String, val headline: String, val body: String) : Route
     }
@@ -77,6 +79,9 @@ class MainActivity : ComponentActivity() {
                         },
                         onImagesPicked = { uri, name ->
                             route = Route.Images(uri.toString(), name)
+                        },
+                        onCompressorPicked = { uri, name ->
+                            route = Route.Compressor(uri.toString(), name)
                         },
                         onToolClick = { route = Route.Tool(it) },
                         onProjects = {
@@ -167,6 +172,15 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    is Route.Compressor -> {
+                        BackHandler { route = Route.Home }
+                        CompressorScreen(
+                            uri = Uri.parse(current.uri),
+                            displayName = current.displayName,
+                            onBack = { route = Route.Home }
+                        )
+                    }
+
                     is Route.Tool -> {
                         BackHandler { route = Route.Home }
                         if (current.tool == CutlineTool.SPLITTER ||
@@ -176,7 +190,8 @@ class MainActivity : ComponentActivity() {
                             current.tool == CutlineTool.AUDIO ||
                             current.tool == CutlineTool.MERGER ||
                             current.tool == CutlineTool.SPEED ||
-                            current.tool == CutlineTool.IMAGES
+                            current.tool == CutlineTool.IMAGES ||
+                            current.tool == CutlineTool.COMPRESSOR
                         ) {
                             // Reached only via placeholder paths; picking happens on Home.
                             PlaceholderScreen(

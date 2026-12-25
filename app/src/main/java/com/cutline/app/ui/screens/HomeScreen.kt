@@ -72,6 +72,7 @@ fun HomeScreen(
     onMergerPicked: (Uri, String) -> Unit,
     onSpeedPicked: (Uri, String) -> Unit,
     onImagesPicked: (Uri, String) -> Unit,
+    onCompressorPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
@@ -168,6 +169,18 @@ fun HomeScreen(
     }
     fun openImagesPicker() {
         pickMediaImages.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+        )
+    }
+    val pickMediaCompressor = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onCompressorPicked(uri, displayName(context, uri))
+        }
+    }
+    fun openCompressorPicker() {
+        pickMediaCompressor.launch(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
@@ -299,6 +312,7 @@ fun HomeScreen(
                                     CutlineTool.MERGER -> openMergerPicker()
                                     CutlineTool.SPEED -> openSpeedPicker()
                                     CutlineTool.IMAGES -> openImagesPicker()
+                                    CutlineTool.COMPRESSOR -> openCompressorPicker()
                                     else -> onToolClick(tool)
                                 }
                             },
