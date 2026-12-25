@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.media3.effect.Presentation
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
+import androidx.media3.common.util.UnstableApi
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -30,6 +31,7 @@ import java.io.File
  * path behind androidx/media #3501 (Opus pre-roll duplication) is never
  * taken. The originals are never touched.
  */
+@OptIn(UnstableApi::class)
 class MergeExportWorker(
     appContext: Context,
     params: WorkerParameters
