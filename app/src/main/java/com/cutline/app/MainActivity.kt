@@ -9,9 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cutline.app.ui.screens.HomeScreen
 import com.cutline.app.ui.screens.PlaceholderScreen
-import com.cutline.app.ui.screens.SplashScreen
 import com.cutline.app.ui.screens.ToolPlaceholderScreen
 import com.cutline.app.ui.audio.AudioExtractorScreen
 import com.cutline.app.ui.merger.MergerScreen
@@ -27,12 +27,11 @@ import com.cutline.app.ui.trimmer.TrimmerScreen
 import com.cutline.app.ui.tools.CutlineTool
 
 /**
- * Navigation shell: Splash → Home Tool Hub → Splitter (Phase 1) / honest placeholders.
+ * Navigation shell: Home Tool Hub → tool screens / honest placeholders.
  */
 class MainActivity : ComponentActivity() {
 
     private sealed interface Route {
-        data object Splash : Route
         data object Home : Route
         data class Splitter(val uri: String, val displayName: String) : Route
         data class Trimmer(val uri: String, val displayName: String) : Route
@@ -49,14 +48,15 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Android 12+ splash (logo on black, default exit fade). No keep-on-screen
+        // condition: Home content is ready immediately, so launch shows no delay.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         setContent {
             CutlineTheme {
-                var route by remember { mutableStateOf<Route>(Route.Splash) }
+                var route by remember { mutableStateOf<Route>(Route.Home) }
 
                 when (val current = route) {
-                    is Route.Splash -> SplashScreen(onFinished = { route = Route.Home })
-
                     is Route.Home -> HomeScreen(
                         onVideoPicked = { uri, name ->
                             route = Route.Splitter(uri.toString(), name)

@@ -2,7 +2,7 @@
 <!--
   Cutline logo (launcher / static vector):
   rounded obsidian square + horizontal film frame + centered play triangle
-  sliced by ONE diagonal white cut line + subtle warm-orange spark. Never an X.
+  sliced by ONE diagonal white cut line. Pure black & white. Never an X.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -47,8 +47,4 @@
         android:strokeLineCap="round"
         android:pathData="M12,96 L96,12" />
 
-    <!-- Subtle warm-orange spark on the cut -->
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M54,54 m-4,0 a4,4 0 1 1 8,0 a4,4 0 1 1 -8,0" />
 </vector>

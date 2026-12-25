@@ -33,7 +33,8 @@ fun ToolIcon(
         )
 
         when (tool) {
-            CutlineTool.SPLITTER, CutlineTool.TRIMMER -> scissors(ink, ::u, stroke)
+            CutlineTool.SPLITTER -> filmSlice(ink, ::u, stroke)
+            CutlineTool.TRIMMER -> scissors(ink, ::u, stroke)
             CutlineTool.MERGER -> chain(ink, ::u, stroke)
             CutlineTool.COMPRESSOR -> compressor(ink, ::u, stroke)
             CutlineTool.CROP -> crop(ink, ::u, stroke)
@@ -44,6 +45,30 @@ fun ToolIcon(
             CutlineTool.IMAGES -> imageStack(ink, ::u, stroke)
         }
     }
+}
+
+/** Splitter: a film frame sliced into two pieces along a zigzag cut. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.filmSlice(
+    ink: Color,
+    u: (Float) -> Float,
+    stroke: Stroke
+) {
+    drawRoundRect(
+        ink, topLeft = Offset(u(4f), u(3.5f)), size = Size(u(16f), u(7f)),
+        cornerRadius = CornerRadius(u(2f)), style = stroke
+    )
+    drawRoundRect(
+        ink, topLeft = Offset(u(4f), u(13.5f)), size = Size(u(16f), u(7f)),
+        cornerRadius = CornerRadius(u(2f)), style = stroke
+    )
+    val cut = Path().apply {
+        moveTo(u(4f), u(12f))
+        lineTo(u(8f), u(10.8f))
+        lineTo(u(12f), u(12f))
+        lineTo(u(16f), u(10.8f))
+        lineTo(u(20f), u(12f))
+    }
+    drawPath(cut, ink, style = stroke)
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.scissors(

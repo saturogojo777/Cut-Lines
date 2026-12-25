@@ -17,16 +17,14 @@ import com.cutline.app.ui.theme.CutlineColors
 /**
  * The Cutline logo, drawn as clean vectors:
  * rounded obsidian square + horizontal film frame + centered play triangle
- * sliced by ONE diagonal white cut line + subtle warm-orange spark. Never an X.
+ * sliced by ONE diagonal white cut line. Pure black & white. Never an X.
  *
- * @param cutProgress 0f..1f — how far the diagonal cut has swept (splash animates this).
- * @param sparkAlpha  0f..1f — spark visibility (fades in as the cut lands).
+ * @param cutProgress 0f..1f — how far the diagonal cut has swept.
  */
 @Composable
 fun CutlineLogo(
     modifier: Modifier = Modifier,
-    cutProgress: Float = 1f,
-    sparkAlpha: Float = 1f
+    cutProgress: Float = 1f
 ) {
     Canvas(modifier = modifier) {
         val unit = size.minDimension / 108f
@@ -108,14 +106,6 @@ fun CutlineLogo(
                 )
             }
 
-            // Warm-orange spark where the cut crosses the play triangle
-            if (sparkAlpha > 0f && t > 0.7f) {
-                drawCircle(
-                    color = CutlineColors.StatusAmber.copy(alpha = sparkAlpha.coerceIn(0f, 1f)),
-                    radius = u(4.5f),
-                    center = Offset(u(54f), u(54f))
-                )
-            }
         }
     }
 }
