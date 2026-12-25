@@ -33,14 +33,26 @@ object ClipExportSupport {
      * Closed-file validation: re-open the finished clip and require a video
      * track plus a duration consistent with the plan. Green success is only
      * reported after this passes.
+     *
+     * When [expectedCodedSizes] is given (Rotate & Flip), the coded
+     * width/height the container reports must match one candidate — the
+     * baked effective size or the input's coded size (metadata-shortcut
+     * path). If the container reports no usable dims, the dims check is
+     * skipped and duration validation alone decides.
      */
-    fun probeClip(file: File, expectedMs: Long): Boolean {
+    fun probeClip(
+        file: File,
+        expectedMs: Long,
+        expectedCodedSizes: List<Pair<Int, Int>>? = null
+    ): Boolean {
         if (!file.exists() || file.length() <= 0L) return false
         return try {
             val probeExtractor = MediaExtractor()
             probeExtractor.setDataSource(file.absolutePath)
             var hasVideo = false
             var duration = 0L
+            var codedWidth = 0
+            var codedHeight = 0
             for (i in 0 until probeExtractor.trackCount) {
                 val format = probeExtractor.getTrackFormat(i)
                 val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
@@ -51,11 +63,24 @@ object ClipExportSupport {
                     } else {
                         0L
                     }
+                    codedWidth = if (format.containsKey(MediaFormat.KEY_WIDTH)) {
+                        format.getInteger(MediaFormat.KEY_WIDTH)
+                    } else {
+                        0
+                    }
+                    codedHeight = if (format.containsKey(MediaFormat.KEY_HEIGHT)) {
+                        format.getInteger(MediaFormat.KEY_HEIGHT)
+                    } else {
+                        0
+                    }
                     break
                 }
             }
             probeExtractor.release()
-            hasVideo &&
+            val dimsOk = expectedCodedSizes == null ||
+                codedWidth <= 0 || codedHeight <= 0 ||
+                expectedCodedSizes.any { (w, h) -> w == codedWidth && h == codedHeight }
+            hasVideo && dimsOk &&
                 duration > 0 &&
                 duration >= (expectedMs - MIN_VALID_UNDERSHOOT_MS) * 1000 &&
                 duration <= (expectedMs + MAX_VALID_OVERSHOOT_MS) * 1000

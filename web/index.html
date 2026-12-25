@@ -335,6 +335,59 @@
     <p id="tmNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 3 Rotate & Flip — local preview, zero uploads -->
+  <section id="rotate" class="splitter rotateflip" hidden aria-label="Rotate and Flip">
+    <header class="sp-header">
+      <button id="rfBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Rotate &amp; Flip</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap rf-stage" id="rfStage">
+      <video id="rfVideo" playsinline preload="metadata"></video>
+      <span id="rfRes" class="sp-res" hidden></span>
+    </div>
+
+    <div class="sp-transport">
+      <button id="rfPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="rfScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="rfTime" class="sp-time">00:00.000 / 00:00.000</span>
+    </div>
+    <p id="rfHint" class="sp-hint error" hidden></p>
+
+    <div class="rf-seg" role="group" aria-label="Rotation clockwise">
+      <button class="mode-pill rf-rot-btn selected" type="button" data-quarters="0">0°</button>
+      <button class="mode-pill rf-rot-btn" type="button" data-quarters="1">90°</button>
+      <button class="mode-pill rf-rot-btn" type="button" data-quarters="2">180°</button>
+      <button class="mode-pill rf-rot-btn" type="button" data-quarters="3">270°</button>
+    </div>
+
+    <div class="rf-flips" role="group" aria-label="Flip and reset">
+      <button id="rfFlipH" class="mode-pill" type="button" aria-pressed="false">Flip Horizontal</button>
+      <button id="rfFlipV" class="mode-pill" type="button" aria-pressed="false">Flip Vertical</button>
+      <button id="rfReset" class="outlined-btn" type="button">Reset</button>
+    </div>
+
+    <p id="rfDims" class="rf-dims" aria-live="polite"></p>
+    <p class="sp-hint rf-disclose">Rotate/Flip re-encodes the video — the copy may differ slightly in size. Your original is untouched.</p>
+
+    <button id="rfCta" class="cta" type="button" disabled>Reading video…</button>
+    <p id="rfNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>

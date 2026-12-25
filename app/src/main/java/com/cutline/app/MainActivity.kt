@@ -13,6 +13,7 @@ import com.cutline.app.ui.screens.HomeScreen
 import com.cutline.app.ui.screens.PlaceholderScreen
 import com.cutline.app.ui.screens.SplashScreen
 import com.cutline.app.ui.screens.ToolPlaceholderScreen
+import com.cutline.app.ui.rotate.RotateFlipScreen
 import com.cutline.app.ui.splitter.SplitterScreen
 import com.cutline.app.ui.theme.CutlineTheme
 import com.cutline.app.ui.trimmer.TrimmerScreen
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
         data object Home : Route
         data class Splitter(val uri: String, val displayName: String) : Route
         data class Trimmer(val uri: String, val displayName: String) : Route
+        data class RotateFlip(val uri: String, val displayName: String) : Route
         data class Tool(val tool: CutlineTool) : Route
         data class Page(val title: String, val headline: String, val body: String) : Route
     }
@@ -47,6 +49,9 @@ class MainActivity : ComponentActivity() {
                         },
                         onTrimmerPicked = { uri, name ->
                             route = Route.Trimmer(uri.toString(), name)
+                        },
+                        onRotatePicked = { uri, name ->
+                            route = Route.RotateFlip(uri.toString(), name)
                         },
                         onToolClick = { route = Route.Tool(it) },
                         onProjects = {
@@ -83,10 +88,20 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    is Route.RotateFlip -> {
+                        BackHandler { route = Route.Home }
+                        RotateFlipScreen(
+                            uri = Uri.parse(current.uri),
+                            displayName = current.displayName,
+                            onBack = { route = Route.Home }
+                        )
+                    }
+
                     is Route.Tool -> {
                         BackHandler { route = Route.Home }
                         if (current.tool == CutlineTool.SPLITTER ||
-                            current.tool == CutlineTool.TRIMMER
+                            current.tool == CutlineTool.TRIMMER ||
+                            current.tool == CutlineTool.ROTATE
                         ) {
                             // Reached only via placeholder paths; picking happens on Home.
                             PlaceholderScreen(

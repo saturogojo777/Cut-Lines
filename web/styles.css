@@ -734,6 +734,39 @@ input[type="range"]::-moz-range-thumb {
   color: var(--muted);
 }
 
+/* ---------- Phase 3: Rotate & Flip ---------- */
+.rf-stage {
+  aspect-ratio: 16 / 9;
+  max-height: 68vh;
+  margin-inline: auto;
+  width: 100%;
+}
+.rf-stage video {
+  transition: transform var(--dur) var(--ease);
+  will-change: transform;
+}
+.rf-seg {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.rf-flips {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  align-items: stretch;
+}
+.rf-flips .mode-pill { padding: 11px 8px; font-size: 12.5px; }
+.rf-flips .outlined-btn { padding: 11px 8px; font-size: 12.5px; }
+.rf-dims {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-height: 20px;
+}
+.rf-disclose { margin-top: 8px; }
+
 @media (max-width: 360px) {
   .sp-time { min-width: 104px; font-size: 12px; }
   .sp-big { font-size: 30px; }

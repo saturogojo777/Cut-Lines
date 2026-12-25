@@ -8,8 +8,10 @@ import android.os.HandlerThread
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
@@ -62,6 +64,68 @@ class ExactTransformerExporter(private val context: Context) {
     ): Boolean {
         require(ranges.size == outputFiles.size) { "ranges/outputFiles size mismatch" }
         if (ranges.isEmpty()) return true
+        val items = ranges.map { range ->
+            val mediaItem = MediaItem.Builder()
+                .setUri(uri)
+                .setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder()
+                        .setStartPositionMs(range.startMs)
+                        .setEndPositionMs(range.endMs)
+                        .build()
+                )
+                .build()
+            EditedMediaItem.Builder(mediaItem).build() to range.durationMs
+        }
+        return runItems(items, outputFiles, onProgress, isCancelled)
+    }
+
+    /**
+     * Phase 3 Rotate & Flip export: single full-length item with a
+     * [ScaleAndRotateTransformation] effect (flip scale first, then rotate —
+     * the same order the preview uses). [durationMs] weights progress.
+     * Returns false when [isCancelled] stopped the run; throws
+     * [ExactExportException] on failure/stall.
+     */
+    @SuppressLint("UnsafeOptInUsageError")
+    @OptIn(ExperimentalApi::class, UnstableApi::class)
+    suspend fun exportTransformed(
+        uri: Uri,
+        rotationDegrees: Float,
+        scaleX: Float,
+        scaleY: Float,
+        durationMs: Long,
+        outputFile: File,
+        onProgress: suspend (permille: Int) -> Unit,
+        isCancelled: () -> Boolean
+    ): Boolean {
+        val effect = ScaleAndRotateTransformation.Builder()
+            .setScale(scaleX, scaleY)
+            .setRotationDegrees(rotationDegrees)
+            .build()
+        val effects = Effects(emptyList(), listOf(effect))
+        val mediaItem = MediaItem.Builder().setUri(uri).build()
+        val editedItem = EditedMediaItem.Builder(mediaItem)
+            .setEffects(effects)
+            .build()
+        return runItems(
+            listOf(editedItem to durationMs.coerceAtLeast(1L)),
+            listOf(outputFile),
+            onProgress,
+            isCancelled
+        )
+    }
+
+    /** Shared Transformer run loop: one sequential export per item. */
+    @SuppressLint("UnsafeOptInUsageError")
+    @OptIn(ExperimentalApi::class, UnstableApi::class)
+    private suspend fun runItems(
+        items: List<Pair<EditedMediaItem, Long>>,
+        outputFiles: List<File>,
+        onProgress: suspend (permille: Int) -> Unit,
+        isCancelled: () -> Boolean
+    ): Boolean {
+        require(items.size == outputFiles.size) { "items/outputFiles size mismatch" }
+        if (items.isEmpty()) return true
 
         val thread = HandlerThread(THREAD_NAME).apply { start() }
         val looper = thread.looper
@@ -72,11 +136,11 @@ class ExactTransformerExporter(private val context: Context) {
             }
         }
         try {
-            val totalMs = ranges.sumOf { it.durationMs }.coerceAtLeast(1L)
+            val totalMs = items.sumOf { it.second }.coerceAtLeast(1L)
             var completedMs = 0L
-            for (index in ranges.indices) {
+            for (index in items.indices) {
                 if (isCancelled()) return false
-                val range = ranges[index]
+                val (editedItem, durationMs) = items[index]
                 val output = outputFiles[index]
 
                 val done = CompletableDeferred<Unit>()
@@ -109,16 +173,6 @@ class ExactTransformerExporter(private val context: Context) {
                         .experimentalSetTrimOptimizationEnabled(true)
                         .build()
                 }
-                val mediaItem = MediaItem.Builder()
-                    .setUri(uri)
-                    .setClippingConfiguration(
-                        MediaItem.ClippingConfiguration.Builder()
-                            .setStartPositionMs(range.startMs)
-                            .setEndPositionMs(range.endMs)
-                            .build()
-                    )
-                    .build()
-                val editedItem = EditedMediaItem.Builder(mediaItem).build()
                 withContext(dispatcher) {
                     transformer.start(editedItem, output.absolutePath)
                 }
@@ -154,7 +208,7 @@ class ExactTransformerExporter(private val context: Context) {
                                 "Try Fast mode for this file."
                         )
                     }
-                    val inRangeMs = range.durationMs * percent.coerceIn(0, 100) / 100
+                    val inRangeMs = durationMs * percent.coerceIn(0, 100) / 100
                     val overall = (((completedMs + inRangeMs) * 1000L) / totalMs)
                         .toInt().coerceIn(0, 1000)
                     onProgress(overall)
@@ -162,7 +216,7 @@ class ExactTransformerExporter(private val context: Context) {
                 }
                 done.await() // rethrows ExactExportException from onError
 
-                completedMs += range.durationMs
+                completedMs += durationMs
                 val overall = ((completedMs * 1000L) / totalMs).toInt().coerceIn(0, 1000)
                 onProgress(overall)
             }
