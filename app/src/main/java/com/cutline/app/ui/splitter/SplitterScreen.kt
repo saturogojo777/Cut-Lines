@@ -147,7 +147,7 @@ fun SplitterScreen(
     var playerError by remember { mutableStateOf<String?>(null) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
-            override fun onPlaybackError(error: PlaybackException) {
+            override fun onPlayerError(error: PlaybackException) {
                 playerError = "Can't play this video (${error.errorCodeName})"
             }
         }
@@ -214,7 +214,7 @@ fun SplitterScreen(
         val workManager = WorkManager.getInstance(context)
         while (true) {
             // getWorkInfoById returns a ListenableFuture<WorkInfo> — unwrap to the WorkInfo snapshot.
-            val info: WorkInfo? = withContext(Dispatchers.IO) {
+            val info = withContext(Dispatchers.IO) {
                 workManager.getWorkInfoById(id).get()
             } ?: break
             when (info.state) {

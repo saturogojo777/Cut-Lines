@@ -124,7 +124,7 @@ class SplitExportWorker(
                 return@withContext Result.failure(workDataOf(KEY_ERROR to reason))
             }
 
-            setForeground(progressNotification(0, plan.clips.size))
+            setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(0, plan.clips.size)))
 
             // Keyframe pass (video only): where each clip REALLY starts after snapping.
             source.selectTrack(videoIndex)
@@ -162,7 +162,7 @@ class SplitExportWorker(
                     if (permille - lastAnnounced >= 10) {
                         lastAnnounced = permille
                         setProgress(workDataOf(KEY_PROGRESS to permille))
-                        setForeground(progressNotification(permille, plan.clips.size))
+                        setForeground(ForegroundInfo(NOTIFICATION_ID, progressNotification(permille, plan.clips.size)))
                     }
                 }
                 if (!ok) {
