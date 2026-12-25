@@ -665,6 +665,72 @@
     <p id="sdNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 8 Video to Images — local preview, zero uploads -->
+  <section id="frames" class="splitter videotoimages" hidden aria-label="Video to Images">
+    <header class="sp-header">
+      <button id="fxBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Video to Images</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="fxVideo" playsinline preload="metadata"></video>
+      <div class="tool-empty" id="fxEmpty">
+        <p class="tool-empty-title">No video yet</p>
+        <p class="tool-empty-sub">Pick a video from this device — it stays in your browser and is never uploaded.</p>
+        <button class="cta tool-pick-btn" type="button" data-pick="frames">Choose Video</button>
+      </div>
+    </div>
+
+    <div class="sp-transport">
+      <button id="fxPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="fxScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="fxTime" class="sp-time">00:00.00 / 00:00.00</span>
+    </div>
+
+    <div class="sp-readout">
+      <div id="fxReadout" class="sp-selected">Pick a video to grab frames from it</div>
+    </div>
+    <p id="fxCapNote" class="sp-hint" hidden>Capped at 100 frames — only the first 100 are grabbed.</p>
+
+    <div class="sp-toggle" role="group" aria-label="Frame mode">
+      <button id="fxModeSingle" class="mode-pill selected" type="button">Single</button>
+      <button id="fxModeEvery" class="mode-pill" type="button">Every N Sec</button>
+      <button id="fxModeEqual" class="mode-pill" type="button">Equal Count</button>
+    </div>
+    <div id="fxEveryRow" class="fx-param-row" hidden>
+      <label for="fxInterval">Every (seconds)</label>
+      <input id="fxInterval" class="sp-num-input" type="number" min="1" max="60" value="5" aria-label="Interval in seconds" />
+    </div>
+    <div id="fxCountRow" class="fx-param-row" hidden>
+      <label for="fxCount">Total frames</label>
+      <input id="fxCount" class="sp-num-input" type="number" min="1" max="100" value="10" aria-label="Total frames" />
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Format">
+      <button id="fxFmtJpeg" class="mode-pill selected" type="button">JPEG</button>
+      <button id="fxFmtPng" class="mode-pill" type="button">PNG</button>
+    </div>
+    <p class="sp-hint">Frames are saved as still images — the video stays untouched. Tap a grabbed frame to download it.</p>
+
+    <button id="fxCta" class="cta" type="button" disabled>Extract 1 Frame</button>
+    <div id="fxThumbs" class="fx-thumbs"></div>
+    <p id="fxNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>

@@ -236,6 +236,7 @@
     if (event.key === "Escape" && !document.getElementById("audio").hidden) closeAudioExtractor();
     if (event.key === "Escape" && !document.getElementById("merger").hidden) closeMerger();
     if (event.key === "Escape" && !document.getElementById("speed").hidden) closeSpeedChanger();
+    if (event.key === "Escape" && !document.getElementById("frames").hidden) closeFrames();
     if (event.key === "Escape") setActiveNav("home");
   });
 
@@ -2218,6 +2219,290 @@
       sdLabel(sd.speed) + ". This site previews locally and never uploads your video.";
   });
 
+  /* ---- Video to Images screen (Phase 8 — local preview twin) ---- */
+  var framesSection = document.getElementById("frames");
+  var fxBack = document.getElementById("fxBack");
+  var fxVideo = document.getElementById("fxVideo");
+  var fxEmpty = document.getElementById("fxEmpty");
+  var fxPlay = document.getElementById("fxPlay");
+  var fxScrub = document.getElementById("fxScrub");
+  var fxTime = document.getElementById("fxTime");
+  var fxReadout = document.getElementById("fxReadout");
+  var fxCapNote = document.getElementById("fxCapNote");
+  var fxModeSingle = document.getElementById("fxModeSingle");
+  var fxModeEvery = document.getElementById("fxModeEvery");
+  var fxModeEqual = document.getElementById("fxModeEqual");
+  var fxEveryRow = document.getElementById("fxEveryRow");
+  var fxCountRow = document.getElementById("fxCountRow");
+  var fxInterval = document.getElementById("fxInterval");
+  var fxCount = document.getElementById("fxCount");
+  var fxFmtJpeg = document.getElementById("fxFmtJpeg");
+  var fxFmtPng = document.getElementById("fxFmtPng");
+  var fxCta = document.getElementById("fxCta");
+  var fxThumbs = document.getElementById("fxThumbs");
+  var fxNote = document.getElementById("fxNote");
+
+  var fx = {
+    objectUrl: null, mode: "single", format: "jpg",
+    durationMs: 0, scrubbing: false, baseName: "video", capturing: false
+  };
+  var fxCaptureToken = 0;
+
+  function fxSanitize(name) {
+    var dot = name.lastIndexOf(".");
+    var stem = dot > 0 ? name.slice(0, dot) : name;
+    stem = stem.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^_+|_+$/g, "");
+    if (!stem) stem = "video";
+    return stem.slice(0, 64);
+  }
+
+  function fxPad(n) {
+    var t = String(n);
+    while (t.length < 3) t = "0" + t;
+    return t;
+  }
+
+  function fxClampMs(t, dur) {
+    if (!(dur > 0)) return 0;
+    return Math.min(Math.max(0, t), dur - 1);
+  }
+
+  function fxPlan() {
+    var dur = fx.durationMs;
+    if (!(dur > 0)) return { stamps: [], capped: false };
+    if (fx.mode === "single") {
+      return { stamps: [fxClampMs(Math.round(fxVideo.currentTime * 1000), dur)], capped: false };
+    }
+    if (fx.mode === "every") {
+      var secs = Math.min(3600, Math.max(1, parseInt(fxInterval.value, 10) || 5));
+      var step = secs * 1000;
+      var total = 0;
+      for (var t = 0; t < dur; t += step) total++;
+      var stamps = [];
+      for (var u = 0; u < dur && stamps.length < 100; u += step) {
+        stamps.push(fxClampMs(u, dur));
+      }
+      return { stamps: stamps, capped: total > 100 };
+    }
+    var n = Math.min(100, Math.max(1, parseInt(fxCount.value, 10) || 10));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push(fxClampMs(Math.floor((2 * i + 1) * dur / (2 * n)), dur));
+    }
+    return { stamps: out, capped: false };
+  }
+
+  function fxRefresh() {
+    fxModeSingle.classList.toggle("selected", fx.mode === "single");
+    fxModeEvery.classList.toggle("selected", fx.mode === "every");
+    fxModeEqual.classList.toggle("selected", fx.mode === "equal");
+    fxEveryRow.hidden = fx.mode !== "every";
+    fxCountRow.hidden = fx.mode !== "equal";
+    fxFmtJpeg.classList.toggle("selected", fx.format === "jpg");
+    fxFmtPng.classList.toggle("selected", fx.format === "png");
+    var plan = fxPlan();
+    fxCapNote.hidden = !plan.capped;
+    if (!(fx.durationMs > 0)) {
+      fxReadout.textContent = "Pick a video to grab frames from it";
+      fxCta.disabled = true;
+      fxCta.textContent = "Extract 1 Frame";
+      return;
+    }
+    var fmtLabel = fx.format === "png" ? "PNG" : "JPEG";
+    fxReadout.textContent = plan.stamps.length === 1
+      ? "1 frame at " + timecode(plan.stamps[0]) + " · " + fmtLabel
+      : plan.stamps.length + " frames · " + fmtLabel;
+    fxCta.disabled = fx.capturing || plan.stamps.length === 0;
+    fxCta.textContent = plan.stamps.length === 1
+      ? "Extract 1 Frame"
+      : "Extract " + plan.stamps.length + " Frames";
+  }
+
+  function fxCaptureAll() {
+    var plan = fxPlan();
+    if (!plan.stamps.length || fx.capturing) return;
+    fxThumbs.innerHTML = "";
+    fxNote.hidden = true;
+    fx.capturing = true;
+    fxCaptureToken++;
+    var token = fxCaptureToken;
+    var stamps = plan.stamps;
+    var index = 0;
+    var canvas = document.createElement("canvas");
+
+    function drawCurrent() {
+      var mime = fx.format === "png" ? "image/png" : "image/jpeg";
+      canvas.width = fxVideo.videoWidth || 320;
+      canvas.height = fxVideo.videoHeight || 180;
+      var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+      if (!ctx) {
+        fxNote.hidden = false;
+        fxNote.textContent = "This browser can't grab frames here — the Android app saves them as files.";
+        return false;
+      }
+      ctx.drawImage(fxVideo, 0, 0, canvas.width, canvas.height);
+      var url;
+      try {
+        url = canvas.toDataURL(mime, 0.9);
+      } catch (e) {
+        fxNote.hidden = false;
+        fxNote.textContent = "This browser blocked the frame grab — the Android app saves them as files.";
+        return false;
+      }
+      var ext = fx.format === "png" ? "png" : "jpg";
+      var name = fx.baseName + "_frame_" + fxPad(index + 1) + "." + ext;
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.className = "fx-thumb-link";
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = name;
+      link.appendChild(img);
+      fxThumbs.appendChild(link);
+      return true;
+    }
+
+    function finish() {
+      fxVideo.onseeked = null;
+      fx.capturing = false;
+      if (token === fxCaptureToken) {
+        fxNote.hidden = false;
+        fxNote.textContent = "Grabbed " + index + " frame" + (index === 1 ? "" : "s") +
+          " — tap one to download it. The Android app saves them into Pictures.";
+        fxRefresh();
+      }
+    }
+
+    function step() {
+      if (token !== fxCaptureToken) return;
+      if (index >= stamps.length) { finish(); return; }
+      var target = stamps[index] / 1000;
+      if (Math.abs(fxVideo.currentTime - target) * 1000 < 1) {
+        if (drawCurrent()) index++;
+        step();
+      } else {
+        fxVideo.currentTime = target;
+      }
+    }
+
+    fxVideo.onseeked = function () {
+      if (token !== fxCaptureToken) return;
+      if (index < stamps.length && drawCurrent()) index++;
+      step();
+    };
+    step();
+  }
+
+  function openFrames(file) {
+    if (fx.objectUrl) URL.revokeObjectURL(fx.objectUrl);
+    fx.objectUrl = URL.createObjectURL(file);
+    fx.baseName = fxSanitize(file.name || "video");
+    fx.durationMs = 0;
+    fxCaptureToken++;
+    fx.capturing = false;
+    fxVideo.onseeked = null;
+    fxThumbs.innerHTML = "";
+    fxNote.hidden = true;
+    fxEmpty.hidden = true;
+    fxVideo.src = fx.objectUrl;
+    app.hidden = true;
+    framesSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      framesSection.classList.add("open");
+      fxRefresh();
+    });
+    fxBack.focus();
+
+    fxVideo.onloadedmetadata = function () {
+      fx.durationMs = Math.round((fxVideo.duration || 0) * 1000);
+      fxRefresh();
+    };
+    fxVideo.onerror = function () {
+      fxReadout.textContent = "Can't play this video in the browser";
+    };
+  }
+
+  function closeFrames() {
+    fxCaptureToken++;
+    fx.capturing = false;
+    fxVideo.onseeked = null;
+    fxVideo.pause();
+    framesSection.classList.remove("open");
+    window.setTimeout(function () {
+      framesSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      fxEmpty.hidden = false;
+      fx.durationMs = 0;
+      fxThumbs.innerHTML = "";
+      if (fx.objectUrl) {
+        URL.revokeObjectURL(fx.objectUrl);
+        fx.objectUrl = null;
+        fxVideo.removeAttribute("src");
+        fxVideo.load();
+      }
+      fxRefresh();
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeFrames — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for a video. */
+  function showFramesWorkspace() {
+    app.hidden = true;
+    framesSection.hidden = false;
+    fxEmpty.hidden = !!fx.objectUrl;
+    window.requestAnimationFrame(function () {
+      framesSection.classList.add("open");
+      fxRefresh();
+    });
+    fxBack.focus();
+  }
+
+  fxPlay.addEventListener("click", function () {
+    if (fxVideo.paused) {
+      var p = fxVideo.play();
+      if (p && p.catch) p.catch(function () { /* no playable source yet */ });
+    } else fxVideo.pause();
+  });
+  fxVideo.addEventListener("play", function () { fxPlay.classList.add("playing"); });
+  fxVideo.addEventListener("pause", function () { fxPlay.classList.remove("playing"); });
+  fxScrub.addEventListener("input", function () {
+    fx.scrubbing = true;
+    if (fx.durationMs > 0) {
+      var ms = (Number(fxScrub.value) / 1000) * fx.durationMs;
+      fxTime.textContent = timecode(ms) + " / " + timecode(fx.durationMs);
+      if (fx.mode === "single") fxRefresh();
+    }
+  });
+  fxScrub.addEventListener("change", function () {
+    if (fx.durationMs > 0) fxVideo.currentTime = (Number(fxScrub.value) / 1000) * fx.durationMs;
+    fx.scrubbing = false;
+    fxRefresh();
+  });
+  (function fxTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!framesSection.hidden && fx.durationMs > 0 && !fx.scrubbing) {
+        var ms = fxVideo.currentTime * 1000;
+        fxScrub.value = String(Math.round((ms / fx.durationMs) * 1000));
+        fxTime.textContent = timecode(ms) + " / " + timecode(fx.durationMs);
+        if (fx.mode === "single" && !fx.capturing) fxRefresh();
+      }
+      fxTickLoop();
+    });
+  })();
+
+  fxModeSingle.addEventListener("click", function () { fx.mode = "single"; fxRefresh(); });
+  fxModeEvery.addEventListener("click", function () { fx.mode = "every"; fxRefresh(); });
+  fxModeEqual.addEventListener("click", function () { fx.mode = "equal"; fxRefresh(); });
+  fxInterval.addEventListener("input", fxRefresh);
+  fxCount.addEventListener("input", fxRefresh);
+  fxFmtJpeg.addEventListener("click", function () { fx.format = "jpg"; fxRefresh(); });
+  fxFmtPng.addEventListener("click", function () { fx.format = "png"; fxRefresh(); });
+
+  fxBack.addEventListener("click", closeFrames);
+  fxCta.addEventListener("click", fxCaptureAll);
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -2259,6 +2544,7 @@
     else if (pickerTarget === "crop") openCropResize(file);
     else if (pickerTarget === "audio") openAudioExtractor(file);
     else if (pickerTarget === "speed") openSpeedChanger(file);
+    else if (pickerTarget === "frames") openFrames(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -2306,10 +2592,14 @@
       showSpeedWorkspace();
       return;
     }
+    if (tool === "Video to Images") {
+      showFramesWorkspace();
+      return;
+    }
     openPanel(
       tool,
       "Coming soon",
-      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor, Merger and Speed Changer already work — pick a video and try them."
+      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor, Merger, Speed Changer and Video to Images already work — pick a video and try them."
     );
   });
 
@@ -2332,6 +2622,7 @@
     if (!audioSection.hidden) closeAudioExtractor();
     if (!mergerSection.hidden) closeMerger();
     if (!speedSection.hidden) closeSpeedChanger();
+    if (!framesSection.hidden) closeFrames();
     setActiveNav("home");
   }
 
