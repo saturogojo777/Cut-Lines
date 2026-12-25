@@ -122,13 +122,58 @@ object ClipExportSupport {
         }
     }
 
+    /**
+     * Publishes one still image exactly like [publish] does for video:
+     * API 29+ inserts into MediaStore Images under
+     * `Pictures/Cutline/<baseName>` (IS_PENDING-guarded, no permission
+     * needed for media we create); any failure falls back to the legacy
+     * app-specific Pictures directory (API 24-28, no permission needed).
+     */
+    fun publishImage(
+        context: Context,
+        source: File,
+        displayName: String,
+        baseName: String,
+        mimeType: String
+    ): Pair<String?, String> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
+                put(MediaStore.Images.Media.MIME_TYPE, mimeType)
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Cutline/$baseName")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val outUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                ?: return legacySave(
+                    context, source, displayName, baseName, Environment.DIRECTORY_PICTURES
+                )
+            val written = resolver.openOutputStream(outUri)?.use { output ->
+                source.inputStream().use { it.copyTo(output) }
+            }
+            if (written == null) {
+                resolver.delete(outUri, null, null)
+                return legacySave(
+                    context, source, displayName, baseName, Environment.DIRECTORY_PICTURES
+                )
+            }
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)
+            resolver.update(outUri, values, null, null)
+            outUri.toString() to "Pictures/Cutline/$baseName/$displayName"
+        } else {
+            legacySave(context, source, displayName, baseName, Environment.DIRECTORY_PICTURES)
+        }
+    }
+
     private fun legacySave(
         context: Context,
         source: File,
         displayName: String,
-        baseName: String
+        baseName: String,
+        directory: String = Environment.DIRECTORY_MOVIES
     ): Pair<String?, String> {
-        val root = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
+        val root = context.getExternalFilesDir(directory)
             ?: context.filesDir
         val dir = File(root, "Cutline/$baseName")
         dir.mkdirs()
