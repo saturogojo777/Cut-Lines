@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
+import androidx.media3.common.C
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.ExperimentalApi
@@ -14,6 +15,7 @@ import androidx.media3.effect.Presentation
 import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
@@ -158,6 +160,123 @@ class ExactTransformerExporter(private val context: Context) {
             onProgress,
             isCancelled
         )
+    }
+
+    /**
+     * Phase 6 Merger export: ONE composition concatenating [items] back to
+     * back into a single file. The sequence declares its track types
+     * explicitly ([includeAudio] iff any source clip has sound) so
+     * audio-less items become silent segments instead of shape-shifters.
+     * Same dedicated-Looper threading + 180 s stall watchdog as [runItems];
+     * progress maps the single export's percent onto [totalDurationMs].
+     * Returns false when [isCancelled] stopped the run.
+     */
+    @SuppressLint("UnsafeOptInUsageError")
+    @OptIn(ExperimentalApi::class, UnstableApi::class)
+    suspend fun exportMerged(
+        items: List<EditedMediaItem>,
+        includeAudio: Boolean,
+        totalDurationMs: Long,
+        outputFile: File,
+        onProgress: suspend (permille: Int) -> Unit,
+        isCancelled: () -> Boolean
+    ): Boolean {
+        if (items.isEmpty()) return true
+        val trackTypes = if (includeAudio) {
+            setOf(C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_VIDEO)
+        } else {
+            setOf(C.TRACK_TYPE_VIDEO)
+        }
+        val sequence = EditedMediaItemSequence.Builder(trackTypes)
+            .addItems(items)
+            .build()
+        val composition = Composition.Builder(sequence).build()
+
+        val thread = HandlerThread(THREAD_NAME).apply { start() }
+        val looper = thread.looper
+        val handler = Handler(looper)
+        val dispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                handler.post(block)
+            }
+        }
+        try {
+            val done = CompletableDeferred<Unit>()
+            val listener = object : Transformer.Listener {
+                override fun onCompleted(
+                    composition: Composition,
+                    exportResult: ExportResult
+                ) {
+                    done.complete(Unit)
+                }
+
+                override fun onError(
+                    composition: Composition,
+                    exportResult: ExportResult,
+                    exportException: ExportException
+                ) {
+                    done.completeExceptionally(
+                        ExactExportException(
+                            exportException.message
+                                ?: "Merge failed — a clip may use an unsupported codec"
+                        )
+                    )
+                }
+            }
+
+            val transformer = withContext(dispatcher) {
+                Transformer.Builder(context)
+                    .setLooper(looper)
+                    .addListener(listener)
+                    .experimentalSetTrimOptimizationEnabled(true)
+                    .build()
+            }
+            withContext(dispatcher) {
+                transformer.start(composition, outputFile.absolutePath)
+            }
+
+            val holder = ProgressHolder()
+            var lastPercent = -1
+            var lastChangeAt = System.currentTimeMillis()
+            while (!done.isCompleted) {
+                if (isCancelled()) {
+                    withContext(dispatcher) {
+                        runCatching { transformer.cancel() }
+                    }
+                    return false
+                }
+                val percent = withContext(dispatcher) {
+                    val state = transformer.getProgress(holder)
+                    if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
+                        holder.progress
+                    } else {
+                        lastPercent.coerceAtLeast(0)
+                    }
+                }
+                val now = System.currentTimeMillis()
+                if (percent != lastPercent) {
+                    lastPercent = percent
+                    lastChangeAt = now
+                } else if (now - lastChangeAt > STALL_TIMEOUT_MS) {
+                    withContext(dispatcher) {
+                        runCatching { transformer.cancel() }
+                    }
+                    throw ExactExportException(
+                        "Merge stalled — a clip may use variable frame rate. " +
+                            "Try removing that clip."
+                    )
+                }
+                val overall = (totalDurationMs * percent.coerceIn(0, 100) / 100 * 1000L /
+                    totalDurationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 1000)
+                onProgress(overall)
+                delay(POLL_MS)
+            }
+            done.await() // rethrows ExactExportException from onError
+            onProgress(1000)
+            return true
+        } finally {
+            runCatching { looper.quitSafely() }
+        }
     }
 
     /** Shared Transformer run loop: one sequential export per item. */

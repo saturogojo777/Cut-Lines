@@ -567,6 +567,41 @@
     <p id="auNote" class="sp-export-note" hidden></p>
   </section>
 
+  <!-- Phase 6 Merger — local preview, zero uploads -->
+  <section id="merger" class="splitter merger" hidden aria-label="Merger">
+    <header class="sp-header">
+      <button id="mgBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Merger</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="mg-empty" id="mgEmpty">
+      <p class="tool-empty-title">No videos yet</p>
+      <p class="tool-empty-sub">Pick videos from this device — they stay in your browser and are never uploaded.</p>
+    </div>
+
+    <ul id="mgList" class="mg-list"></ul>
+
+    <input id="mgInput" type="file" accept="video/*" multiple hidden>
+    <button id="mgAdd" class="outlined-btn mg-add" type="button">＋ Add Video</button>
+
+    <div class="sp-toggle" role="group" aria-label="Output resolution" style="margin-top:18px">
+      <button id="mgMatch" class="mode-pill selected" type="button">Match First</button>
+      <button id="mg1080" class="mode-pill" type="button">1080p</button>
+      <button id="mg720" class="mode-pill" type="button">720p</button>
+    </div>
+    <p id="mgReadout" class="sp-selected mg-readout">Add at least 2 videos</p>
+    <p class="sp-hint mg-disclose">Merging re-encodes in the Android app — quality preserved, big files take longer. This site previews locally and never uploads.</p>
+
+    <button id="mgCta" class="cta" type="button" disabled>Combine Video</button>
+    <p id="mgNote" class="sp-export-note" hidden></p>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>

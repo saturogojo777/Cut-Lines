@@ -234,6 +234,7 @@
     if (event.key === "Escape" && !document.getElementById("splitter").hidden) closeSplitter();
     if (event.key === "Escape" && !document.getElementById("crop").hidden) closeCropResize();
     if (event.key === "Escape" && !document.getElementById("audio").hidden) closeAudioExtractor();
+    if (event.key === "Escape" && !document.getElementById("merger").hidden) closeMerger();
     if (event.key === "Escape") setActiveNav("home");
   });
 
@@ -1902,6 +1903,170 @@
       : "Extraction runs in the Android app — .m4a copies the soundtrack with no quality loss. This site previews locally and never uploads your video.";
   });
 
+  /* ---- Merger screen (Phase 6 — local preview twin) ---- */
+  var mergerSection = document.getElementById("merger");
+  var mgBack = document.getElementById("mgBack");
+  var mgEmpty = document.getElementById("mgEmpty");
+  var mgList = document.getElementById("mgList");
+  var mgInput = document.getElementById("mgInput");
+  var mgAdd = document.getElementById("mgAdd");
+  var mgReadout = document.getElementById("mgReadout");
+  var mgCta = document.getElementById("mgCta");
+  var mgNote = document.getElementById("mgNote");
+  var mgPresetBtns = {
+    match: document.getElementById("mgMatch"),
+    p1080: document.getElementById("mg1080"),
+    p720: document.getElementById("mg720")
+  };
+
+  var mg = { clips: [], preset: "match" };
+
+  function mgEven(v) { return Math.max(2, v - (v % 2)); }
+
+  function mgCanvas() {
+    var first = mg.clips[0];
+    if (!first || !(first.w > 0)) return { w: 1280, h: 720 };
+    if (mg.preset === "match") return { w: mgEven(first.w), h: mgEven(first.h) };
+    var box = mg.preset === "p1080" ? [1920, 1080] : [1280, 720];
+    var s = Math.min(1, box[0] / first.w, box[1] / first.h);
+    return { w: mgEven(Math.floor(first.w * s)), h: mgEven(Math.floor(first.h * s)) };
+  }
+
+  function mgTotal() {
+    var t = 0;
+    mg.clips.forEach(function (c) { t += c.durationMs || 0; });
+    return t;
+  }
+
+  function mgRender() {
+    mgList.innerHTML = "";
+    mg.clips.forEach(function (clip, index) {
+      var li = document.createElement("li");
+      li.className = "mg-row";
+      var name = document.createElement("div");
+      name.className = "mg-row-name";
+      name.textContent = (index + 1) + ". " + clip.name;
+      var facts = document.createElement("div");
+      facts.className = "mg-row-facts";
+      facts.textContent = timecode(clip.durationMs || 0) +
+        (clip.w > 0 ? " · " + clip.w + "×" + clip.h : "");
+      var actions = document.createElement("div");
+      actions.className = "mg-row-actions";
+      function mgBtn(label, enabled, fn) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "quick-pill";
+        b.textContent = label;
+        b.disabled = !enabled;
+        b.addEventListener("click", fn);
+        return b;
+      }
+      actions.appendChild(mgBtn("Move up", index > 0, function () {
+        var item = mg.clips.splice(index, 1)[0];
+        mg.clips.splice(index - 1, 0, item);
+        mgRender();
+      }));
+      actions.appendChild(mgBtn("Move down", index < mg.clips.length - 1, function () {
+        var item = mg.clips.splice(index, 1)[0];
+        mg.clips.splice(index + 1, 0, item);
+        mgRender();
+      }));
+      actions.appendChild(mgBtn("Remove", true, function () {
+        URL.revokeObjectURL(clip.url);
+        mg.clips.splice(index, 1);
+        mgRender();
+      }));
+      li.appendChild(name);
+      li.appendChild(facts);
+      li.appendChild(actions);
+      mgList.appendChild(li);
+    });
+    mgEmpty.hidden = mg.clips.length > 0;
+    var canvas = mgCanvas();
+    mgReadout.textContent = mg.clips.length === 0
+      ? "Add at least 2 videos"
+      : mg.clips.length + " clip" + (mg.clips.length === 1 ? "" : "s") +
+        " · total " + timecode(mgTotal()) +
+        " · output " + canvas.w + "×" + canvas.h;
+    mgCta.disabled = mg.clips.length < 2;
+    mgCta.textContent = mg.clips.length >= 2
+      ? "Combine Video (" + mg.clips.length + " clips)"
+      : "Combine Video";
+    mgAdd.disabled = mg.clips.length >= 10;
+  }
+
+  function mgProbe(clip) {
+    var probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = function () {
+      clip.durationMs = Math.round((probe.duration || 0) * 1000);
+      clip.w = probe.videoWidth || 0;
+      clip.h = probe.videoHeight || 0;
+      mgRender();
+    };
+    probe.src = clip.url;
+  }
+
+  mgInput.addEventListener("change", function () {
+    var files = mgInput.files;
+    if (!files) return;
+    for (var i = 0; i < files.length && mg.clips.length < 10; i++) {
+      var file = files[i];
+      var clip = {
+        name: file.name,
+        url: URL.createObjectURL(file),
+        durationMs: 0,
+        w: 0,
+        h: 0
+      };
+      mg.clips.push(clip);
+      mgProbe(clip);
+    }
+    mgRender();
+    mgInput.value = "";
+  });
+  mgAdd.addEventListener("click", function () { mgInput.click(); });
+
+  Object.keys(mgPresetBtns).forEach(function (key) {
+    mgPresetBtns[key].addEventListener("click", function () {
+      mg.preset = key;
+      Object.keys(mgPresetBtns).forEach(function (k) {
+        mgPresetBtns[k].classList.toggle("selected", k === key);
+      });
+      mgRender();
+    });
+  });
+
+  function closeMerger() {
+    mergerSection.classList.remove("open");
+    window.setTimeout(function () {
+      mergerSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeMerger — hoisted function. */
+
+  /* Opens the workspace immediately; the empty state prompts for videos. */
+  function showMergerWorkspace() {
+    app.hidden = true;
+    mergerSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      mergerSection.classList.add("open");
+      mgRender();
+    });
+    mgBack.focus();
+  }
+
+  mgBack.addEventListener("click", closeMerger);
+  mgCta.addEventListener("click", function () {
+    if (mg.clips.length < 2) return;
+    mgNote.hidden = false;
+    mgNote.textContent =
+      "Combining runs in the Android app — the clips are re-encoded together into one video. " +
+      "This site previews locally and never uploads your videos.";
+  });
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -1981,10 +2146,14 @@
       showAudioWorkspace();
       return;
     }
+    if (tool === "Merger") {
+      showMergerWorkspace();
+      return;
+    }
     openPanel(
       tool,
       "Coming soon",
-      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize and Audio Extractor already work — pick a video and try them."
+      tool + " is still on the workbench. Splitter, Trimmer, Rotate & Flip, Crop & Resize, Audio Extractor and Merger already work — pick a video and try them."
     );
   });
 
@@ -2005,6 +2174,7 @@
     if (!rotateSection.hidden) closeRotateFlip();
     if (!cropSection.hidden) closeCropResize();
     if (!audioSection.hidden) closeAudioExtractor();
+    if (!mergerSection.hidden) closeMerger();
     setActiveNav("home");
   }
 
