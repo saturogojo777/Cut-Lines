@@ -1339,7 +1339,7 @@ private fun enumerateVideoSamples(
                     if (t < 0 || t >= limitUs) break
                     // getSampleSize() needs API 28; below that, measure by reading.
                     val size = if (Build.VERSION.SDK_INT >= 28) {
-                        extractor.sampleSize
+                        extractor.sampleSize.toInt()
                     } else {
                         extractor.readSampleData(scratch, 0).coerceAtLeast(0)
                     }

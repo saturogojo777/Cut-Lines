@@ -430,7 +430,7 @@ class SplitExportWorker(
                 if (t < 0 || t >= limitUs) break
                 // getSampleSize() needs API 28; below that, measure by reading.
                 val size = if (Build.VERSION.SDK_INT >= 28) {
-                    ex.sampleSize
+                    ex.sampleSize.toInt()
                 } else {
                     ex.readSampleData(scratch, 0).coerceAtLeast(0)
                 }
