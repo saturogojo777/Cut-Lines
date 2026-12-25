@@ -1,5 +1,6 @@
 package com.cutline.app.export
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -31,6 +32,7 @@ import java.io.File
  * path behind androidx/media #3501 (Opus pre-roll duplication) is never
  * taken. The originals are never touched.
  */
+@SuppressLint("UnsafeOptInUsageError")
 @OptIn(UnstableApi::class)
 class MergeExportWorker(
     appContext: Context,
