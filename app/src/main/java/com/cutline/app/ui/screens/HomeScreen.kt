@@ -60,19 +60,25 @@ import com.cutline.app.ui.tools.ToolIcon
 /**
  * Home Tool Hub — matches the locked Cutline B&W reference:
  * header, Choose Video card (Photo Picker), feature chips, 10-tool grid, bottom nav.
+ * Picking a video navigates into the Splitter (Phase 1).
  */
 @Composable
 fun HomeScreen(
+    onVideoPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
 ) {
     val context = LocalContext.current
-    var pickedName by remember { mutableStateOf<String?>(null) }
     val pickMedia = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        pickedName = uri?.let { displayName(context, it) }
+        if (uri != null) {
+            onVideoPicked(uri, displayName(context, uri))
+        }
+    }
+    fun openPicker() {
+        pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
     }
     val isDark = isSystemInDarkTheme()
     val cardBg = if (isDark) Color.White else Color.Black
@@ -132,11 +138,7 @@ fun HomeScreen(
 
             // Choose Video card (inverted CTA card) — opens the system Photo Picker
             Card(
-                onClick = {
-                    pickMedia.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
-                    )
-                },
+                onClick = { openPicker() },
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = cardBg, contentColor = cardFg),
                 modifier = Modifier.fillMaxWidth()
@@ -176,23 +178,6 @@ fun HomeScreen(
                 }
             }
 
-            pickedName?.let { name ->
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(8.dp)
-                            .background(CutlineColors.StatusGreen, CircleShape)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Selected: $name — opens in Splitter (Phase 1)",
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                        fontSize = 12.sp
-                    )
-                }
-            }
-
             Spacer(Modifier.height(16.dp))
 
             // Feature chips
@@ -213,7 +198,9 @@ fun HomeScreen(
                     rowTools.forEach { tool ->
                         ToolCard(
                             tool = tool,
-                            onClick = { onToolClick(tool) },
+                            onClick = {
+                                if (tool == CutlineTool.SPLITTER) openPicker() else onToolClick(tool)
+                            },
                             modifier = Modifier.weight(1f)
                         )
                     }

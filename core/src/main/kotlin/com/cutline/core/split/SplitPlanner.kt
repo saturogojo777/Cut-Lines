@@ -1,0 +1,129 @@
+package com.cutline.core.split
+
+/**
+ * Pure-Kotlin split planning for the Cutline Splitter (Fast stream-copy path).
+ * No Android dependencies — fully unit-testable on the JVM.
+ *
+ * Rules (see specs/splitter.md):
+ * - Marks clamp to the shortest A/V track (Media3 #921 lesson).
+ * - Clips shorter than [MIN_CLIP_MS] are rejected (never silently dropped).
+ * - At most [MAX_CLIPS] clips per export.
+ * - Keyframe snapping: a Fast cut starts at the previous sync sample.
+ */
+object SplitPlanner {
+
+    const val MIN_CLIP_MS = 500L
+    const val MAX_CLIPS = 10
+    const val MAX_MARKS = MAX_CLIPS - 1
+
+    data class ClipRange(val index: Int, val startMs: Long, val endMs: Long) {
+        val durationMs: Long get() = endMs - startMs
+    }
+
+    sealed interface PlanResult {
+        data class Ok(val clips: List<ClipRange>, val totalMs: Long) : PlanResult
+        data class TooShort(val clipIndex: Int, val durationMs: Long) : PlanResult
+        data class Empty(val reason: String) : PlanResult
+    }
+
+    /** min(video, audio) — the export bound for every mark and clip end. */
+    fun shortestTrackMs(videoMs: Long, audioMs: Long?): Long {
+        val video = videoMs.coerceAtLeast(0L)
+        return if (audioMs == null) video else minOf(video, audioMs.coerceAtLeast(0L))
+    }
+
+    /** Sorted, deduplicated marks strictly inside (0, boundsMs). */
+    fun clampMarks(marks: Collection<Long>, boundsMs: Long): List<Long> {
+        val bounds = boundsMs.coerceAtLeast(0L)
+        return marks
+            .map { it.coerceIn(0L, bounds) }
+            .filter { it > 0L && it < bounds }
+            .distinct()
+            .sorted()
+    }
+
+    /** Builds the clip list or explains why the plan is invalid. */
+    fun plan(
+        durationMs: Long,
+        marks: Collection<Long>,
+        minClipMs: Long = MIN_CLIP_MS
+    ): PlanResult {
+        if (durationMs <= 0L) {
+            return PlanResult.Empty("Video duration is not available yet")
+        }
+        if (durationMs < minClipMs) {
+            return PlanResult.Empty("Video is shorter than the minimum clip length")
+        }
+        val clean = clampMarks(marks, durationMs)
+        if (clean.size > MAX_MARKS) {
+            return PlanResult.Empty("Too many marks — maximum is $MAX_CLIPS clips")
+        }
+        val bounds = listOf(0L) + clean + listOf(durationMs)
+        val clips = bounds.zipWithNext { start, end -> ClipRange(0, start, end) }
+            .mapIndexed { i, clip -> clip.copy(index = i) }
+        for (clip in clips) {
+            if (clip.durationMs < minClipMs) {
+                return PlanResult.TooShort(clip.index, clip.durationMs)
+            }
+        }
+        return PlanResult.Ok(clips, durationMs)
+    }
+
+    /**
+     * Marks at every [intervalMs] that still leave a valid final clip
+     * (used by the 15s/30s/60s/90s duration presets).
+     */
+    fun intervalMarks(
+        durationMs: Long,
+        intervalMs: Long,
+        minClipMs: Long = MIN_CLIP_MS,
+        maxMarks: Int = MAX_MARKS
+    ): List<Long> {
+        if (intervalMs <= 0L || durationMs <= 0L) return emptyList()
+        return generateSequence(intervalMs) { it + intervalMs }
+            .takeWhile { it <= durationMs - minClipMs }
+            .take(maxMarks)
+            .toList()
+    }
+
+    /** Marks splitting the video into [parts] equal clips (empty if any part would be tiny). */
+    fun equalPartsMarks(
+        durationMs: Long,
+        parts: Int,
+        minClipMs: Long = MIN_CLIP_MS
+    ): List<Long> {
+        if (parts < 2 || durationMs <= 0L) return emptyList()
+        if (durationMs / parts < minClipMs) return emptyList()
+        return (1 until parts)
+            .map { durationMs * it / parts }
+            .distinct()
+            .filter { it in 1L until durationMs }
+            .take(MAX_MARKS)
+    }
+
+    /**
+     * Fast path truth: a stream-copy cut starts at the sync sample at-or-before the mark.
+     * Returns true when the snap moves the start enough to warn the user about (#F59E0B).
+     */
+    fun needsKeyframeWarning(markMs: Long, snappedMs: Long, toleranceMs: Long = 40L): Boolean =
+        (markMs - snappedMs) > toleranceMs
+
+    /** Largest keyframe at-or-before [markMs] (null when no keyframe precedes it). */
+    fun snapToKeyframe(markMs: Long, keyframes: Collection<Long>): Long? =
+        keyframes.filter { it <= markMs }.maxOrNull()
+
+    /** Safe filesystem base name for `Movies/Cutline/<base>/…`. */
+    fun sanitizeBaseName(name: String): String {
+        val withoutExtension = name.substringBeforeLast('.', name)
+        val cleaned = withoutExtension
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .trim('_')
+        return cleaned.ifBlank { "video" }.take(64)
+    }
+
+    /** Deterministic numbered output name: `Beach_01.mp4`, `Beach_02.mp4`, … */
+    fun clipFileName(baseName: String, index: Int, extension: String = "mp4"): String {
+        val number = (index + 1).coerceAtLeast(1).toString().padStart(2, '0')
+        return "${sanitizeBaseName(baseName)}_$number.$extension"
+    }
+}

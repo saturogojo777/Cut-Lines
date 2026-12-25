@@ -77,7 +77,6 @@
       </span>
     </section>
     <input type="file" id="fileInput" accept="video/*" hidden>
-    <p class="picked" id="picked" hidden></p>
 
     <div class="chips">
       <span>Fast Processing</span><span>No Quality Loss</span><span>Free Tools</span>
@@ -165,6 +164,81 @@
       </button>
     </nav>
   </div>
+
+  <!-- Phase 1 Splitter — local preview, zero uploads -->
+  <section id="splitter" class="splitter" hidden aria-label="Splitter">
+    <header class="sp-header">
+      <button id="spBack" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12,19 5,12 12,5"></polyline>
+        </svg>
+      </button>
+      <span class="sp-title">Splitter &amp; Trimmer</span>
+      <span class="sp-header-spacer"></span>
+    </header>
+
+    <div class="sp-video-wrap">
+      <video id="spVideo" playsinline preload="metadata"></video>
+      <span id="spRes" class="sp-res" hidden></span>
+    </div>
+
+    <div class="sp-transport">
+      <button id="spPlay" class="play-btn" aria-label="Play or pause">
+        <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <polygon points="7,4.5 20,12 7,19.5"></polygon>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <rect x="6.5" y="5" width="3.6" height="14"></rect>
+          <rect x="13.9" y="5" width="3.6" height="14"></rect>
+        </svg>
+      </button>
+      <input id="spScrub" class="sp-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+      <span id="spTime" class="sp-time">00:00.00 / 00:00.00</span>
+    </div>
+
+    <div class="sp-readout">
+      <div class="sp-big"><span class="dot-red" aria-hidden="true"></span><span id="spPos">00:00.00</span></div>
+      <div id="spSelected" class="sp-selected">Selected: 00:00.00 · 0 Clips</div>
+    </div>
+
+    <div class="sp-toggle" role="group" aria-label="Export mode">
+      <button id="spFast" class="mode-pill selected" type="button">Fast (No re-encode)</button>
+      <button id="spExact" class="mode-pill" type="button">Exact · Phase 2</button>
+    </div>
+    <p id="spHint" class="sp-hint" hidden></p>
+
+    <div class="sp-quickmarks">
+      <span class="qm-label">Quick marks</span>
+      <div class="qm-row">
+        <button class="quick-pill" data-interval="15" type="button">15s</button>
+        <button class="quick-pill" data-interval="30" type="button">30s</button>
+        <button class="quick-pill" data-interval="60" type="button">60s</button>
+        <button class="quick-pill" data-interval="90" type="button">90s</button>
+        <button class="quick-pill" id="qmCustom" type="button">Custom…</button>
+        <button class="quick-pill" id="qmParts" type="button">Equal Parts…</button>
+      </div>
+    </div>
+
+    <div class="filmstrip" id="spStrip" aria-label="Filmstrip">
+      <div class="thumbs" id="spThumbs"></div>
+      <div class="marks" id="spMarks"></div>
+      <div class="sp-ticks">
+        <span id="tick0">00:00.00</span>
+        <span id="tick1">00:00.00</span>
+        <span id="tick2">00:00.00</span>
+        <span id="tick3">00:00.00</span>
+      </div>
+    </div>
+
+    <div class="sp-actions">
+      <button id="spAdd" class="outlined-btn" type="button">＋ Add Split</button>
+      <button id="spClear" class="outlined-btn" type="button">Clear Marks</button>
+    </div>
+
+    <button id="spCta" class="cta" type="button" disabled>Reading video…</button>
+    <p id="spExportNote" class="sp-export-note" hidden></p>
+  </section>
 
   <script src="app.js"></script>
 </body>

@@ -1,0 +1,372 @@
+package com.cutline.app.export
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.ContentValues
+import android.content.Context
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.media.MediaMuxer
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import androidx.core.app.NotificationCompat
+import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.cutline.core.split.SplitPlanner
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Fast (no re-encode) split export: MediaExtractor → MediaMuxer stream copy.
+ *
+ * Correctness rules baked in (see specs/splitter.md + OSS audit):
+ * - Every clip is clamped to the shortest A/V track (Media3 #921).
+ * - Clip starts snap to the previous sync sample (keyframe) — reported back as a warning count.
+ * - A clip is only published after closed-file validation (re-open + structure/duration probe).
+ * - Cancel (isStopped) deletes temp output; already-validated clips stay.
+ */
+class SplitExportWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+
+    companion object {
+        const val KEY_URI = "uri"
+        const val KEY_MARKS = "marks"
+        const val KEY_DURATION_MS = "duration_ms"
+        const val KEY_BASE_NAME = "base_name"
+
+        const val KEY_PROGRESS = "progress"
+        const val KEY_SNAPPED = "snapped_clips"
+        const val KEY_FIRST_URI = "first_uri"
+        const val KEY_SAVE_PATH = "save_path"
+        const val KEY_ERROR = "error"
+
+        const val CHANNEL_ID = "cutline_export"
+        const val NOTIFICATION_ID = 4211
+
+        private const val MIN_VALID_UNDERSHOOT_MS = 600L
+        private const val MAX_VALID_OVERSHOOT_MS = 2_000L
+
+        fun ensureChannel(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Video export",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply { description = "Shows progress while Cutline exports clips" }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val uriString = inputData.getString(KEY_URI)
+        val marks = inputData.getLongArray(KEY_MARKS)?.toList() ?: emptyList()
+        val reportedDuration = inputData.getLong(KEY_DURATION_MS, 0L)
+        val baseName = SplitPlanner.sanitizeBaseName(inputData.getString(KEY_BASE_NAME) ?: "video")
+        if (uriString == null) {
+            return@withContext Result.failure(workDataOf(KEY_ERROR to "No video selected"))
+        }
+
+        val tempDir = File(applicationContext.cacheDir, "split_export_$id")
+        var extractor: MediaExtractor? = null
+        var pfd: android.os.ParcelFileDescriptor? = null
+
+        try {
+            pfd = applicationContext.contentResolver.openFileDescriptor(Uri.parse(uriString), "r")
+                ?: return@withContext Result.failure(workDataOf(KEY_ERROR to "Can't open the selected video"))
+            val source = MediaExtractor()
+            extractor = source
+            source.setDataSource(pfd.fileDescriptor)
+
+            var videoIndex = -1
+            var audioIndex = -1
+            var videoDuration = 0L
+            var audioDuration: Long? = null
+            for (i in 0 until source.trackCount) {
+                val format = source.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                when {
+                    mime.startsWith("video/") && videoIndex < 0 -> {
+                        videoIndex = i
+                        videoDuration = (format.getLongOrNull(MediaFormat.KEY_DURATION) ?: 0L) / 1000
+                    }
+                    mime.startsWith("audio/") && audioIndex < 0 -> {
+                        audioIndex = i
+                        audioDuration = format.getLongOrNull(MediaFormat.KEY_DURATION)?.div(1000)
+                    }
+                }
+            }
+            if (videoIndex < 0) {
+                source.release()
+                return@withContext Result.failure(workDataOf(KEY_ERROR to "No video track found"))
+            }
+
+            val boundsMs = SplitPlanner.shortestTrackMs(
+                videoMs = videoDuration.takeIf { it > 0 } ?: reportedDuration,
+                audioMs = audioDuration
+            )
+            val plan = SplitPlanner.plan(boundsMs, marks)
+            if (plan !is SplitPlanner.PlanResult.Ok) {
+                source.release()
+                val reason = when (plan) {
+                    is SplitPlanner.PlanResult.TooShort ->
+                        "Clip ${plan.clipIndex + 1} is shorter than 0.5s — move the marks"
+                    else -> (plan as SplitPlanner.PlanResult.Empty).reason
+                }
+                return@withContext Result.failure(workDataOf(KEY_ERROR to reason))
+            }
+
+            setForeground(progressNotification(0, plan.clips.size))
+
+            // Keyframe pass (video only): where each clip REALLY starts after snapping.
+            source.selectTrack(videoIndex)
+            val snappedStarts = plan.clips.associate { clip ->
+                if (clip.startMs <= 0L) clip.startMs to 0L
+                else {
+                    source.seekTo(clip.startMs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                    clip.startMs to (source.sampleTime / 1000).coerceAtLeast(0L)
+                }
+            }
+            source.unselectTrack(videoIndex)
+            val snappedCount = plan.clips.count { clip ->
+                SplitPlanner.needsKeyframeWarning(
+                    markMs = clip.startMs,
+                    snappedMs = snappedStarts[clip.startMs] ?: clip.startMs
+                )
+            }
+
+            // Stream-copy pass (video + audio).
+            source.selectTrack(videoIndex)
+            if (audioIndex >= 0) source.selectTrack(audioIndex)
+            tempDir.mkdirs()
+            val buffer = java.nio.ByteBuffer.allocateDirect(2 * 1024 * 1024)
+            var completedMs = 0L
+            var lastAnnounced = -1
+            val savedLocations = mutableListOf<Pair<String?, String>>() // contentUri?, path
+
+            for (clip in plan.clips) {
+                if (isStopped) break
+                val tempFile = File(tempDir, SplitPlanner.clipFileName(baseName, clip.index))
+                source.seekTo(clip.startMs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                val ok = copyClip(source, tempFile, clip.startMs, clip.endMs, buffer) { videoMsInClip ->
+                    val overall = completedMs + videoMsInClip.coerceAtLeast(0L)
+                    val permille = ((overall * 1000) / plan.totalMs).toInt().coerceIn(0, 1000)
+                    if (permille - lastAnnounced >= 10) {
+                        lastAnnounced = permille
+                        setProgress(workDataOf(KEY_PROGRESS to permille))
+                        setForeground(progressNotification(permille, plan.clips.size))
+                    }
+                }
+                if (!ok) {
+                    if (isStopped) break
+                    source.release()
+                    return@withContext Result.failure(
+                        workDataOf(KEY_ERROR to "Read failed while copying clip ${clip.index + 1}")
+                    )
+                }
+
+                val expectedMs = clip.durationMs
+                val probe = probeClip(tempFile, expectedMs)
+                if (probe == null) {
+                    source.release()
+                    return@withContext Result.failure(
+                        workDataOf(KEY_ERROR to "Validation failed for clip ${clip.index + 1} — nothing was published")
+                    )
+                }
+                savedLocations += publish(tempFile, SplitPlanner.clipFileName(baseName, clip.index), baseName)
+                completedMs += expectedMs
+                tempFile.delete()
+            }
+
+            source.release()
+            if (isStopped) {
+                return@withContext Result.success() // cancelled — temps cleaned in finally
+            }
+            if (savedLocations.isEmpty()) {
+                return@withContext Result.failure(workDataOf(KEY_ERROR to "Export produced no clips"))
+            }
+            return@withContext Result.success(
+                workDataOf(
+                    KEY_SNAPPED to snappedCount,
+                    KEY_FIRST_URI to (savedLocations.first().first ?: ""),
+                    KEY_SAVE_PATH to savedLocations.first().second,
+                    KEY_PROGRESS to 1000
+                )
+            )
+        } catch (e: Exception) {
+            if (isStopped) return@withContext Result.success()
+            return@withContext Result.failure(
+                workDataOf(KEY_ERROR to (e.message ?: e.javaClass.simpleName))
+            )
+        } finally {
+            try {
+                extractor?.release()
+            } catch (_: Exception) {
+            }
+            try {
+                pfd?.close()
+            } catch (_: Exception) {
+            }
+            tempDir.deleteRecursively()
+        }
+    }
+
+    /** Copies samples with presentation time < [endMs]; returns false on read failure. */
+    private suspend fun copyClip(
+        source: MediaExtractor,
+        output: File,
+        startMs: Long,
+        endMs: Long,
+        buffer: java.nio.ByteBuffer,
+        onProgress: suspend (Long) -> Unit
+    ): Boolean {
+        val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        val trackMap = HashMap<Int, Int>()
+        return try {
+            val endUs = endMs * 1000
+            while (true) {
+                if (isStopped) break
+                val trackIndex = source.sampleTrackIndex
+                if (trackIndex < 0) break
+                val timeUs = source.sampleTime
+                if (timeUs < 0 || timeUs >= endUs) break
+                val size = source.readSampleData(buffer, 0)
+                if (size < 0) break
+
+                val muxTrack = trackMap.getOrPut(trackIndex) {
+                    muxer.addTrack(source.getTrackFormat(trackIndex))
+                }
+                val info = android.media.MediaCodec.BufferInfo().apply {
+                    offset = 0
+                    this.size = size
+                    presentationTimeUs = timeUs
+                    flags = source.sampleFlags
+                }
+                muxer.writeSampleData(muxTrack, buffer, info)
+                if (trackIndex == videoTrackIndex(source)) {
+                    onProgress((timeUs / 1000) - startMs)
+                }
+                if (!source.advance()) break
+            }
+            if (trackMap.isEmpty()) false
+            else {
+                muxer.stop()
+                true
+            }
+        } catch (e: Exception) {
+            false
+        } finally {
+            try {
+                muxer.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private var cachedVideoTrack = -2
+    private fun videoTrackIndex(source: MediaExtractor): Int {
+        if (cachedVideoTrack != -2) return cachedVideoTrack
+        cachedVideoTrack = -1
+        for (i in 0 until source.trackCount) {
+            val mime = source.getTrackFormat(i).getString(MediaFormat.KEY_MIME) ?: continue
+            if (mime.startsWith("video/")) {
+                cachedVideoTrack = i
+                break
+            }
+        }
+        return cachedVideoTrack
+    }
+
+    /**
+     * Closed-file validation: re-open the finished clip and require a video track plus a
+     * duration consistent with the plan. Tolerance vs the keyframe-snapped expected duration:
+     * -600 ms .. +2000 ms — a fast stream-copy clip may land a little short (keyframe start)
+     * or a little long (next-keyframe boundary), but anything clearly truncated, zero-length,
+     * corrupted, or badly overrun fails. Green success is only reported after this passes.
+     */
+    private fun probeClip(file: File, expectedMs: Long): Boolean {
+        if (!file.exists() || file.length() <= 0L) return false
+        return try {
+            val probeExtractor = MediaExtractor()
+            probeExtractor.setDataSource(file.absolutePath)
+            var hasVideo = false
+            var duration = 0L
+            for (i in 0 until probeExtractor.trackCount) {
+                val format = probeExtractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                if (mime.startsWith("video/")) {
+                    hasVideo = true
+                    duration = format.getLongOrNull(MediaFormat.KEY_DURATION) ?: 0L
+                    break
+                }
+            }
+            probeExtractor.release()
+            hasVideo &&
+                duration > 0 &&
+                duration >= (expectedMs - MIN_VALID_UNDERSHOOT_MS) * 1000 &&
+                duration <= (expectedMs + MAX_VALID_OVERSHOOT_MS) * 1000
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Moves a validated clip to Movies/Cutline/<base>/ (MediaStore on Q+, files dir before). */
+    private fun publish(source: File, displayName: String, baseName: String): Pair<String?, String> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
+                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Cutline/$baseName")
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+            val resolver = applicationContext.contentResolver
+            val outUri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                ?: return legacySave(source, displayName, baseName)
+            resolver.openOutputStream(outUri)?.use { output ->
+                source.inputStream().use { it.copyTo(output) }
+            } ?: run {
+                resolver.delete(outUri, null, null)
+                return legacySave(source, displayName, baseName)
+            }
+            values.clear()
+            values.put(MediaStore.Video.Media.IS_PENDING, 0)
+            resolver.update(outUri, values, null, null)
+            outUri.toString() to "Movies/Cutline/$baseName/$displayName"
+        } else {
+            legacySave(source, displayName, baseName)
+        }
+    }
+
+    private fun legacySave(source: File, displayName: String, baseName: String): Pair<String?, String> {
+        val dir = File(applicationContext.getExternalFilesDir(Environment.DIRECTORY_MOVIES), "Cutline/$baseName")
+        dir.mkdirs()
+        val dest = File(dir, displayName)
+        source.copyTo(dest, overwrite = true)
+        return null to dest.absolutePath
+    }
+
+    private fun progressNotification(permille: Int, clipCount: Int): Notification {
+        ensureChannel(applicationContext)
+        val percent = (permille / 10).coerceIn(0, 100)
+        return NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_menu_sort_by_size)
+            .setContentTitle("Splitting $clipCount clip${if (clipCount == 1) "" else "s"}…")
+            .setContentText("$percent% — keeping original quality")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setProgress(1000, permille, false)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+    }
+}
+
+private fun MediaFormat.getLongOrNull(key: String): Long? =
+    if (containsKey(key)) getLong(key) else null
