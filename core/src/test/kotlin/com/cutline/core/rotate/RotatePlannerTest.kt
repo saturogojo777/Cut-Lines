@@ -104,7 +104,8 @@ class RotatePlannerTest {
         assertEquals(270f, RotatePlanner.sartRotationDegrees(TransformState(1)), 0f)
         assertEquals(180f, RotatePlanner.sartRotationDegrees(TransformState(2)), 0f)
         assertEquals(90f, RotatePlanner.sartRotationDegrees(TransformState(3)), 0f)
-        assertEquals(270f, RotatePlanner.sartRotationDegrees(TransformState(-1)), 0f)
+        // -1 quarter normalizes to 3 (270 CW), i.e. 90 CCW for SART
+        assertEquals(90f, RotatePlanner.sartRotationDegrees(TransformState(-1)), 0f)
     }
 
     @Test
