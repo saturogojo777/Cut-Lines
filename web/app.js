@@ -227,6 +227,7 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !panel.hidden) closePanel();
     if (event.key === "Escape" && !document.getElementById("trimmer").hidden) closeTrimmer();
+    if (event.key === "Escape" && !document.getElementById("rotate").hidden) closeRotateFlip();
   });
 
   /* ---- Splitter screen (local <input type=file> preview, zero uploads) ---- */
@@ -872,6 +873,227 @@
       : "Fast export runs in the Android app — stream copy, no re-encode. This site previews locally and never uploads your video.";
   });
 
+  /* ---- Rotate & Flip screen (Phase 3 — local preview twin of RotateFlipScreen.kt).
+     Canonical order mirrors core RotatePlanner: flip (scale) first, rotate second.
+     CSS rotate() is clockwise-positive, matching the UI's clockwise quarters. ---- */
+  var rotateSection = document.getElementById("rotate");
+  var rfStage = document.getElementById("rfStage");
+  var rfVideo = document.getElementById("rfVideo");
+  var rfRes = document.getElementById("rfRes");
+  var rfPlay = document.getElementById("rfPlay");
+  var rfScrub = document.getElementById("rfScrub");
+  var rfTime = document.getElementById("rfTime");
+  var rfHint = document.getElementById("rfHint");
+  var rfDims = document.getElementById("rfDims");
+  var rfCta = document.getElementById("rfCta");
+  var rfNote = document.getElementById("rfNote");
+  var rfBack = document.getElementById("rfBack");
+  var rfFlipHBtn = document.getElementById("rfFlipH");
+  var rfFlipVBtn = document.getElementById("rfFlipV");
+  var rfResetBtn = document.getElementById("rfReset");
+  var rfRotBtns = document.querySelectorAll(".rf-rot-btn");
+
+  var rf = {
+    quarters: 0,
+    flipH: false,
+    flipV: false,
+    inW: 0,
+    inH: 0,
+    bounds: 0,
+    objectUrl: null,
+    scrubbing: false
+  };
+
+  function rfEvenFloor(v) { return Math.max(2, v - (v % 2)); }
+
+  function rfEffective(inW, inH, quarters) {
+    var odd = quarters % 2 === 1;
+    return {
+      width: rfEvenFloor(odd ? inH : inW),
+      height: rfEvenFloor(odd ? inW : inH)
+    };
+  }
+
+  function rfDescribe(quarters, flipH, flipV) {
+    if (quarters === 0 && !flipH && !flipV) return "Original orientation";
+    var parts = [];
+    if (quarters !== 0) parts.push((quarters * 90) + "° CW");
+    if (flipH) parts.push("Flip H");
+    if (flipV) parts.push("Flip V");
+    return parts.join(" · ");
+  }
+
+  function rfRound4(v) { return Math.round(v * 10000) / 10000; }
+
+  function rfRender() {
+    var ready = rf.inW > 0 && rf.inH > 0;
+    var eff = ready ? rfEffective(rf.inW, rf.inH, rf.quarters) : null;
+
+    rfRotBtns.forEach(function (button) {
+      var q = Number(button.getAttribute("data-quarters"));
+      button.classList.toggle("selected", q === rf.quarters);
+    });
+    rfFlipHBtn.classList.toggle("selected", rf.flipH);
+    rfFlipHBtn.setAttribute("aria-pressed", rf.flipH ? "true" : "false");
+    rfFlipVBtn.classList.toggle("selected", rf.flipV);
+    rfFlipVBtn.setAttribute("aria-pressed", rf.flipV ? "true" : "false");
+    rfResetBtn.disabled = rf.quarters === 0 && !rf.flipH && !rf.flipV;
+
+    if (eff) {
+      rfStage.style.aspectRatio = eff.width + " / " + eff.height;
+    }
+
+    /* Odd turns rotate the element box; compensate so the rotated content
+       still fills the stage (contain math against the actual stage box). */
+    var k = 1;
+    if (ready && rf.quarters % 2 === 1) {
+      var stageW = rfStage.clientWidth || 1;
+      var stageH = rfStage.clientHeight || 1;
+      k = Math.max(stageH / stageW, rf.inH / rf.inW);
+    }
+    var sx = (rf.flipH ? -1 : 1) * k;
+    var sy = (rf.flipV ? -1 : 1) * k;
+    rfVideo.style.transform =
+      "rotate(" + (rf.quarters * 90) + "deg) scale(" + rfRound4(sx) + ", " + rfRound4(sy) + ")";
+
+    rfDims.textContent = ready
+      ? "Input " + rf.inW + "×" + rf.inH + " → Output " + eff.width + "×" + eff.height +
+        " · " + rfDescribe(rf.quarters, rf.flipH, rf.flipV)
+      : "";
+    rfCta.textContent = ready ? "Save Corrected Copy" : "Reading video…";
+    rfCta.disabled = !ready;
+  }
+
+  function openRotateFlip(file) {
+    if (rf.objectUrl) URL.revokeObjectURL(rf.objectUrl);
+    rf.objectUrl = URL.createObjectURL(file);
+    rf.quarters = 0;
+    rf.flipH = false;
+    rf.flipV = false;
+    rf.inW = 0;
+    rf.inH = 0;
+    rf.bounds = 0;
+    rf.scrubbing = false;
+    rfNote.hidden = true;
+    rfHint.hidden = true;
+    rfScrub.value = "0";
+    rfTime.textContent = "00:00.000 / 00:00.000";
+    rfStage.style.aspectRatio = "";
+    rfVideo.style.transform = "";
+    rfVideo.src = rf.objectUrl;
+    app.hidden = true;
+    rotateSection.hidden = false;
+    window.requestAnimationFrame(function () {
+      rotateSection.classList.add("open");
+      rfRender();
+    });
+    rfBack.focus();
+
+    rfVideo.onloadedmetadata = function () {
+      rf.bounds = Math.round(rfVideo.duration * 1000);
+      rf.inW = rfVideo.videoWidth || 0;
+      rf.inH = rfVideo.videoHeight || 0;
+      if (rf.inH > 0) {
+        rfRes.hidden = false;
+        rfRes.textContent = rf.inH + "p";
+      } else {
+        rfRes.hidden = true;
+      }
+      if (!(rf.inW > 0 && rf.inH > 0)) {
+        rfHint.hidden = false;
+        rfHint.textContent = "Can't read this video's dimensions — it may be unsupported.";
+      }
+      rfRender();
+    };
+    rfVideo.onerror = function () {
+      rfHint.hidden = false;
+      rfHint.textContent = "Can't play this video in the browser";
+    };
+  }
+
+  function closeRotateFlip() {
+    rfVideo.pause();
+    rotateSection.classList.remove("open");
+    window.setTimeout(function () {
+      rotateSection.hidden = true;
+      app.hidden = false;
+      app.classList.add("visible");
+      if (rf.objectUrl) {
+        URL.revokeObjectURL(rf.objectUrl);
+        rf.objectUrl = null;
+        rfVideo.removeAttribute("src");
+        rfVideo.load();
+      }
+    }, reducedMotion ? 0 : 300);
+  }
+  /* Escape handler (registered earlier) calls closeRotateFlip — hoisted function. */
+
+  rfRotBtns.forEach(function (button) {
+    button.addEventListener("click", function () {
+      rf.quarters = Number(button.getAttribute("data-quarters"));
+      rfRender();
+    });
+  });
+  rfFlipHBtn.addEventListener("click", function () {
+    rf.flipH = !rf.flipH;
+    rfRender();
+  });
+  rfFlipVBtn.addEventListener("click", function () {
+    rf.flipV = !rf.flipV;
+    rfRender();
+  });
+  rfResetBtn.addEventListener("click", function () {
+    rf.quarters = 0;
+    rf.flipH = false;
+    rf.flipV = false;
+    rfRender();
+  });
+
+  rfPlay.addEventListener("click", function () {
+    if (rfVideo.paused) rfVideo.play();
+    else rfVideo.pause();
+  });
+  rfVideo.addEventListener("play", function () { rfPlay.classList.add("playing"); });
+  rfVideo.addEventListener("pause", function () { rfPlay.classList.remove("playing"); });
+
+  rfScrub.addEventListener("input", function () {
+    rf.scrubbing = true;
+    if (rf.bounds > 0) {
+      var ms = (Number(rfScrub.value) / 1000) * rf.bounds;
+      rfTime.textContent = timecodeMs(ms) + " / " + timecodeMs(rf.bounds);
+    }
+  });
+  rfScrub.addEventListener("change", function () {
+    if (rf.bounds > 0) {
+      rfVideo.currentTime = (Number(rfScrub.value) / 1000) * rf.bounds;
+    }
+    rf.scrubbing = false;
+  });
+
+  window.addEventListener("resize", function () {
+    if (!rotateSection.hidden) rfRender();
+  });
+
+  (function rfTickLoop() {
+    window.requestAnimationFrame(function () {
+      if (!rotateSection.hidden && rf.bounds > 0 && !rf.scrubbing) {
+        var ms = rfVideo.currentTime * 1000;
+        rfScrub.value = String(Math.round((ms / rf.bounds) * 1000));
+        rfTime.textContent = timecodeMs(ms) + " / " + timecodeMs(rf.bounds);
+      }
+      rfTickLoop();
+    });
+  })();
+
+  rfBack.addEventListener("click", closeRotateFlip);
+
+  rfCta.addEventListener("click", function () {
+    if (!(rf.inW > 0 && rf.inH > 0)) return;
+    rfNote.hidden = false;
+    rfNote.textContent =
+      "Corrected copies are saved from the Android app — the new orientation is baked into the pixels there. This site previews locally and never uploads your video.";
+  });
+
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
   var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
@@ -883,6 +1105,10 @@
   }
   function openTrimmerPicker() {
     pickerTarget = "trimmer";
+    fileInput.click();
+  }
+  function openRotatePicker() {
+    pickerTarget = "rotate";
     fileInput.click();
   }
   chooseCard.addEventListener("click", openPicker);
@@ -897,6 +1123,7 @@
     var file = fileInput.files && fileInput.files[0];
     if (!file) return;
     if (pickerTarget === "trimmer") openTrimmer(file);
+    else if (pickerTarget === "rotate") openRotateFlip(file);
     else openSplitter(file);
     fileInput.value = "";
   });
@@ -913,6 +1140,10 @@
     }
     if (tool === "Trimmer") {
       openTrimmerPicker();
+      return;
+    }
+    if (tool === "Rotate & Flip") {
+      openRotatePicker();
       return;
     }
     openPanel(

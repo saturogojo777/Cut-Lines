@@ -66,6 +66,7 @@ import com.cutline.app.ui.tools.ToolIcon
 fun HomeScreen(
     onVideoPicked: (Uri, String) -> Unit,
     onTrimmerPicked: (Uri, String) -> Unit,
+    onRotatePicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
     onSettings: () -> Unit
@@ -90,6 +91,18 @@ fun HomeScreen(
     }
     fun openTrimmerPicker() {
         pickMediaTrimmer.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+        )
+    }
+    val pickMediaRotate = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onRotatePicked(uri, displayName(context, uri))
+        }
+    }
+    fun openRotatePicker() {
+        pickMediaRotate.launch(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
@@ -215,6 +228,7 @@ fun HomeScreen(
                                 when (tool) {
                                     CutlineTool.SPLITTER -> openPicker()
                                     CutlineTool.TRIMMER -> openTrimmerPicker()
+                                    CutlineTool.ROTATE -> openRotatePicker()
                                     else -> onToolClick(tool)
                                 }
                             },
