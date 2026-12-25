@@ -1,5 +1,6 @@
 package com.cutline.app.ui.splitter
 
+import com.cutline.app.ui.screens.PlayerAndroidView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -27,6 +28,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -101,9 +103,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.PlayerView
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -419,7 +419,6 @@ fun SplitterScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
         ) {
             // ---- preview ----
             Box(
@@ -428,16 +427,7 @@ fun SplitterScreen(
                     .aspectRatio(16f / 9f)
                     .background(Color.Black)
             ) {
-                AndroidView(
-                    factory = { viewContext ->
-                        PlayerView(viewContext).apply {
-                            useController = false
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            this.player = player
-                        }
-                    },
-                    update = { it.player = player }
-                )
+                PlayerAndroidView(player = player, showBuffering = false)
                 videoHeightP?.let { height ->
                     Box(
                         Modifier
@@ -470,6 +460,11 @@ fun SplitterScreen(
                 }
             }
 
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- transport ----
             Slider(
                 value = positionMs.toFloat(),
@@ -806,6 +801,13 @@ fun SplitterScreen(
             Spacer(Modifier.height(16.dp))
 
             // ---- CTA / progress / result ----
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+            ) {
             when (val state = exportUi) {
                 is ExportUi.Idle -> Button(
                     onClick = { startExport() },
@@ -926,7 +928,8 @@ fun SplitterScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
+            }
         }
     }
 

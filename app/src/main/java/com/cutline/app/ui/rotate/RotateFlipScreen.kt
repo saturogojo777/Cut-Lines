@@ -1,5 +1,6 @@
 package com.cutline.app.ui.rotate
 
+import com.cutline.app.ui.screens.PlayerAndroidView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -14,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,8 +74,6 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -302,7 +302,6 @@ fun RotateFlipScreen(
             Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
             if (probed == null) {
@@ -314,15 +313,8 @@ fun RotateFlipScreen(
             }
 
             // ---- preview ----
-            AndroidView(
-                factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        this.player = player
-                        useController = false
-                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                    }
-                },
+            PlayerAndroidView(
+                player = player,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(previewRatio)
@@ -339,6 +331,11 @@ fun RotateFlipScreen(
                 )
             }
 
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- transport ----
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -441,6 +438,13 @@ fun RotateFlipScreen(
             Spacer(Modifier.height(16.dp))
 
             // ---- export controls ----
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+            ) {
             when (val ui = exportUi) {
                 is RotateExportUi.Idle -> Button(
                     onClick = ::startExport,
@@ -503,6 +507,7 @@ fun RotateFlipScreen(
             }
 
             Spacer(Modifier.height(28.dp))
+            }
         }
     }
 }
