@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,8 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,6 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -230,16 +232,18 @@ fun AudioExtractorScreen(
     ) { /* progress is always visible in-app; the notification is a bonus */ }
 
     fun startExport() {
+        val durationArg = audioDurationMs.takeIf { it > 0 } ?: boundsMs
+        val startArg = if (fullClip) 0L else startMs
+        val endArg = if (fullClip) -1L else endMs
         val request = OneTimeWorkRequestBuilder<AudioExtractWorker>()
             .setInputData(
                 workDataOf(
                     AudioExtractWorker.KEY_URI to uri.toString(),
                     AudioExtractWorker.KEY_BASE_NAME to baseName,
                     AudioExtractWorker.KEY_FORMAT to format.extension,
-                    AudioExtractWorker.KEY_START_MS to if (fullClip) 0L else startMs,
-                    AudioExtractWorker.KEY_END_MS to if (fullClip) -1L else endMs,
-                    AudioExtractWorker.KEY_DURATION_MS to
-                        audioDurationMs.takeIf { it > 0 } ?: boundsMs
+                    AudioExtractWorker.KEY_START_MS to startArg,
+                    AudioExtractWorker.KEY_END_MS to endArg,
+                    AudioExtractWorker.KEY_DURATION_MS to durationArg
                 )
             )
             .build()
@@ -356,11 +360,7 @@ fun AudioExtractorScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { if (player.isPlaying) player.pause() else player.play() }) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
+                    PlayPauseGlyph(isPlaying = isPlaying)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
@@ -636,6 +636,29 @@ fun AudioExtractorScreen(
 
 // --------------------------------------------------------------- helpers
 
+@Composable
+private fun PlayPauseGlyph(isPlaying: Boolean) {
+    val tint = MaterialTheme.colorScheme.onBackground
+    Canvas(Modifier.size(24.dp)) {
+        if (isPlaying) {
+            val barWidth = size.width * 0.16f
+            val barHeight = size.height * 0.62f
+            val top = (size.height - barHeight) / 2f
+            drawRect(tint, Offset(size.width * 0.26f, top), Size(barWidth, barHeight))
+            drawRect(tint, Offset(size.width * 0.58f, top), Size(barWidth, barHeight))
+        } else {
+            val path = Path().apply {
+                moveTo(size.width * 0.32f, size.height * 0.2f)
+                lineTo(size.width * 0.32f, size.height * 0.8f)
+                lineTo(size.width * 0.8f, size.height * 0.5f)
+                close()
+            }
+            drawPath(path, tint)
+        }
+    }
+}
+
+@Composable
 private fun FormatPill(
     text: String,
     selected: Boolean,
@@ -671,6 +694,7 @@ private fun FormatPill(
     }
 }
 
+@Composable
 private fun StatusRow(color: Color, text: String) {
     Row(
         Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
@@ -686,6 +710,7 @@ private fun StatusRow(color: Color, text: String) {
     }
 }
 
+@Composable
 private fun InfoRow(label: String, value: String) {
     Row(
         Modifier

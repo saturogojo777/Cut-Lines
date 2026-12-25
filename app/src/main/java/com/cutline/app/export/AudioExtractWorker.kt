@@ -317,7 +317,7 @@ class AudioExtractWorker(
                 .coerceAtLeast(1)
             val pcmFloat = outFormat.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                 outFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) ==
-                MediaFormat.ENCODING_PCM_FLOAT
+                android.media.AudioFormat.ENCODING_PCM_FLOAT
 
             val bytesPerSample = if (pcmFloat) 4 else 2
             val bytesPerFrame = channels * bytesPerSample

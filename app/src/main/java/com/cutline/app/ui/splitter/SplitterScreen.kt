@@ -1338,7 +1338,7 @@ private fun enumerateVideoSamples(
                     if (t < 0 || t >= limitUs) break
                     samples += SplitPlanner.SampleInfo(
                         timeUs = t,
-                        sizeBytes = extractor.sampleSize,
+                        sizeBytes = extractor.sampleSize.toInt(),
                         isSync = extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
                     )
                     if (!extractor.advance()) break

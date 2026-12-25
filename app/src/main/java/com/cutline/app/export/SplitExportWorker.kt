@@ -429,7 +429,7 @@ class SplitExportWorker(
                 if (t < 0 || t >= limitUs) break
                 samples += SplitPlanner.SampleInfo(
                     timeUs = t,
-                    sizeBytes = ex.sampleSize,
+                    sizeBytes = ex.sampleSize.toInt(),
                     isSync = ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
                 )
                 if (!ex.advance()) break
