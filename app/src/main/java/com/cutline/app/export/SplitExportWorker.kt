@@ -298,7 +298,7 @@ class SplitExportWorker(
                     // MediaMuxer contract: add every selected track, then
                     // start(), before the first writeSampleData call.
                     for (trackIndex in trackIndices) {
-                        map[trackIndex] = addTrackSafe(newMuxer, source.getTrackFormat(trackIndex))
+                        map[trackIndex] = MuxerTrackSupport.addTrackSafe(newMuxer, source.getTrackFormat(trackIndex))
                     }
                     newMuxer.start()
                     muxer = newMuxer
@@ -606,60 +606,6 @@ class SplitExportWorker(
     }
 
     /**
-     * Adds [format] to [newMuxer], retrying once with a whitelisted copy when
-     * the extractor's raw format carries vendor keys this muxer rejects.
-     * MediaMuxer only needs the codec-defining keys; the copy keeps exactly
-     * those (mime, dims, frame rate, bitrate, profile/level, codec-private
-     * data, audio layout, rotation, colour).
-     */
-    private fun addTrackSafe(newMuxer: MediaMuxer, format: MediaFormat): Int {
-        return try {
-            newMuxer.addTrack(format)
-        } catch (_: Exception) {
-            newMuxer.addTrack(muxerSafeFormat(format))
-        }
-    }
-
-    private fun muxerSafeFormat(sourceFormat: MediaFormat): MediaFormat {
-        val out = MediaFormat()
-        fun has(key: String): Boolean = sourceFormat.containsKey(key)
-        fun putString(key: String) {
-            if (has(key)) runCatching { sourceFormat.getString(key) }
-                .getOrNull()?.let { out.setString(key, it) }
-        }
-        fun putInt(key: String) {
-            if (has(key)) runCatching { sourceFormat.getInteger(key) }
-                .getOrNull()?.let { out.setInteger(key, it) }
-        }
-        fun putFloat(key: String) {
-            if (has(key)) runCatching { sourceFormat.getFloat(key) }
-                .getOrNull()?.let { out.setFloat(key, it) }
-        }
-        fun putBuffer(key: String) {
-            if (has(key)) runCatching { sourceFormat.getByteBuffer(key) }
-                .getOrNull()?.let { out.setByteBuffer(key, it) }
-        }
-        putString(MediaFormat.KEY_MIME)
-        putInt(MediaFormat.KEY_WIDTH)
-        putInt(MediaFormat.KEY_HEIGHT)
-        putFloat(MediaFormat.KEY_FRAME_RATE)
-        putInt(MediaFormat.KEY_BIT_RATE)
-        putInt(MediaFormat.KEY_PROFILE)
-        putInt(MediaFormat.KEY_LEVEL)
-        putInt(MediaFormat.KEY_CHANNEL_COUNT)
-        putInt(MediaFormat.KEY_SAMPLE_RATE)
-        putInt(MediaFormat.KEY_ROTATION)
-        putInt(MediaFormat.KEY_COLOR_STANDARD)
-        putInt(MediaFormat.KEY_COLOR_TRANSFER)
-        putInt(MediaFormat.KEY_COLOR_RANGE)
-        putInt("aac-profile")
-        putBuffer("csd-0")
-        putBuffer("csd-1")
-        putBuffer("csd-2")
-        return out
-    }
-
-    /**
      * Enumerates the video track's samples (time, size, sync flag) once —
      * no decode — feeding [SplitPlanner.planBySize]. Uses its own extractor
      * on a fresh descriptor so the copy pass keeps its own position.
@@ -689,7 +635,7 @@ class SplitExportWorker(
             if (videoIdx < 0) return samples
             ex.selectTrack(videoIdx)
             val limitUs = boundsMs * 1000L
-            val scratch = java.nio.ByteBuffer.allocateDirect(4 * 1024 * 1024)
+            var scratch = java.nio.ByteBuffer.allocateDirect(4 * 1024 * 1024)
             while (true) {
                 val t = ex.sampleTime
                 if (t < 0 || t >= limitUs) break
@@ -698,7 +644,19 @@ class SplitExportWorker(
                     ex.sampleSize.toInt()
                 } else {
                     scratch.clear()
-                    ex.readSampleData(scratch, 0).coerceAtLeast(0)
+                    var measured = ex.readSampleData(scratch, 0)
+                    var attempts = 0
+                    while (measured < 0 && attempts < 4) {
+                        val grown = SampleBufferSizing.grownCapacity(
+                            scratch.capacity(), scratch.capacity() + 1
+                        )
+                        if (grown <= scratch.capacity()) break
+                        scratch = java.nio.ByteBuffer.allocateDirect(grown)
+                        scratch.clear()
+                        measured = ex.readSampleData(scratch, 0)
+                        attempts++
+                    }
+                    measured.coerceAtLeast(0)
                 }
                 samples += SplitPlanner.SampleInfo(
                     timeUs = t,

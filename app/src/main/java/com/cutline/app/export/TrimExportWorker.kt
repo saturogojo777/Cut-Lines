@@ -6,11 +6,15 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import android.os.Build
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.cutline.core.split.SampleBufferSizing
 import com.cutline.core.split.SplitPlanner
+import com.cutline.core.split.TimestampRebaser
 import com.cutline.core.trim.TrimPlanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,6 +52,8 @@ class TrimExportWorker(
         const val KEY_ERROR = "error"
 
         const val NOTIFICATION_ID = 4212
+        private const val TAG = "TrimExportWorker"
+        private const val MAX_DROPPED_SAMPLES = 60
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -164,7 +170,8 @@ class TrimExportWorker(
                     source,
                     tempFile,
                     range.endMs,
-                    listOfNotNull(videoIndex, audioIndex.takeIf { it >= 0 })
+                    listOfNotNull(videoIndex, audioIndex.takeIf { it >= 0 }),
+                    clipStartUs = snappedStartMs * 1000L
                 )
                 if (!copied) {
                     if (isStopped) return@withContext Result.success()
@@ -221,14 +228,30 @@ class TrimExportWorker(
         source: MediaExtractor,
         output: File,
         endMs: Long,
-        trackIndices: List<Int>
+        trackIndices: List<Int>,
+        clipStartUs: Long
     ): Boolean {
         val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         val trackMap = HashMap<Int, Int>()
-        val buffer = java.nio.ByteBuffer.allocateDirect(2 * 1024 * 1024)
+        val trackMaxInputSize = trackIndices.maxOfOrNull { trackIndex ->
+            val format = source.getTrackFormat(trackIndex)
+            if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+                format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+            } else {
+                0
+            }
+        } ?: 0
+        var buffer = java.nio.ByteBuffer.allocateDirect(
+            SampleBufferSizing.initialCapacity(0, trackMaxInputSize)
+        )
+        val rebaser = TimestampRebaser(clipStartUs)
+        var samplesWritten = 0
+        var droppedSamples = 0
         return try {
             for (trackIndex in trackIndices) {
-                trackMap[trackIndex] = muxer.addTrack(source.getTrackFormat(trackIndex))
+                trackMap[trackIndex] = MuxerTrackSupport.addTrackSafe(
+                    muxer, source.getTrackFormat(trackIndex)
+                )
             }
             muxer.start()
             val endUs = endMs * 1000
@@ -237,18 +260,77 @@ class TrimExportWorker(
                 val trackIndex = source.sampleTrackIndex
                 if (trackIndex < 0) break
                 val timeUs = source.sampleTime
-                if (timeUs < 0 || timeUs >= endUs) break
+                if (timeUs < 0) {
+                    // Priming/edit-list sample — skip it, don't abort the copy.
+                    if (!source.advance()) break
+                    continue
+                }
+                if (timeUs >= endUs) break
                 val muxTrack = trackMap[trackIndex]
                 if (muxTrack == null) {
                     if (!source.advance()) break
                     continue
                 }
-                val size = source.readSampleData(buffer, 0)
-                if (size < 0) break
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val required = runCatching { source.sampleSize }
+                        .getOrDefault(0).toInt()
+                    if (SampleBufferSizing.isTooSmall(buffer.capacity(), required)) {
+                        val grown = SampleBufferSizing.grownCapacity(
+                            buffer.capacity(), required
+                        )
+                        if (grown > buffer.capacity()) {
+                            buffer = java.nio.ByteBuffer.allocateDirect(grown)
+                        }
+                    }
+                }
+                var size = -1
+                var growAttempts = 0
+                while (true) {
+                    buffer.clear()
+                    try {
+                        size = source.readSampleData(buffer, 0)
+                    } catch (_: IllegalArgumentException) {
+                        growAttempts++
+                        val grown = SampleBufferSizing.grownCapacity(
+                            buffer.capacity(), buffer.capacity() + 1
+                        )
+                        if (grown <= buffer.capacity() || growAttempts > 8) break
+                        buffer = java.nio.ByteBuffer.allocateDirect(grown)
+                        continue
+                    }
+                    if (size >= 0) break
+                    val requiredNow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        runCatching { source.sampleSize }.getOrDefault(-1).toInt()
+                    } else {
+                        -1
+                    }
+                    if (requiredNow > buffer.capacity() && growAttempts <= 8) {
+                        val grown = SampleBufferSizing.grownCapacity(
+                            buffer.capacity(), requiredNow
+                        )
+                        if (grown > buffer.capacity()) {
+                            buffer = java.nio.ByteBuffer.allocateDirect(grown)
+                            growAttempts++
+                            continue
+                        }
+                    }
+                    break
+                }
+                if (size < 0) {
+                    // Unreadable sample: drop-and-count (bounded) instead of
+                    // truncating the clip silently.
+                    droppedSamples++
+                    if (droppedSamples > MAX_DROPPED_SAMPLES) {
+                        Log.w(TAG, "Trim copy dropped too many samples ($droppedSamples)")
+                        break
+                    }
+                    if (!source.advance()) break
+                    continue
+                }
                 val info = MediaCodec.BufferInfo().apply {
                     offset = 0
                     this.size = size
-                    presentationTimeUs = timeUs
+                    presentationTimeUs = rebaser.map(trackIndex, timeUs)
                     val extractorFlags = source.sampleFlags
                     flags = (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
                         MediaCodec.BUFFER_FLAG_KEY_FRAME
@@ -261,12 +343,19 @@ class TrimExportWorker(
                     })
                 }
                 muxer.writeSampleData(muxTrack, buffer, info)
+                samplesWritten++
                 if (!source.advance()) break
             }
-            if (trackMap.isEmpty()) false else {
-                muxer.stop()
-                true
+            if (droppedSamples > 0) {
+                Log.w(TAG, "Trim copy dropped $droppedSamples unreadable sample(s)")
             }
+            try {
+                muxer.stop()
+            } catch (_: Exception) {
+                // A track with zero samples can make stop() throw; the
+                // closed-file probe downstream still decides honesty.
+            }
+            samplesWritten > 0 && droppedSamples <= MAX_DROPPED_SAMPLES
         } catch (_: Exception) {
             false
         } finally {
