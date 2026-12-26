@@ -397,7 +397,7 @@ class SplitExportWorker(
                     // reports it (API 28+), so a large IDR/keyframe never
                     // hits a too-small buffer mid-clip.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        val required = runCatching { source.sampleSize }.getOrDefault(0)
+                        val required = runCatching { source.sampleSize }.getOrDefault(0).toInt()
                         if (SampleBufferSizing.isTooSmall(buffer.capacity(), required)) {
                             val grown = SampleBufferSizing.grownCapacity(buffer.capacity(), required)
                             if (grown > buffer.capacity()) {
@@ -435,7 +435,7 @@ class SplitExportWorker(
                         }
                         if (size >= 0) break
                         val requiredNow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            runCatching { source.sampleSize }.getOrDefault(-1)
+                            runCatching { source.sampleSize }.getOrDefault(-1).toInt()
                         } else {
                             -1
                         }
