@@ -343,7 +343,7 @@ fun CompressorScreen(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .aspectRatio(videoAspect.coerceIn(0.3f, 3f))
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
@@ -501,7 +501,7 @@ fun CompressorScreen(
                             onClick = {
                                 customMb = (customMb - 1.0).coerceAtLeast(CompressPlanner.MIN_TARGET_MB)
                             },
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(8.dp)
                         ) { Text("−", fontSize = 16.sp) }
                         Text(
                             "${customMb.toInt()} MB",
@@ -513,7 +513,7 @@ fun CompressorScreen(
                             onClick = {
                                 customMb = (customMb + 1.0).coerceAtMost(CompressPlanner.MAX_TARGET_MB)
                             },
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(8.dp)
                         ) { Text("+", fontSize = 16.sp) }
                     }
                 }
@@ -618,7 +618,7 @@ fun CompressorScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

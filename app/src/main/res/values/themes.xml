@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Cutline Black & White — locked tokens (see AGENTS.md Design Lock). -->
+    <!-- Skyline theme (chosen design 07) — light sky paper #EEF5FA. -->
     <style name="Theme.Cutline" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0A0A0A</item>
-        <item name="android:statusBarColor">#0A0A0A</item>
-        <item name="android:navigationBarColor">#0A0A0A</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#EEF5FA</item>
+        <item name="android:statusBarColor">#EEF5FA</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
         <!-- windowLightNavigationBar (API 27+) lives in values-v27/themes.xml -->
     </style>
 
     <!-- Launch theme (Android 12+ SplashScreen API via androidx.core): shows the
-         pure B&W logo on matte black, then hands off to Theme.Cutline immediately
-         (default exit fade, no artificial delay). -->
+         pure B&W logo on Skyline paper, then hands off to Theme.Cutline
+         immediately (default exit fade, no artificial delay). -->
     <style name="Theme.Cutline.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0A0A0A</item>
+        <item name="windowSplashScreenBackground">#EEF5FA</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_cutline_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.Cutline</item>
     </style>

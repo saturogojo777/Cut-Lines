@@ -333,7 +333,7 @@ fun RotateFlipScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(previewRatio)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(Color.Black)
             )
             playerError?.let { message ->

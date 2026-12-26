@@ -1,4 +1,4 @@
-/* Cutline web — locked Black & White tokens (see AGENTS.md Design Lock).
+/* Cutline web — Skyline tokens, exact app copy (see AGENTS.md Design Lock).
    Motion: transform/opacity only, cubic-bezier(0.22, 1, 0.36, 1), reduced-motion honored. */
 
 :root {
@@ -6,29 +6,18 @@
   --dur: 420ms;
 }
 
-:root[data-theme="dark"] {
-  --canvas: #0A0A0A;
-  --surface: #141414;
-  --elevated: #1C1C1C;
-  --border: #262626;
-  --cta: #FFFFFF;
-  --cta-text: #0A0A0A;
-  --text: #FFFFFF;
-  --muted: #9A9A9A;
-  --red: #EF4444;
-  --green: #10B981;
-  --amber: #F59E0B;
-}
-
-:root[data-theme="light"] {
-  --canvas: #FFFFFF;
-  --surface: #F5F5F5;
-  --elevated: #EBEBEB;
-  --border: #E5E5E5;
-  --cta: #0A0A0A;
+:root {
+  --canvas: #EEF5FA;
+  --surface: #FFFFFF;
+  --elevated: #DDEBF4;
+  --border: #C9DCEA;
+  --cta: #0369A1;
   --cta-text: #FFFFFF;
-  --text: #0A0A0A;
-  --muted: #6B6B6B;
+  --text: #0A1C2A;
+  --muted: #4E6B7E;
+  --accent: #0369A1;
+  --accent-soft: #DDF0FA;
+  --accent-ink: #075E8F;
   --red: #EF4444;
   --green: #10B981;
   --amber: #F59E0B;
@@ -152,7 +141,7 @@ button { font-family: inherit; cursor: pointer; }
   margin-top: 18px;
   background: var(--cta);
   color: var(--cta-text);
-  border-radius: 18px;
+  border-radius: 10px;
   padding: 20px;
   display: flex;
   align-items: center;
@@ -219,7 +208,7 @@ button { font-family: inherit; cursor: pointer; }
 .tool {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 14px;
   text-align: left;
   color: var(--text);
@@ -260,7 +249,7 @@ button { font-family: inherit; cursor: pointer; }
 .panel-card {
   background: var(--canvas);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 10px;
   padding: 32px 28px;
   max-width: 380px;
   width: 100%;
@@ -288,7 +277,7 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--cta);
   color: var(--cta-text);
   border: none;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 12px 22px;
   font-size: 14px;
   font-weight: 600;
@@ -386,7 +375,7 @@ button { font-family: inherit; cursor: pointer; }
 .sp-video-wrap {
   position: relative;
   margin-top: 8px;
-  border-radius: 20px;
+  border-radius: 10px;
   overflow: hidden;
   background: #000;
   aspect-ratio: 16 / 9;
@@ -568,7 +557,7 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
   margin-top: 16px;
   height: 78px;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -647,7 +636,7 @@ input[type="range"]::-moz-range-thumb {
 .outlined-btn {
   flex: 1;
   padding: 13px 12px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1.5px solid var(--border);
   background: transparent;
   color: var(--text);
@@ -716,7 +705,7 @@ input[type="range"]::-moz-range-thumb {
 .tm-field input {
   width: 100%;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -876,7 +865,7 @@ input[type="range"]::-moz-range-thumb {
   width: 120px;
   margin-top: 10px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -914,7 +903,7 @@ input[type="range"]::-moz-range-thumb {
 .au-field input {
   width: 100%;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -943,7 +932,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .mg-row {
   border: 1.5px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 10px 14px;
   background: var(--surface);
 }
@@ -1023,3 +1012,75 @@ input[type="range"]::-moz-range-thumb {
   .cut { stroke-dashoffset: 0; }
   .spark, .wordmark, .splash .tagline { opacity: 1; }
 }
+
+/* ---------- Skyline home (exact app copy) ---------- */
+.brand-text { display: flex; flex-direction: column; }
+.brand-name { font-size: 19px; }
+.brand-sub { font-size: 10.5px; color: var(--muted); }
+.home-eyebrow {
+  margin-top: 18px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  color: var(--accent-ink);
+}
+.home-h1 { margin-top: 6px; font-size: 23px; font-weight: 700; color: var(--text); }
+.home-sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.quick-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 16px;
+}
+.home-tools .grid { gap: 7px; margin-top: 7px; }
+.home-tools .tool { min-height: 0; padding: 12px; }
+.home-tools .tool-title { font-size: 13.5px; }
+.featured {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 7px;
+}
+.tool-tile {
+  width: 40px; height: 40px; flex: none;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  display: flex; align-items: center; justify-content: center;
+}
+.tool-texts { display: flex; flex-direction: column; gap: 2px; text-align: left; flex: 1; }
+.most-chip {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9px; letter-spacing: 1px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  border-radius: 6px; padding: 4px 8px; flex: none;
+}
+.tool.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+.tool.wide .chev { margin-left: auto; color: var(--muted); flex: none; }
+
+/* ---------- Stepper (Choose / Settings / Export) ---------- */
+.stepper { display: flex; align-items: center; gap: 8px; margin: 12px 0 2px; }
+.st { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.st-n {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--muted);
+}
+.st.done .st-n, .st.current .st-n { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.st.current { color: var(--text); font-weight: 600; }
+.st-line { flex: 1; height: 2px; border-radius: 1px; background: var(--border); }
+.st-line.done { background: var(--accent); }
+
+/* ---------- Pinned preview chip ---------- */
+.pinned-chip {
+  position: absolute; top: 10px; left: 10px; z-index: 3;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9px; letter-spacing: 1px; color: #FFFFFF;
+  background: rgba(10, 28, 42, 0.55);
+  border-radius: 6px; padding: 4px 8px;
+}
+
+/* ---------- Bottom nav active pill ---------- */
+.nav-item.active { background: var(--accent-soft); color: var(--accent-ink); }

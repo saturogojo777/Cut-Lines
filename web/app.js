@@ -30,36 +30,7 @@
     window.setTimeout(reveal, 400);
   }
 
-  /* ---- Dark / Light toggle (persisted) ---- */
-  var root = document.documentElement;
-  var toggle = document.getElementById("themeToggle");
-
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    toggle.textContent = theme === "dark" ? "Light" : "Dark";
-    toggle.setAttribute(
-      "aria-label",
-      theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-    );
-  }
-
-  var stored = null;
-  try {
-    stored = window.localStorage.getItem("cutline-theme");
-  } catch (e) {
-    stored = null;
-  }
-  applyTheme(stored === "light" ? "light" : "dark");
-
-  toggle.addEventListener("click", function () {
-    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    applyTheme(next);
-    try {
-      window.localStorage.setItem("cutline-theme", next);
-    } catch (e) {
-      /* storage unavailable — toggle still works for this visit */
-    }
-  });
+  /* ---- Skyline theme: single light theme, exact app copy ---- */
 
   /* ---- Shared planning rules (mirror SplitPlanner.kt) ---- */
   function clampMarks(marks, bounds) {
@@ -2978,7 +2949,6 @@
 
 
   /* ---- file picking (shared by Choose Video + tool tiles) ---- */
-  var chooseCard = document.getElementById("chooseCard");
   var fileInput = document.getElementById("fileInput");
 
   var pickerTarget = "splitter";
@@ -3002,13 +2972,6 @@
     pickerTarget = "audio";
     fileInput.click();
   }
-  chooseCard.addEventListener("click", openPicker);
-  chooseCard.addEventListener("keydown", function (event) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openPicker();
-    }
-  });
 
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0];
