@@ -478,7 +478,7 @@ fun VideoToImagesScreen(
             StatusRow(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
                 text = when {
-                    probing -> "Video parha ja raha hai…"
+                    probing -> "Reading video…"
                     plan.frameCount == 0 -> "No frames planned yet"
                     else -> "${plan.frameCount} frame${if (plan.frameCount == 1) "" else "s"}" +
                         " · ${format.label}"
@@ -523,9 +523,9 @@ fun VideoToImagesScreen(
                 ) {
                     Text(
                         when {
-                            probing -> "Video parha ja raha hai…"
-                            plan.frameCount == 1 -> "1 photo nikalo"
-                            else -> "${plan.frameCount} photos nikalo"
+                            probing -> "Reading video…"
+                            plan.frameCount == 1 -> "Extract 1 photo"
+                            else -> "Extract ${plan.frameCount} photos"
                         },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold

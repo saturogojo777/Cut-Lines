@@ -245,14 +245,14 @@ object CropPlanner {
     /** Plain-language explanation of a layout mode, shown under the pills. */
     fun layoutHint(mode: LayoutMode): String = when (mode) {
         LayoutMode.FIT ->
-            "Poori tasveer dikhegi — frame se bari tasveer ho to kinaron par " +
-                "khaali jagah (bars) aayegi."
+            "Everything will be visible — if your crop is wider or taller " +
+                "than the frame, empty bars will appear on the sides."
         LayoutMode.FILL ->
-            "Sirf beech wala hissa dikhega — side kinare kat jayenge. " +
-                "Preview mein katne wala hissa halka kar diya hai."
+            "Only the middle part will be visible — the side edges will be " +
+                "cut off. The cut-off area is dimmed in the preview."
         LayoutMode.STRETCH ->
-            "Poori tasveer frame mein phail jayegi — chehre lambe ya gole " +
-                "lag sakte hain."
+            "The whole picture will stretch to fill the frame — faces may " +
+                "look stretched or squashed."
     }
 
     fun layoutLabel(mode: LayoutMode): String = when (mode) {

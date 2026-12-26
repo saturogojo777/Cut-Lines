@@ -608,7 +608,7 @@ fun SplitterScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModePill(
-                    text = "Marks se kaato",
+                    text = "Split by marks",
                     selected = !sizeMode,
                     onClick = {
                         sizeMode = false
@@ -617,7 +617,7 @@ fun SplitterScreen(
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "Size se kaato (MB)",
+                    text = "Split by size (MB)",
                     selected = sizeMode,
                     onClick = {
                         sizeMode = true
@@ -636,7 +636,7 @@ fun SplitterScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModePill(
-                    text = "Jaldi — quality waisi",
+                    text = "Fast — same quality",
                     selected = !exactMode,
                     onClick = {
                         exactMode = false
@@ -645,11 +645,11 @@ fun SplitterScreen(
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "Bilkul sahi jagah — slow",
+                    text = "Exact point — slower",
                     selected = exactMode,
                     onClick = {
                         if (sizeMode) {
-                            hint = "Size wala tareeqa hamesha jaldi wala hota hai"
+                            hint = "The size method is always the fast one"
                         } else {
                             exactMode = true
                             hint = null
@@ -835,7 +835,7 @@ fun SplitterScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Mark lagao", fontSize = 13.sp)
+                    Text("Add mark", fontSize = 13.sp)
                 }
                 OutlinedButton(
                     onClick = {
@@ -849,7 +849,7 @@ fun SplitterScreen(
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Marks hatayo", fontSize = 13.sp)
+                    Text("Clear marks", fontSize = 13.sp)
                 }
             }
 
@@ -888,12 +888,12 @@ fun SplitterScreen(
                     val count = planOk?.clips?.size ?: 0
                     Text(
                         when {
-                            boundsMs <= 0L -> "Video parha ja raha hai…"
-                            sizeMode && !sizePartsReady -> "Tukron ka hisaab lag raha hai…"
-                            sizeMode && sizeParts.isEmpty() -> "Tukre banao"
-                            sizeMode -> "${sizeParts.size} tukre banao (har tukra ≤$effectiveMb MB)"
-                            count == 1 -> "Tukra banao (1)"
-                            else -> "$count tukre banao"
+                            boundsMs <= 0L -> "Reading video…"
+                            sizeMode && !sizePartsReady -> "Working out the parts…"
+                            sizeMode && sizeParts.isEmpty() -> "Split video"
+                            sizeMode -> "${sizeParts.size} parts (each ≤$effectiveMb MB)"
+                            count == 1 -> "1 part"
+                            else -> "$count parts"
                         },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold

@@ -202,7 +202,7 @@ fun ChooseVideoScreen(
                 parts += String.format(Locale.US, "%.1f MB", m.sizeBytes / 1_000_000.0)
             }
             if (m.durationMs > 0) parts += fmtMetaDuration(m.durationMs)
-            parts.joinToString(" · ").ifBlank { "Info nahi mil saki" }
+            parts.joinToString(" · ").ifBlank { "Info unavailable" }
         }
     }
 
@@ -310,7 +310,7 @@ fun ChooseVideoScreen(
                         } else {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    if (meta == null) "Loading preview…" else "Preview nahi mila",
+                                    if (meta == null) "Loading preview…" else "No preview",
                                     color = Color.White,
                                     fontSize = 12.sp
                                 )
@@ -405,9 +405,9 @@ fun ChooseVideoScreen(
                 // may still succeed, so we warn instead of blocking.
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Is video ki info theek se nahi parhi ja saki — phir bhi " +
-                        "aage ja sakte ho, tool apna check karega. Agar masla ho " +
-                        "to doosri video chuno.",
+                    text = "This video's info couldn't be read properly — you can still " +
+                        "continue; the tool will check it again. If there's a " +
+                        "problem, pick a different video.",
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 12.5.sp,
                     modifier = Modifier

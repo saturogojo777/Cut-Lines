@@ -555,7 +555,7 @@ fun CropResizeScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text(
-                        "Crop karke save karo",
+                        "Save cropped copy",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

@@ -241,7 +241,7 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "10 tools · Baghair internet · Original mehfooz",
+                        text = "10 tools · No internet · Original stays safe",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.5.sp
                     )
@@ -258,7 +258,7 @@ fun HomeScreen(
 
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "VIDEO KE TOOLS",
+                text = "VIDEO TOOLS",
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.5.sp,
                 letterSpacing = 1.6.sp,
@@ -266,14 +266,14 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Video ka kaam, asaan tareeqe se.",
+                text = "Video jobs, the easy way.",
                 color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Pehle video chuno — phir jo kaam hai, woh box dabao.",
+                text = "Pick a video first — then tap the box for your job.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
@@ -287,7 +287,7 @@ fun HomeScreen(
             ) {
                 QuickBox(
                     title = "WhatsApp",
-                    sub = "16 MB tak",
+                    sub = "Up to 16 MB",
                     kind = QuickKind.CHAT,
                     onClick = { openCompressorPicker("whatsapp") },
                     modifier = Modifier.weight(1f)
@@ -300,8 +300,8 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f)
                 )
                 QuickBox(
-                    title = "Chhota karo",
-                    sub = "Size kam karo",
+                    title = "Shrink",
+                    sub = "Make it smaller",
                     kind = QuickKind.COMPRESS,
                     onClick = { openCompressorPicker() },
                     modifier = Modifier.weight(1f)
@@ -362,7 +362,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = "SAB SE ZYADA USE",
+                            text = "MOST USED",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 9.sp,
                             letterSpacing = 1.sp,
@@ -375,9 +375,9 @@ fun HomeScreen(
 
             Spacer(Modifier.height(7.dp))
 
-            // Grouped by kaam (job), plain mono headers — a first-time
-            // user scans for their job, not for an English tool name.
-            SectionHeader("KAATO — HISSA NIKALO")
+            // Grouped by job, plain mono headers — a first-time user
+            // scans for their job, then taps the matching tool.
+            SectionHeader("CUT — TAKE A PIECE")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -387,7 +387,7 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(14.dp))
 
-            SectionHeader("BADLO")
+            SectionHeader("CHANGE")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -405,7 +405,7 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(14.dp))
 
-            SectionHeader("JODO AUR NIKALO")
+            SectionHeader("JOIN & EXTRACT")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)

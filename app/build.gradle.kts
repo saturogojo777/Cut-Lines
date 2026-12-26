@@ -12,8 +12,8 @@ android {
         applicationId = "com.cutline.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.12.6"
+        versionCode = 9
+        versionName = "0.12.7"
     }
 
     buildTypes {
