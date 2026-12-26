@@ -120,6 +120,59 @@ class SizeSplitPlannerTest {
     }
 
     @Test
+    fun `custom 5 MB budget packs exactly at the boundary (on-device regression)`() {
+        // Screenshot regression: By Size Custom 5 MB on a 480p video.
+        // Each 1 s GOP is exactly the 5 MB budget, so every GOP is its
+        // own part and boundaries land exactly on keyframe timestamps.
+        val samples = gopSamples(1_000_000L, 5_000_000, 3)
+        val parts = SplitPlanner.planBySize(
+            samples, budgetBytes = SplitPlanner.budgetBytes(5), durationUs = 3_000_000L
+        )
+        assertEquals(3, parts.size)
+        assertTrue(parts.all { it.bytes == 5_000_000L })
+        assertTrue(parts.all { !it.oversizedGop })
+        assertEquals(0L, parts[0].startUs)
+        assertEquals(1_000_000L, parts[0].endUs)
+        assertEquals(1_000_000L, parts[1].startUs)
+        assertEquals(2_000_000L, parts[1].endUs)
+        assertEquals(3_000_000L, parts[2].endUs)
+    }
+
+    @Test
+    fun `first sample offset is preserved instead of assuming zero`() {
+        // Some containers/ads start their first video sample after t=0
+        // (edit-list priming). The part must start at the real first
+        // sample timestamp so the copy loop writes true PTS values.
+        val samples = (0 until 3).map { i ->
+            SampleInfo(timeUs = 500_000L + i * 1_000_000L, sizeBytes = 2_000_000, isSync = true)
+        }
+        val parts = SplitPlanner.planBySize(
+            samples, budgetBytes = SplitPlanner.budgetBytes(50), durationUs = 3_500_000L
+        )
+        assertEquals(1, parts.size)
+        assertEquals(500_000L, parts[0].startUs)
+        assertEquals(3_500_000L, parts[0].endUs)
+        assertEquals(500L, parts[0].startMs)
+    }
+
+    @Test
+    fun `rollover boundary is the exact keyframe start of the next part`() {
+        // 2 MB/s GOPs with a 4 MB budget: parts must roll over exactly
+        // at t=2s and t=4s — the sync sample at the boundary belongs
+        // to the next part, never to both or neither.
+        val samples = gopSamples(1_000_000L, 2_000_000, 5)
+        val parts = SplitPlanner.planBySize(
+            samples, budgetBytes = SplitPlanner.budgetBytes(4), durationUs = 5_000_000L
+        )
+        assertEquals(3, parts.size)
+        assertEquals(listOf(0L, 2_000_000L, 4_000_000L), parts.map { it.startUs })
+        assertEquals(listOf(2_000_000L, 4_000_000L, 5_000_000L), parts.map { it.endUs })
+        for (i in 0 until parts.lastIndex) {
+            assertEquals(parts[i].endUs, parts[i + 1].startUs)
+        }
+    }
+
+    @Test
     fun `preset labels are stable`() {
         assertEquals("16 MB", SplitPlanner.SizePreset.MB_16.label)
         assertEquals("25 MB", SplitPlanner.SizePreset.MB_25.label)

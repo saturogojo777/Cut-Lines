@@ -8,12 +8,14 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import android.util.Log
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.cutline.core.split.SampleBufferSizing
 import com.cutline.core.split.SplitPlanner
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +68,7 @@ class SplitExportWorker(
         const val CHANNEL_ID = "cutline_export"
         const val NOTIFICATION_ID = 4211
 
+        private const val TAG = "SplitExportWorker"
         private const val MIN_VALID_UNDERSHOOT_MS = 600L
         private const val MAX_VALID_OVERSHOOT_MS = 2_000L
 
@@ -130,6 +133,7 @@ class SplitExportWorker(
                 audioMs = audioDuration
             )
             val splitMode = inputData.getString(KEY_SPLIT_MODE) ?: SPLIT_MARKS
+            var largestSampleBytes = 0
             val clips: List<SplitPlanner.ClipRange>
             val totalMs: Long
             var oversizedCount = 0
@@ -138,6 +142,7 @@ class SplitExportWorker(
                 // once, partition whole GOPs under the MB budget at keyframes.
                 val budgetMb = inputData.getFloat(KEY_BUDGET_MB, 25f).toInt().coerceAtLeast(1)
                 val samples = enumerateVideoSamples(uriString, boundsMs)
+                largestSampleBytes = samples.maxOfOrNull { it.sizeBytes } ?: 0
                 val parts = SplitPlanner.planBySize(
                     samples, SplitPlanner.budgetBytes(budgetMb), boundsMs * 1000L
                 )
@@ -246,8 +251,18 @@ class SplitExportWorker(
             source.selectTrack(videoIndex)
             if (audioIndex >= 0) source.selectTrack(audioIndex)
             tempDir.mkdirs()
-            val buffer = java.nio.ByteBuffer.allocateDirect(2 * 1024 * 1024)
             val trackIndices = listOfNotNull(videoIndex, audioIndex.takeIf { it >= 0 })
+            val trackMaxInputSize = trackIndices.maxOfOrNull { trackIndex ->
+                val format = source.getTrackFormat(trackIndex)
+                if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+                    format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+                } else {
+                    0
+                }
+            } ?: 0
+            var buffer = java.nio.ByteBuffer.allocateDirect(
+                SampleBufferSizing.initialCapacity(largestSampleBytes, trackMaxInputSize)
+            )
             val savedLocations = mutableListOf<Pair<String?, String>>()
             var snappedCount = 0
             var lastAnnounced = -1
@@ -261,6 +276,7 @@ class SplitExportWorker(
             var lastSyncUs = 0L
             var failedClip = -1 // 1-based clip number on failure, -1 = none
             var failedValidation = false
+            var failureDetail: String? = null
 
             fun openClip(pos: Int, startUs: Long): Boolean {
                 val clip = clips[pos]
@@ -282,7 +298,13 @@ class SplitExportWorker(
                     clipStartUs = startUs
                     samplesInClip = 0
                     true
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    val mimes = trackIndices.joinToString(",") { idx ->
+                        source.getTrackFormat(idx).getString(MediaFormat.KEY_MIME) ?: "?"
+                    }
+                    failureDetail = "openClip(${pos + 1}) ${e.javaClass.simpleName}: " +
+                        "${e.message ?: "no message"} (tracks=$mimes)"
+                    Log.e(TAG, "Splitter openClip failed: $failureDetail", e)
                     try {
                         newMuxer.release()
                     } catch (_: Exception) {
@@ -305,7 +327,12 @@ class SplitExportWorker(
                 } catch (_: Exception) {
                 }
                 muxer = null
-                if (!probeClip(file, expectedMs)) return false
+                if (!probeClip(file, expectedMs)) {
+                    failureDetail = "probe failed for ${file.name} " +
+                        "(bytes=${file.length()}, expected~${expectedMs}ms)"
+                    Log.e(TAG, "Splitter $failureDetail")
+                    return false
+                }
                 // Name by ACTUAL published order (identical to the plan index
                 // unless a sub-GOP boundary merged two planned clips — see
                 // the rollover loop), so part numbers never skip.
@@ -366,8 +393,66 @@ class SplitExportWorker(
                 }
                 val muxTrack = trackMap[trackIndex]
                 if (muxTrack != null) {
-                    val size = source.readSampleData(buffer, 0)
-                    if (size < 0) break
+                    // Pre-grow to the exact sample size when the platform
+                    // reports it (API 28+), so a large IDR/keyframe never
+                    // hits a too-small buffer mid-clip.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val required = runCatching { source.sampleSize }.getOrDefault(0).toInt()
+                        if (SampleBufferSizing.isTooSmall(buffer.capacity(), required)) {
+                            val grown = SampleBufferSizing.grownCapacity(buffer.capacity(), required)
+                            if (grown > buffer.capacity()) {
+                                buffer = java.nio.ByteBuffer.allocateDirect(grown)
+                            }
+                        }
+                    }
+                    // Read one sample. buffer.clear() before EVERY read —
+                    // without it the position creeps forward and the
+                    // effective capacity shrinks until a read fails
+                    // mid-clip (the Oppo clip-1 bug). A too-small report
+                    // grows the buffer and retries the SAME sample; EOS
+                    // (-1 with no current sample) ends the track cleanly.
+                    var size = -1
+                    var growAttempts = 0
+                    while (true) {
+                        buffer.clear()
+                        try {
+                            size = source.readSampleData(buffer, 0)
+                        } catch (e: IllegalArgumentException) {
+                            growAttempts++
+                            val grown = SampleBufferSizing.grownCapacity(
+                                buffer.capacity(), buffer.capacity() + 1
+                            )
+                            if (grown <= buffer.capacity() || growAttempts > 8) {
+                                failedClip = clipPos + 1
+                                failureDetail = "readSampleData ${e.javaClass.simpleName}: " +
+                                    "${e.message ?: "buffer too small"} " +
+                                    "(clip=${clipPos + 1}, track=$trackIndex, ptsUs=$timeUs, cap=${buffer.capacity()})"
+                                Log.e(TAG, "Splitter copy failed: $failureDetail", e)
+                                break
+                            }
+                            buffer = java.nio.ByteBuffer.allocateDirect(grown)
+                            continue
+                        }
+                        if (size >= 0) break
+                        val requiredNow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            runCatching { source.sampleSize }.getOrDefault(-1).toInt()
+                        } else {
+                            -1
+                        }
+                        if (requiredNow > buffer.capacity() && growAttempts <= 8) {
+                            val grown = SampleBufferSizing.grownCapacity(
+                                buffer.capacity(), requiredNow
+                            )
+                            if (grown > buffer.capacity()) {
+                                buffer = java.nio.ByteBuffer.allocateDirect(grown)
+                                growAttempts++
+                                continue
+                            }
+                        }
+                        break
+                    }
+                    if (failedClip >= 0) break
+                    if (size < 0) break // EOS: finish the current clip cleanly below
                     val info = android.media.MediaCodec.BufferInfo().apply {
                         offset = 0
                         this.size = size
@@ -380,7 +465,16 @@ class SplitExportWorker(
                             (if (extractorFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0)
                                 android.media.MediaCodec.BUFFER_FLAG_PARTIAL_FRAME else 0)
                     }
-                    muxer?.writeSampleData(muxTrack, buffer, info)
+                    try {
+                        muxer?.writeSampleData(muxTrack, buffer, info)
+                    } catch (e: Exception) {
+                        failedClip = clipPos + 1
+                        failureDetail = "writeSampleData ${e.javaClass.simpleName}: " +
+                            "${e.message ?: "no message"} " +
+                            "(clip=${clipPos + 1}, track=$trackIndex, ptsUs=$timeUs, size=$size, cap=${buffer.capacity()})"
+                        Log.e(TAG, "Splitter copy failed: $failureDetail", e)
+                        break
+                    }
                     samplesInClip++
                     if (isVideoSample) {
                         val overallMs = (timeUs / 1000).coerceIn(0, totalMs)
@@ -424,9 +518,9 @@ class SplitExportWorker(
                 return@withContext Result.failure(
                     workDataOf(
                         KEY_ERROR to if (failedValidation) {
-                            "Validation failed for clip $failedClip — nothing was published"
+                            "Validation failed for clip $failedClip — ${failureDetail ?: "closed-file probe"}"
                         } else {
-                            "Read failed while copying clip $failedClip"
+                            "Read failed while copying clip $failedClip — ${failureDetail ?: "unknown error"}"
                         }
                     )
                 )
@@ -453,9 +547,12 @@ class SplitExportWorker(
                 )
             )
         } catch (e: Exception) {
+            Log.e(TAG, "Splitter export failed", e)
             if (isStopped) return@withContext Result.success()
             return@withContext Result.failure(
-                workDataOf(KEY_ERROR to (e.message ?: e.javaClass.simpleName))
+                workDataOf(
+                    KEY_ERROR to "${e.javaClass.simpleName}: ${e.message ?: "unknown error"}"
+                )
             )
         } finally {
             try {
@@ -508,6 +605,7 @@ class SplitExportWorker(
                 val size = if (Build.VERSION.SDK_INT >= 28) {
                     ex.sampleSize.toInt()
                 } else {
+                    scratch.clear()
                     ex.readSampleData(scratch, 0).coerceAtLeast(0)
                 }
                 samples += SplitPlanner.SampleInfo(

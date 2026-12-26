@@ -773,10 +773,12 @@ fun SplitterScreen(
                         text = "Parts of about $customMb MB each (decimal MB)"
                     )
                 }
-                StatusRow(
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-                    text = "16 MB parts fit WhatsApp's limit — actual sizes vary slightly by container."
-                )
+                if (effectiveMb == 16) {
+                    StatusRow(
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                        text = "16 MB parts fit WhatsApp's limit — actual sizes vary slightly by container."
+                    )
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -826,7 +828,7 @@ fun SplitterScreen(
                     onClick = { addSplit() },
                     enabled = marks.size < SplitPlanner.MAX_MARKS && exportUi is ExportUi.Idle,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -840,7 +842,7 @@ fun SplitterScreen(
                     },
                     enabled = exportUi is ExportUi.Idle,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -875,7 +877,7 @@ fun SplitterScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

@@ -7,13 +7,13 @@
 
 App may be distributed **closed-source on Google Play Store** (not forced open-source).
 
-## Design Lock (Cutline Black & White)
+## Design Lock (Skyline — user-chosen theme 07)
 
-- **Dark:** Canvas `#0A0A0A`, Surface `#141414`, Elevated `#1C1C1C`, Border `#262626`, Primary CTA `#FFFFFF` (text `#0A0A0A`).
+- **Palette:** Background `#EEF5FA`, surface `#FFFFFF`, elevated `#DDEBF4`, border `#C9DCEA`, ink `#0A1C2A`, muted ink `#4E6B7E`, accent `#0369A1` (text `#FFFFFF`), accent-soft `#DDF0FA`, accent-ink `#075E8F`. Every text pair ≥ 4.5:1 contrast (script-verified).
 
-- **Light:** Canvas `#FFFFFF`, Surface `#F5F5F5`, Elevated `#EBEBEB`, Border `#E5E5E5`, Primary CTA `#0A0A0A` (text `#FFFFFF`).
+- **Shape/type:** sharp corners — cards 10dp, buttons 8dp, icon tiles 8dp; mono micro-labels (eyebrows, step/meta chips); tool grid gap 7dp. Flow is stepped: Home boxes → Choose video → Settings → Processing → Export complete (Before/After).
 
-- **Status micro-accents ONLY:** `#EF4444` (active time dot), `#10B981` (ready/validated), `#F59E0B` (warning).
+- **Status micro-accents ONLY:** `#EF4444` (active time dot / error), `#10B981` (ready/validated), `#F59E0B` (warning). Red is destructive-only.
 
 - **Logo:** Rounded obsidian square with horizontal film frame + centered play triangle sliced by ONE diagonal white cut line (never draw an `X`). Pure black & white — no colour accent in the mark.
 

@@ -6,10 +6,9 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,18 +17,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,26 +38,33 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cutline.app.ui.logo.CutlineLogo
-import com.cutline.app.ui.theme.CutlineColors
 import com.cutline.app.ui.tools.CutlineTool
 import com.cutline.app.ui.tools.ToolIcon
 
 /**
- * Home Tool Hub — matches the locked Cutline B&W reference:
- * header, Choose Video card (Photo Picker), feature chips, 10-tool grid, bottom nav.
- * Picking a video navigates into the Splitter (Phase 1).
+ * Home Tool Hub — Skyline bento layout (chosen theme 07):
+ * header, mono eyebrow, quick-preset strip, featured Splitter box,
+ * paired tool boxes and an active-pill bottom nav. Tapping any box
+ * opens the Photo Picker for that tool; the picked video then lands
+ * on the Step 1 "Choose video" screen.
  */
 @Composable
 fun HomeScreen(
@@ -197,14 +201,10 @@ fun HomeScreen(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
-    val isDark = isSystemInDarkTheme()
-    val cardBg = if (isDark) Color.White else Color.Black
-    val cardFg = if (isDark) Color.Black else Color.White
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            CutlineBottomBar(onHome = {}, onProjects = onProjects, onSettings = onSettings)
+            SkyBottomBar(onHome = {}, onProjects = onProjects, onSettings = onSettings)
         }
     ) { padding ->
         Column(
@@ -212,31 +212,31 @@ fun HomeScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            // Header: logo + wordmark + profile/settings
+            // Header: B&W logo + wordmark + settings gear
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp),
+                    .padding(top = 18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CutlineLogo(Modifier.size(34.dp))
+                CutlineLogo(Modifier.size(36.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(
-                    text = "Cutline",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { /* Profile screen — later phase */ }) {
-                    Icon(
-                        imageVector = Icons.Filled.Person,
-                        contentDescription = "Profile",
-                        tint = MaterialTheme.colorScheme.onBackground
+                Column {
+                    Text(
+                        text = "Cutline",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "10 video tools · On-device · Offline",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 10.5.sp
                     )
                 }
+                Spacer(Modifier.weight(1f))
                 IconButton(onClick = onSettings) {
                     Icon(
                         imageVector = Icons.Filled.Settings,
@@ -245,201 +245,402 @@ fun HomeScreen(
                     )
                 }
             }
+
+            Spacer(Modifier.height(16.dp))
             Text(
-                text = "All-in-one video tools · Edit with speed",
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                text = "STUDIO · SKYLINE",
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.5.sp,
+                letterSpacing = 1.6.sp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Sharp exports, zero noise.",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Bento boxes, quick presets — one thumb away.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
 
-            // Choose Video card (inverted CTA card) — opens the system Photo Picker
+            // Quick-preset strip — straight into the Compressor
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                QuickBox(
+                    title = "WhatsApp",
+                    sub = "16 MB",
+                    kind = QuickKind.CHAT,
+                    onClick = { openCompressorPicker() },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickBox(
+                    title = "Status",
+                    sub = "60 sec",
+                    kind = QuickKind.CLOCK,
+                    onClick = { openCompressorPicker() },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickBox(
+                    title = "Compress",
+                    sub = "Shrink fast",
+                    kind = QuickKind.COMPRESS,
+                    onClick = { openCompressorPicker() },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(Modifier.height(7.dp))
+
+            // Featured Splitter box
             Card(
                 onClick = { openPicker() },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg, contentColor = cardFg),
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Choose Video", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "Select from gallery or files",
-                            fontSize = 13.sp,
-                            color = cardFg.copy(alpha = 0.7f)
-                        )
-                        Spacer(Modifier.height(14.dp))
-                        Row {
-                            Pill(text = "No watermark", fg = cardFg)
-                            Spacer(Modifier.width(8.dp))
-                            Pill(text = "4K Export", fg = cardFg)
-                        }
-                    }
-                    Spacer(Modifier.width(12.dp))
                     Box(
                         modifier = Modifier
-                            .size(46.dp)
-                            .border(1.5.dp, cardFg, CircleShape),
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
-                            contentDescription = null,
-                            tint = cardFg
+                        ToolIcon(
+                            tool = CutlineTool.SPLITTER,
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            CutlineTool.SPLITTER.title,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            CutlineTool.SPLITTER.subtitle,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "MOST USED",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 9.sp,
+                            letterSpacing = 1.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(7.dp))
+
+            // Paired tool boxes (Skyline grid gap: 7dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.TRIMMER, onClick = { openTrimmerPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.MERGER, onClick = { openMergerPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.COMPRESSOR, onClick = { openCompressorPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.CROP, onClick = { openCropPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.ROTATE, onClick = { openRotatePicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.AUDIO, onClick = { openAudioPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.SPEED, onClick = { openSpeedPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.GIF, onClick = { openGifPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
+
+            // Video to Images — full-width box with chevron
+            Card(
+                onClick = { openImagesPicker() },
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ToolIcon(
+                        tool = CutlineTool.IMAGES,
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            CutlineTool.IMAGES.title,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            CutlineTool.IMAGES.subtitle,
+                            fontSize = 10.5.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    ChevronGlyph(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
 
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
 
-            // Feature chips
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip("Fast Processing")
-                Chip("No Quality Loss")
-                Chip("Free Tools")
-            }
+private enum class QuickKind { CHAT, CLOCK, COMPRESS }
 
-            Spacer(Modifier.height(18.dp))
-
-            // 10-tool grid
-            CutlineTool.entries.chunked(2).forEach { rowTools ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    rowTools.forEach { tool ->
-                        ToolCard(
-                            tool = tool,
-                            onClick = {
-                                when (tool) {
-                                    CutlineTool.SPLITTER -> openPicker()
-                                    CutlineTool.TRIMMER -> openTrimmerPicker()
-                                    CutlineTool.ROTATE -> openRotatePicker()
-                                    CutlineTool.CROP -> openCropPicker()
-                                    CutlineTool.AUDIO -> openAudioPicker()
-                                    CutlineTool.MERGER -> openMergerPicker()
-                                    CutlineTool.SPEED -> openSpeedPicker()
-                                    CutlineTool.IMAGES -> openImagesPicker()
-                                    CutlineTool.COMPRESSOR -> openCompressorPicker()
-                                    CutlineTool.GIF -> openGifPicker()
-                                    else -> onToolClick(tool)
-                                }
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    if (rowTools.size == 1) {
-                        Spacer(Modifier.weight(1f))
-                    }
+@Composable
+private fun QuickGlyph(kind: QuickKind, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val s = size.minDimension / 24f
+        fun u(v: Float): Float = v * s
+        val stroke = Stroke(width = u(1.8f), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (kind) {
+            QuickKind.CHAT -> {
+                drawRoundRect(
+                    color,
+                    topLeft = Offset(u(3.5f), u(4.5f)),
+                    size = Size(u(17f), u(12f)),
+                    cornerRadius = CornerRadius(u(3.5f)),
+                    style = stroke
+                )
+                val tail = Path().apply {
+                    moveTo(u(14f), u(16.5f))
+                    lineTo(u(14f), u(20f))
+                    lineTo(u(9f), u(16.5f))
+                    close()
                 }
-                Spacer(Modifier.height(12.dp))
+                drawPath(tail, color, style = stroke)
             }
-            Spacer(Modifier.height(8.dp))
+            QuickKind.CLOCK -> {
+                drawCircle(color, radius = u(9f), center = Offset(u(12f), u(12f)), style = stroke)
+                drawLine(color, Offset(u(12f), u(12f)), Offset(u(12f), u(7f)), u(1.8f), StrokeCap.Round)
+                drawLine(color, Offset(u(12f), u(12f)), Offset(u(15.5f), u(14f)), u(1.8f), StrokeCap.Round)
+            }
+            QuickKind.COMPRESS -> {
+                drawLine(color, Offset(u(12f), u(3f)), Offset(u(12f), u(9f)), u(1.8f), StrokeCap.Round)
+                val top = Path().apply {
+                    moveTo(u(8.5f), u(6f)); lineTo(u(12f), u(9.5f)); lineTo(u(15.5f), u(6f))
+                }
+                drawPath(top, color, style = stroke)
+                drawLine(color, Offset(u(12f), u(21f)), Offset(u(12f), u(15f)), u(1.8f), StrokeCap.Round)
+                val bottom = Path().apply {
+                    moveTo(u(8.5f), u(18f)); lineTo(u(12f), u(14.5f)); lineTo(u(15.5f), u(18f))
+                }
+                drawPath(bottom, color, style = stroke)
+            }
         }
     }
 }
 
 @Composable
-private fun Pill(text: String, fg: Color) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(1.dp, fg.copy(alpha = 0.4f))
-    ) {
-        Text(
-            text = text,
-            color = fg,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+private fun ChevronGlyph(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val s = size.minDimension / 24f
+        fun u(v: Float): Float = v * s
+        val path = Path().apply {
+            moveTo(u(9f), u(5f))
+            lineTo(u(16f), u(12f))
+            lineTo(u(9f), u(19f))
+        }
+        drawPath(
+            path, color,
+            style = Stroke(width = u(2f), cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
     }
 }
 
 @Composable
-private fun Chip(text: String) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            fontSize = 11.sp,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-        )
-    }
-}
-
-@Composable
-private fun ToolCard(tool: CutlineTool, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun QuickBox(
+    title: String,
+    sub: String,
+    kind: QuickKind,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Card(
         onClick = onClick,
-        modifier = modifier.height(104.dp),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.outlineVariant
+        )
     ) {
-        Column(Modifier.padding(14.dp)) {
-            ToolIcon(tool = tool, modifier = Modifier.size(22.dp), color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(10.dp))
-            Text(tool.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Column(Modifier.padding(10.dp)) {
+            QuickGlyph(
+                kind = kind,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(
-                tool.subtitle,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                sub,
+                fontSize = 10.5.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
             )
         }
     }
 }
 
 @Composable
-private fun CutlineBottomBar(onHome: () -> Unit, onProjects: () -> Unit, onSettings: () -> Unit) {
+private fun ToolBox(tool: CutlineTool, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            ToolIcon(
+                tool = tool,
+                modifier = Modifier.size(20.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tool.title,
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                tool.subtitle,
+                fontSize = 10.5.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun SkyBottomBar(onHome: () -> Unit, onProjects: () -> Unit, onSettings: () -> Unit) {
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            NavItem(Icons.Filled.Home, "Home", selected = true, onClick = onHome)
-            NavItem(Icons.Filled.List, "Projects", selected = false, onClick = onProjects)
-            NavItem(Icons.Filled.Settings, "Settings", selected = false, onClick = onSettings)
+            SkyNavItem(Icons.Filled.Home, "Home", selected = true, onClick = onHome)
+            SkyNavItem(Icons.Filled.List, "Projects", selected = false, onClick = onProjects)
+            SkyNavItem(Icons.Filled.Settings, "Settings", selected = false, onClick = onSettings)
         }
     }
 }
 
 @Composable
-private fun NavItem(
+private fun SkyNavItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val pillBg = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     val tint = if (selected) {
-        MaterialTheme.colorScheme.onBackground
+        MaterialTheme.colorScheme.onPrimaryContainer
     } else {
-        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = Modifier.clickable(onClick = onClick)
     ) {
-        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(label, fontSize = 11.sp, color = tint, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(pillBg)
+                .padding(horizontal = 14.dp, vertical = 5.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(
+            label,
+            fontSize = 10.sp,
+            color = tint,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
     }
 }
 
