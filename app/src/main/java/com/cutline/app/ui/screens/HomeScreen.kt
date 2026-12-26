@@ -365,20 +365,41 @@ fun HomeScreen(
             Spacer(Modifier.height(7.dp))
 
             // Paired tool boxes (Skyline grid gap: 7dp)
-            fun pairedRow(first: CutlineTool, second: CutlineTool, onFirst: () -> Unit, onSecond: () -> Unit) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    ToolBox(tool = first, onClick = onFirst, modifier = Modifier.weight(1f))
-                    ToolBox(tool = second, onClick = onSecond, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(7.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.TRIMMER, onClick = { openTrimmerPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.MERGER, onClick = { openMergerPicker() }, modifier = Modifier.weight(1f))
             }
-            pairedRow(CutlineTool.TRIMMER, CutlineTool.MERGER, { openTrimmerPicker() }, { openMergerPicker() })
-            pairedRow(CutlineTool.COMPRESSOR, CutlineTool.CROP, { openCompressorPicker() }, { openCropPicker() })
-            pairedRow(CutlineTool.ROTATE, CutlineTool.AUDIO, { openRotatePicker() }, { openAudioPicker() })
-            pairedRow(CutlineTool.SPEED, CutlineTool.GIF, { openSpeedPicker() }, { openGifPicker() })
+            Spacer(Modifier.height(7.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.COMPRESSOR, onClick = { openCompressorPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.CROP, onClick = { openCropPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.ROTATE, onClick = { openRotatePicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.AUDIO, onClick = { openAudioPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.SPEED, onClick = { openSpeedPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.GIF, onClick = { openGifPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(7.dp))
 
             // Video to Images — full-width box with chevron
             Card(
