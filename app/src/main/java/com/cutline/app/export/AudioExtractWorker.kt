@@ -6,12 +6,16 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import android.os.Build
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.cutline.core.audio.AudioExtractPlanner
+import com.cutline.core.split.SampleBufferSizing
 import com.cutline.core.split.SplitPlanner
+import com.cutline.core.split.TimestampRebaser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -55,6 +59,8 @@ class AudioExtractWorker(
         const val NOTIFICATION_ID = 4215
 
         private const val MAX_WAV_DATA_BYTES = 4_294_967_251L // 2^32-1 minus header slack
+        private const val TAG = "AudioExtractWorker"
+        private const val MAX_DROPPED_SAMPLES = 60
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -246,38 +252,119 @@ class AudioExtractWorker(
         onProgress: suspend (Int) -> Unit
     ): Boolean {
         val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-        val buffer = ByteBuffer.allocateDirect(2 * 1024 * 1024)
+        val trackFormat = source.getTrackFormat(audioIndex)
+        val trackMaxInputSize = if (trackFormat.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+            trackFormat.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+        } else {
+            0
+        }
+        var buffer = ByteBuffer.allocateDirect(
+            SampleBufferSizing.initialCapacity(0, trackMaxInputSize)
+        )
+        val rebaser = TimestampRebaser(0L)
+        var rebaserStarted = false
+        var samplesWritten = 0
+        var droppedSamples = 0
         return try {
             source.selectTrack(audioIndex)
             source.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-            val muxTrack = muxer.addTrack(source.getTrackFormat(audioIndex))
+            val muxTrack = MuxerTrackSupport.addTrackSafe(muxer, trackFormat)
             muxer.start()
             val spanUs = (endUs - startUs).coerceAtLeast(1L)
-            var firstPts: Long? = null
             while (true) {
                 if (isStopped) break
                 val trackIndex = source.sampleTrackIndex
                 if (trackIndex < 0) break
                 val timeUs = source.sampleTime
-                if (timeUs < 0 || timeUs >= endUs) break
-                val size = source.readSampleData(buffer, 0)
-                if (size < 0) break
-                val base = firstPts ?: timeUs.also { firstPts = it }
+                if (timeUs < 0) {
+                    // Priming sample — skip it, don't abort the extraction.
+                    if (!source.advance()) break
+                    continue
+                }
+                if (timeUs >= endUs) break
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val required = runCatching { source.sampleSize }
+                        .getOrDefault(0).toInt()
+                    if (SampleBufferSizing.isTooSmall(buffer.capacity(), required)) {
+                        val grown = SampleBufferSizing.grownCapacity(
+                            buffer.capacity(), required
+                        )
+                        if (grown > buffer.capacity()) {
+                            buffer = ByteBuffer.allocateDirect(grown)
+                        }
+                    }
+                }
+                var size = -1
+                var growAttempts = 0
+                while (true) {
+                    buffer.clear()
+                    try {
+                        size = source.readSampleData(buffer, 0)
+                    } catch (_: IllegalArgumentException) {
+                        growAttempts++
+                        val grown = SampleBufferSizing.grownCapacity(
+                            buffer.capacity(), buffer.capacity() + 1
+                        )
+                        if (grown <= buffer.capacity() || growAttempts > 8) break
+                        buffer = ByteBuffer.allocateDirect(grown)
+                        continue
+                    }
+                    if (size >= 0) break
+                    val requiredNow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        runCatching { source.sampleSize }.getOrDefault(-1).toInt()
+                    } else {
+                        -1
+                    }
+                    if (requiredNow > buffer.capacity() && growAttempts <= 8) {
+                        val grown = SampleBufferSizing.grownCapacity(
+                            buffer.capacity(), requiredNow
+                        )
+                        if (grown > buffer.capacity()) {
+                            buffer = ByteBuffer.allocateDirect(grown)
+                            growAttempts++
+                            continue
+                        }
+                    }
+                    break
+                }
+                if (size < 0) {
+                    droppedSamples++
+                    if (droppedSamples > MAX_DROPPED_SAMPLES) {
+                        Log.w(TAG, "Audio copy dropped too many samples ($droppedSamples)")
+                        break
+                    }
+                    if (!source.advance()) break
+                    continue
+                }
+                if (!rebaserStarted) {
+                    // Rebase so the first copied sample starts at 0 (keeps
+                    // the documented ≤1-frame pre-roll from the sync seek).
+                    rebaser.reset(timeUs)
+                    rebaserStarted = true
+                }
                 val info = MediaCodec.BufferInfo().apply {
                     offset = 0
                     this.size = size
-                    presentationTimeUs = (timeUs - base).coerceAtLeast(0L)
+                    presentationTimeUs = rebaser.map(audioIndex, timeUs)
                     flags = 0
                 }
                 muxer.writeSampleData(muxTrack, buffer, info)
+                samplesWritten++
                 onProgress((((timeUs - startUs).coerceAtLeast(0L) * 1000) / spanUs).toInt())
                 if (!source.advance()) break
+            }
+            if (droppedSamples > 0) {
+                Log.w(TAG, "Audio copy dropped $droppedSamples unreadable sample(s)")
             }
             if (isStopped) {
                 false
             } else {
-                muxer.stop()
-                true
+                try {
+                    muxer.stop()
+                } catch (_: Exception) {
+                    // probeAudio downstream still decides honesty.
+                }
+                samplesWritten > 0 && droppedSamples <= MAX_DROPPED_SAMPLES
             }
         } catch (_: Exception) {
             false
@@ -348,6 +435,7 @@ class AudioExtractWorker(
                                 eosQueued = true
                             } else {
                                 val inputBuffer = decoder.getInputBuffer(inputIndex)!!
+                                inputBuffer.clear()
                                 val sampleSize = source.readSampleData(inputBuffer, 0)
                                 val sampleTime = if (sampleSize >= 0) source.sampleTime else -1L
                                 if (sampleSize < 0 || sampleTime < 0 || sampleTime >= endUs) {

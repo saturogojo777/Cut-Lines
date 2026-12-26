@@ -97,7 +97,8 @@ private sealed interface GifExportUi {
         val frames: Int,
         val bytes: Long,
         val firstUri: String,
-        val savePath: String
+        val savePath: String,
+        val skippedFrames: Int = 0
     ) : GifExportUi
     data class Failed(val message: String) : GifExportUi
 }
@@ -232,6 +233,7 @@ fun VideoToGifScreen(
                     }
                     exportUi = GifExportUi.Success(
                         frames = info.outputData.getInt(GifExportWorker.KEY_FRAMES, 0),
+                        skippedFrames = info.outputData.getInt(GifExportWorker.KEY_SKIPPED_FRAMES, 0),
                         bytes = info.outputData.getLong(GifExportWorker.KEY_BYTES, -1L),
                         firstUri = info.outputData.getString(GifExportWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(GifExportWorker.KEY_SAVE_PATH) ?: ""
@@ -611,7 +613,12 @@ fun VideoToGifScreen(
                     }
                     StatusRow(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                        text = "${state.frames} frames$sizeText"
+                        text = "${state.frames} frames$sizeText" +
+                            if (state.skippedFrames > 0) {
+                                " \u00b7 ${state.skippedFrames} skipped (frozen in time)"
+                            } else {
+                                ""
+                            }
                     )
                     ExportResultActions(
                         onShare = {

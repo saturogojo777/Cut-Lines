@@ -8,6 +8,7 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -52,6 +53,9 @@ class GifExportWorker(
 
         const val KEY_PROGRESS = "progress"
         const val KEY_FRAMES = "frames"
+        const val KEY_SKIPPED_FRAMES = "skipped_frames"
+
+        private const val TAG = "GifExportWorker"
         const val KEY_BYTES = "bytes"
         const val KEY_FIRST_URI = "first_uri"
         const val KEY_SAVE_PATH = "save_path"
@@ -139,6 +143,8 @@ class GifExportWorker(
             val outputName = GifPlanner.outputFileName(displayName)
             val tempFile = File(tempDir, outputName)
             var written = 0
+            var skipped = 0
+            var pendingDelayCs = 0
             var lastAnnounced = -1
 
             FileOutputStream(tempFile).use { out ->
@@ -161,9 +167,24 @@ class GifExportWorker(
                         )
                     }
 
-                    val grabbed = grabFrame(source, timestampMs * 1000L, primaryOption)
+                    // Prefer a retriever-scaled grab on API 28+ (avoids a
+                    // full-resolution bitmap intermediate); fall back to the
+                    // classic grab + manual scale below.
+                    val grabbed = grabFrameScaled(
+                        source, timestampMs * 1000L, primaryOption, plan.width, plan.height
+                    ) ?: grabFrame(source, timestampMs * 1000L, primaryOption)
+                        ?: grabFrameScaled(
+                            source, timestampMs * 1000L, fallbackOption, plan.width, plan.height
+                        )
                         ?: grabFrame(source, timestampMs * 1000L, fallbackOption)
-                        ?: continue // no frame near this timestamp — skip honestly
+                    if (grabbed == null) {
+                        // No frame near this timestamp: skip the picture but
+                        // keep its time — the delay accumulates onto the
+                        // next written frame so playback speed stays honest.
+                        skipped++
+                        pendingDelayCs += plan.delayCs
+                        continue
+                    }
                     val upright = uprightBitmap(
                         grabbed, probed.codedWidth, probed.codedHeight, probed.rotationDegrees
                     )
@@ -182,7 +203,8 @@ class GifExportWorker(
                             scaled.getPixels(
                                 pixels, 0, plan.width, 0, 0, plan.width, plan.height
                             )
-                            writer.writeFrame(pixels, plan.delayCs)
+                            writer.writeFrame(pixels, plan.delayCs + pendingDelayCs)
+                            pendingDelayCs = 0
                             written++
                         } finally {
                             if (scaled !== upright) scaled.recycle()
@@ -194,6 +216,9 @@ class GifExportWorker(
                 writer.finish()
             }
 
+            if (skipped > 0) {
+                Log.w(TAG, "GIF skipped $skipped ungrabbable frame(s); delays carried forward")
+            }
             if (written == 0 || !hasGifHeader(tempFile)) {
                 return@withContext Result.failure(
                     workDataOf(KEY_ERROR to "No frames could be extracted from that video")
@@ -208,6 +233,7 @@ class GifExportWorker(
             return@withContext Result.success(
                 workDataOf(
                     KEY_FRAMES to written,
+                    KEY_SKIPPED_FRAMES to skipped,
                     KEY_BYTES to byteCount,
                     KEY_FIRST_URI to (contentUri ?: ""),
                     KEY_SAVE_PATH to path,
@@ -238,6 +264,22 @@ class GifExportWorker(
         retriever.getFrameAtTime(timeUs, option)
     } catch (_: Exception) {
         null
+    }
+
+    /** API 28+ scaled grab: the retriever decodes at plan size, saving a full-res bitmap. */
+    private fun grabFrameScaled(
+        retriever: MediaMetadataRetriever,
+        timeUs: Long,
+        option: Int,
+        width: Int,
+        height: Int
+    ): Bitmap? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        return try {
+            retriever.getScaledFrameAtTime(timeUs, option, width, height)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** Closed-file check: the temp file starts with the GIF89a signature. */
