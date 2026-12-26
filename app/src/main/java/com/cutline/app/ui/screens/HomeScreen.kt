@@ -37,6 +37,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -180,9 +184,7 @@ fun HomeScreen(
     // the pick so one tap on Home lands on the Compressor with the right
     // mode already chosen (previously the strip promised presets it did
     // not apply). Null = plain Compressor.
-    var pendingCompressorPreset by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<String?>(null)
-    }
+    var pendingCompressorPreset by remember { mutableStateOf<String?>(null) }
     val pickMediaCompressor = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
