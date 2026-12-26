@@ -512,13 +512,13 @@ fun TrimmerScreen(
             // ---- Fast / Exact toggle (honest labels) ----
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ModePill(
-                    text = "Fast (No re-encode)",
+                    text = "Jaldi — quality waisi",
                     selected = !exactMode,
                     onClick = { exactMode = false },
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "Exact (Frame cut)",
+                    text = "Bilkul sahi jagah — slow",
                     selected = exactMode,
                     onClick = { exactMode = true },
                     modifier = Modifier.weight(1f)
@@ -527,12 +527,12 @@ fun TrimmerScreen(
             if (exactMode) {
                 StatusRow(
                     color = CutlineColors.StatusAmber,
-                    text = "Exact re-encodes the clip — slower, but cuts on the exact frame you picked."
+                    text = "Ye tareeqa clip dobara banata hai — slow hai, lekin bilkul usi frame par katega jo aap ne chuna."
                 )
             } else if (planOk != null && planOk.range.startMs > 0L) {
                 StatusRow(
                     color = CutlineColors.StatusAmber,
-                    text = "Fast starts at the previous keyframe — quality is copied, the start may land early."
+                    text = "Ye tareeqa jaldi hai aur quality bilkul waisi rehti hai — bas shuruat thodi pehle se ho sakti hai."
                 )
             }
             when (plan) {

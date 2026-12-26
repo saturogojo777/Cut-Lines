@@ -131,7 +131,8 @@ private data class CompressProbeUi(
 fun CompressorScreen(
     uri: Uri,
     displayName: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    quickPreset: String? = null
 ) {
     val context = LocalContext.current
 
@@ -177,11 +178,23 @@ fun CompressorScreen(
     }
 
     // ---- choices ----
-    var mode by remember { mutableStateOf(CompressPlanner.Mode.QUALITY) }
+    // Home quick boxes preselect ("whatsapp" / "status60" from HomeScreen):
+    // one tap lands here with mode/target already set — the strip's promise.
+    val presetIsTarget = quickPreset == "whatsapp" || quickPreset == "status60"
+    var mode by remember {
+        mutableStateOf(
+            if (presetIsTarget) CompressPlanner.Mode.TARGET_SIZE else CompressPlanner.Mode.QUALITY
+        )
+    }
     var quality by remember { mutableStateOf(CompressPlanner.QualityPreset.BALANCED) }
-    var cap by remember { mutableStateOf(CompressPlanner.ResolutionCap.ORIGINAL) }
-    var targetPresetMb by remember { mutableStateOf(25.0) }
-    var statusLimitSec by remember { mutableStateOf<Int?>(null) }
+    var cap by remember {
+        mutableStateOf(
+            if (quickPreset == "status60") CompressPlanner.ResolutionCap.P720
+            else CompressPlanner.ResolutionCap.ORIGINAL
+        )
+    }
+    var targetPresetMb by remember { mutableStateOf(if (presetIsTarget) 16.0 else 25.0) }
+    var statusLimitSec by remember { mutableStateOf<Int?>(if (quickPreset == "status60") 60 else null) }
     var customMb by remember { mutableStateOf(25.0) }
     var useCustom by remember { mutableStateOf(false) }
     val targetMb = if (useCustom) customMb else targetPresetMb
@@ -631,7 +644,16 @@ fun CompressorScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        if (probing) "Reading video…" else "Compress Video",
+                        when {
+                            probing -> "Video parha ja raha hai…"
+                            mode == CompressPlanner.Mode.TARGET_SIZE ->
+                                if (targetMb % 1.0 == 0.0) {
+                                    "${targetMb.toInt()} MB tak chhota karo"
+                                } else {
+                                    "$targetMb MB tak chhota karo"
+                                }
+                            else -> "Compress karo"
+                        },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

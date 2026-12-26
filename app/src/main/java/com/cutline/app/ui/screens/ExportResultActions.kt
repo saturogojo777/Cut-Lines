@@ -20,7 +20,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
 import com.cutline.app.export.ExportFolder
 
@@ -60,12 +62,12 @@ fun ExportFolderLinks(modifier: Modifier = Modifier) {
     var customName by remember { mutableStateOf(ExportFolder.displayName(context)) }
     val changeFolder = rememberChangeExportFolderLauncher { name -> customName = name }
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        TextButton(onClick = { changeFolder() }) { Text("Change Folder") }
+        TextButton(onClick = { changeFolder() }) { Text("Folder badlo") }
         if (customName != null) {
             TextButton(onClick = {
                 ExportFolder.reset(context)
                 customName = null
-            }) { Text("Reset to Default") }
+            }) { Text("Default par wapas") }
         }
     }
 }
@@ -82,7 +84,7 @@ fun ExportResultActions(
     onOpenFolder: () -> Unit,
     onDone: () -> Unit,
     onOpenFile: (() -> Unit)? = null,
-    doneLabel: String = "Done",
+    doneLabel: String = "Ho gaya",
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -90,15 +92,15 @@ fun ExportResultActions(
             onClick = onShare,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-        ) { Text("Share") }
+                .height(56.dp)
+        ) { Text("Share karo", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(onClick = onOpenFolder, modifier = Modifier.weight(1f)) {
-                Text("Open Folder")
+                Text("Folder kholo")
             }
             if (onOpenFile != null) {
                 OutlinedButton(onClick = onOpenFile, modifier = Modifier.weight(1f)) {

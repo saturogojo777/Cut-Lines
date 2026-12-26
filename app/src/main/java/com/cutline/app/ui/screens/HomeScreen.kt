@@ -75,7 +75,7 @@ fun HomeScreen(
     onMergerPicked: (Uri, String) -> Unit,
     onSpeedPicked: (Uri, String) -> Unit,
     onImagesPicked: (Uri, String) -> Unit,
-    onCompressorPicked: (Uri, String) -> Unit,
+    onCompressorPicked: (Uri, String, String?) -> Unit,
     onGifPicked: (Uri, String) -> Unit,
     onToolClick: (CutlineTool) -> Unit,
     onProjects: () -> Unit,
@@ -176,14 +176,23 @@ fun HomeScreen(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
     }
+    // Quick-preset preselection: "whatsapp" / "status60" ride along with
+    // the pick so one tap on Home lands on the Compressor with the right
+    // mode already chosen (previously the strip promised presets it did
+    // not apply). Null = plain Compressor.
+    var pendingCompressorPreset by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<String?>(null)
+    }
     val pickMediaCompressor = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
-            onCompressorPicked(uri, displayName(context, uri))
+            onCompressorPicked(uri, displayName(context, uri), pendingCompressorPreset)
         }
+        pendingCompressorPreset = null
     }
-    fun openCompressorPicker() {
+    fun openCompressorPicker(preset: String? = null) {
+        pendingCompressorPreset = preset
         pickMediaCompressor.launch(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
         )
@@ -230,7 +239,7 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "10 video tools · On-device · Offline",
+                        text = "10 tools · Baghair internet · Original mehfooz",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.5.sp
                     )
@@ -247,7 +256,7 @@ fun HomeScreen(
 
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "STUDIO · SKYLINE",
+                text = "VIDEO KE TOOLS",
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.5.sp,
                 letterSpacing = 1.6.sp,
@@ -255,14 +264,14 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Sharp exports, zero noise.",
+                text = "Video ka kaam, asaan tareeqe se.",
                 color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Bento boxes, quick presets — one thumb away.",
+                text = "Pehle video chuno — phir jo kaam hai, woh box dabao.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
@@ -276,21 +285,21 @@ fun HomeScreen(
             ) {
                 QuickBox(
                     title = "WhatsApp",
-                    sub = "16 MB",
+                    sub = "16 MB tak",
                     kind = QuickKind.CHAT,
-                    onClick = { openCompressorPicker() },
+                    onClick = { openCompressorPicker("whatsapp") },
                     modifier = Modifier.weight(1f)
                 )
                 QuickBox(
                     title = "Status",
-                    sub = "60 sec",
+                    sub = "60 sec · 16 MB",
                     kind = QuickKind.CLOCK,
-                    onClick = { openCompressorPicker() },
+                    onClick = { openCompressorPicker("status60") },
                     modifier = Modifier.weight(1f)
                 )
                 QuickBox(
-                    title = "Compress",
-                    sub = "Shrink fast",
+                    title = "Chhota karo",
+                    sub = "Size kam karo",
                     kind = QuickKind.COMPRESS,
                     onClick = { openCompressorPicker() },
                     modifier = Modifier.weight(1f)
@@ -299,9 +308,10 @@ fun HomeScreen(
 
             Spacer(Modifier.height(7.dp))
 
-            // Featured Splitter box
+            // Featured box — Compressor first: shrinking a video for
+            // WhatsApp is the #1 job this app is opened for.
             Card(
-                onClick = { openPicker() },
+                onClick = { openCompressorPicker() },
                 shape = RoundedCornerShape(10.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -324,7 +334,7 @@ fun HomeScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         ToolIcon(
-                            tool = CutlineTool.SPLITTER,
+                            tool = CutlineTool.COMPRESSOR,
                             modifier = Modifier.size(20.dp),
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -332,13 +342,13 @@ fun HomeScreen(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            CutlineTool.SPLITTER.title,
+                            CutlineTool.COMPRESSOR.title,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            CutlineTool.SPLITTER.subtitle,
+                            CutlineTool.COMPRESSOR.subtitle,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -350,7 +360,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = "MOST USED",
+                            text = "SAB SE ZYADA USE",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 9.sp,
                             letterSpacing = 1.sp,
@@ -363,40 +373,43 @@ fun HomeScreen(
 
             Spacer(Modifier.height(7.dp))
 
-            // Paired tool boxes (Skyline grid gap: 7dp)
+            // Grouped by kaam (job), plain mono headers — a first-time
+            // user scans for their job, not for an English tool name.
+            SectionHeader("KAATO — HISSA NIKALO")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
+                ToolBox(tool = CutlineTool.SPLITTER, onClick = { openPicker() }, modifier = Modifier.weight(1f))
                 ToolBox(tool = CutlineTool.TRIMMER, onClick = { openTrimmerPicker() }, modifier = Modifier.weight(1f))
-                ToolBox(tool = CutlineTool.MERGER, onClick = { openMergerPicker() }, modifier = Modifier.weight(1f))
             }
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(14.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                ToolBox(tool = CutlineTool.COMPRESSOR, onClick = { openCompressorPicker() }, modifier = Modifier.weight(1f))
-                ToolBox(tool = CutlineTool.CROP, onClick = { openCropPicker() }, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(7.dp))
-
+            SectionHeader("BADLO")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 ToolBox(tool = CutlineTool.ROTATE, onClick = { openRotatePicker() }, modifier = Modifier.weight(1f))
-                ToolBox(tool = CutlineTool.AUDIO, onClick = { openAudioPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.CROP, onClick = { openCropPicker() }, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(7.dp))
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 ToolBox(tool = CutlineTool.SPEED, onClick = { openSpeedPicker() }, modifier = Modifier.weight(1f))
                 ToolBox(tool = CutlineTool.GIF, onClick = { openGifPicker() }, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(14.dp))
+
+            SectionHeader("JODO AUR NIKALO")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                ToolBox(tool = CutlineTool.MERGER, onClick = { openMergerPicker() }, modifier = Modifier.weight(1f))
+                ToolBox(tool = CutlineTool.AUDIO, onClick = { openAudioPicker() }, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(7.dp))
 
@@ -446,6 +459,18 @@ fun HomeScreen(
             Spacer(Modifier.height(16.dp))
         }
     }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text,
+        fontFamily = FontFamily.Monospace,
+        fontSize = 10.5.sp,
+        letterSpacing = 1.4.sp,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.padding(bottom = 7.dp)
+    )
 }
 
 private enum class QuickKind { CHAT, CLOCK, COMPRESS }
