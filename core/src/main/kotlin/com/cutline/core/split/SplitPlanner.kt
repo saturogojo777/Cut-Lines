@@ -118,6 +118,11 @@ object SplitPlanner {
         val cleaned = withoutExtension
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_')
+        // Defence in depth against numeric Photo Picker ids (1001251403):
+        // an all-digit stem must never become a folder name (see
+        // VideoNamePolicy for the pick-time resolver).
+        val stem = cleaned.substringBeforeLast('.', cleaned)
+        if (stem.isNotEmpty() && stem.all { it.isDigit() }) return "video"
         return cleaned.ifBlank { "video" }.take(64)
     }
 

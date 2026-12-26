@@ -184,7 +184,12 @@ class ExactTransformerExporter(private val context: Context) {
         errorMessage: String = "Merge failed — a clip may use an unsupported codec",
         stallMessage: String = "Merge stalled — a clip may use variable frame rate. " +
             "Try removing that clip.",
-        encoderFactory: Codec.EncoderFactory? = null
+        encoderFactory: Codec.EncoderFactory? = null,
+        // Compressor passes false: trim optimization (and the muxed-item
+        // shortcut for effect-free items) can bypass encoding entirely,
+        // which silently ignores the requested bitrate. Every other caller
+        // keeps the optimisation for speed.
+        trimOptimizationEnabled: Boolean = true
     ): Boolean {
         if (items.isEmpty()) return true
         val trackTypes = if (includeAudio) {
@@ -230,7 +235,7 @@ class ExactTransformerExporter(private val context: Context) {
                 val builder = Transformer.Builder(context)
                     .setLooper(looper)
                     .addListener(listener)
-                    .experimentalSetTrimOptimizationEnabled(true)
+                    .experimentalSetTrimOptimizationEnabled(trimOptimizationEnabled)
                 if (encoderFactory != null) builder.setEncoderFactory(encoderFactory)
                 builder.build()
             }

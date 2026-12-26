@@ -152,6 +152,37 @@ class CompressPlannerTest {
     }
 
     @Test
+    fun `smaller targets always request strictly smaller bitrates (on-device regression)`() {
+        // Oppo A96 regression: two different targets produced identical
+        // outputs because the requested bitrate never reached an encoder.
+        // The planner half of that contract: the request itself must move
+        // monotonically with the target.
+        val big = CompressPlanner.plan(Mode.TARGET_SIZE, QualityPreset.BALANCED, 16.0, ResolutionCap.ORIGINAL, reference)!!
+        val mid = CompressPlanner.plan(Mode.TARGET_SIZE, QualityPreset.BALANCED, 10.0, ResolutionCap.ORIGINAL, reference)!!
+        val small = CompressPlanner.plan(Mode.TARGET_SIZE, QualityPreset.BALANCED, 5.0, ResolutionCap.ORIGINAL, reference)!!
+        assertTrue(big.videoBitrateBps > mid.videoBitrateBps)
+        assertTrue(mid.videoBitrateBps > small.videoBitrateBps)
+        assertEquals(9_999_997L, mid.estimatedBytes)
+        assertEquals(5_000_002L, small.estimatedBytes)
+    }
+
+    @Test
+    fun `quality presets request strictly ordered bitrates`() {
+        val small = CompressPlanner.plan(Mode.QUALITY, QualityPreset.SMALL, 25.0, ResolutionCap.ORIGINAL, reference)!!
+        val balanced = CompressPlanner.plan(Mode.QUALITY, QualityPreset.BALANCED, 25.0, ResolutionCap.ORIGINAL, reference)!!
+        val high = CompressPlanner.plan(Mode.QUALITY, QualityPreset.HIGH, 25.0, ResolutionCap.ORIGINAL, reference)!!
+        assertTrue(small.videoBitrateBps < balanced.videoBitrateBps)
+        assertTrue(balanced.videoBitrateBps < high.videoBitrateBps)
+    }
+
+    @Test
+    fun `requested bitrate never exceeds the source video bitrate`() {
+        val huge = CompressPlanner.plan(Mode.TARGET_SIZE, QualityPreset.BALANCED, 500.0, ResolutionCap.ORIGINAL, reference)!!
+        assertEquals(2_538_666, huge.videoBitrateBps)
+        assertTrue(huge.alreadySmaller)
+    }
+
+    @Test
     fun `format bytes uses binary units with one decimal`() {
         assertEquals("0 B", CompressPlanner.formatBytes(0L))
         assertEquals("412 B", CompressPlanner.formatBytes(412L))
