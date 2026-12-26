@@ -443,7 +443,7 @@ fun SpeedScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        if (probing) "Reading video…" else "Change Speed",
+                        if (probing) "Video parha ja raha hai…" else "Speed badlo",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
