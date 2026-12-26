@@ -512,13 +512,13 @@ fun TrimmerScreen(
             // ---- Fast / Exact toggle (honest labels) ----
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ModePill(
-                    text = "Jaldi — quality waisi",
+                    text = "Fast — same quality",
                     selected = !exactMode,
                     onClick = { exactMode = false },
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "Bilkul sahi jagah — slow",
+                    text = "Exact point — slower",
                     selected = exactMode,
                     onClick = { exactMode = true },
                     modifier = Modifier.weight(1f)
@@ -527,12 +527,12 @@ fun TrimmerScreen(
             if (exactMode) {
                 StatusRow(
                     color = CutlineColors.StatusAmber,
-                    text = "Ye tareeqa clip dobara banata hai — slow hai, lekin bilkul usi frame par katega jo aap ne chuna."
+                    text = "This method re-encodes the clip — slower, but the cut lands on the exact frame you picked."
                 )
             } else if (planOk != null && planOk.range.startMs > 0L) {
                 StatusRow(
                     color = CutlineColors.StatusAmber,
-                    text = "Ye tareeqa jaldi hai aur quality bilkul waisi rehti hai — bas shuruat thodi pehle se ho sakti hai."
+                    text = "This method is fast and keeps the same quality — but the start can shift slightly earlier."
                 )
             }
             when (plan) {
@@ -565,7 +565,7 @@ fun TrimmerScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text(
-                        if (exactMode) "Bilkul sahi jagah kaato" else "Jaldi kaato",
+                        if (exactMode) "Trim at exact point" else "Trim quickly",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

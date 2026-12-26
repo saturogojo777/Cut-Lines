@@ -556,7 +556,7 @@ fun AudioExtractorScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        if (probed == null) "Awaaz parhi ja rahi hai…" else "Awaaz nikalo",
+                        if (probed == null) "Reading audio track…" else "Extract audio",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

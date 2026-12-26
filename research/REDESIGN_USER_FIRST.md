@@ -105,3 +105,18 @@ mono micro-labels, bottom nav (Home/Projects/Settings).
   “GIF banao”, “5 photos nikalo”, “4 videos jod kar ek banao” — plus
   “Video parha ja raha hai…” while probing, everywhere. Sticky bottom
   CTA bars already existed on all screens (verified); labels were the gap.
+
+## Language decision (2026-12-26, user instruction)
+
+The user decided the app language stays **English**. PR #24's Roman-Urdu
+labels and pass 2's outcome CTAs were translated back to plain English
+(v0.12.7): same wording style (outcome-first, honest Fast/Exact labels,
+role-named section headers), English words. Layout, grouping, quick
+presets, the Crop visible-region preview and the Choose honesty warning
+all stay — only the language changed. Tool subtitles are English again
+(e.g. “Cut video into pieces”, “Make the file smaller — WhatsApp 16 MB”),
+the Home headline is “Video jobs, the easy way.”, CTAs read “Trim
+quickly” / “Trim at exact point”, “Shrink to 16 MB”, “Extract audio”,
+“Join 4 videos into one”, and success actions are “Share” / “Open
+folder” / “Done”. If a Roman-Urdu mode is ever wanted, it belongs in a
+proper locale switch, not mixed-language screens.

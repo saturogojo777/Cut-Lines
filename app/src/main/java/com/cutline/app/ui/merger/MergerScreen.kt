@@ -478,10 +478,10 @@ fun MergerScreen(
                 ) {
                     Text(
                         when {
-                            probing -> "Video parha ja raha hai…"
+                            probing -> "Reading video…"
                             clips.size < MergePlanner.MIN_CLIPS ->
-                                "Videos jodo (${clips.size} video)"
-                            else -> "${clips.size} videos jod kar ek banao"
+                                "Merge videos (${clips.size} video)"
+                            else -> "Join ${clips.size} videos into one"
                         },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold

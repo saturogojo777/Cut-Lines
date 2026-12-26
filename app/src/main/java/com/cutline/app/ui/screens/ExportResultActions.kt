@@ -62,12 +62,12 @@ fun ExportFolderLinks(modifier: Modifier = Modifier) {
     var customName by remember { mutableStateOf(ExportFolder.displayName(context)) }
     val changeFolder = rememberChangeExportFolderLauncher { name -> customName = name }
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        TextButton(onClick = { changeFolder() }) { Text("Folder badlo") }
+        TextButton(onClick = { changeFolder() }) { Text("Change folder") }
         if (customName != null) {
             TextButton(onClick = {
                 ExportFolder.reset(context)
                 customName = null
-            }) { Text("Default par wapas") }
+            }) { Text("Back to default") }
         }
     }
 }
@@ -84,7 +84,7 @@ fun ExportResultActions(
     onOpenFolder: () -> Unit,
     onDone: () -> Unit,
     onOpenFile: (() -> Unit)? = null,
-    doneLabel: String = "Ho gaya",
+    doneLabel: String = "Done",
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -93,14 +93,14 @@ fun ExportResultActions(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-        ) { Text("Share karo", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text("Share", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(onClick = onOpenFolder, modifier = Modifier.weight(1f)) {
-                Text("Folder kholo")
+                Text("Open folder")
             }
             if (onOpenFile != null) {
                 OutlinedButton(onClick = onOpenFile, modifier = Modifier.weight(1f)) {

@@ -467,7 +467,7 @@ fun RotateFlipScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text(
-                        "Theek karke save karo",
+                        "Save corrected copy",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

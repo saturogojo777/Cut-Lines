@@ -645,14 +645,14 @@ fun CompressorScreen(
                 ) {
                     Text(
                         when {
-                            probing -> "Video parha ja raha hai…"
+                            probing -> "Reading video…"
                             mode == CompressPlanner.Mode.TARGET_SIZE ->
                                 if (targetMb % 1.0 == 0.0) {
-                                    "${targetMb.toInt()} MB tak chhota karo"
+                                    "Shrink to ${targetMb.toInt()} MB"
                                 } else {
-                                    "$targetMb MB tak chhota karo"
+                                    "Shrink to $targetMb MB"
                                 }
-                            else -> "Compress karo"
+                            else -> "Compress"
                         },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
