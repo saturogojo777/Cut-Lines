@@ -87,6 +87,28 @@ object MergePlanner {
 
     fun anyAudio(clips: List<ClipSpec>): Boolean = clips.any { it.hasAudio }
 
+    /**
+     * Clips whose display orientation (portrait/landscape) differs from the
+     * first clip's. The output canvas is pinned to the first clip, so these
+     * segments are letterboxed (pillarboxed) — counted so the UI can warn
+     * instead of surprising the user after export. Square clips are neutral.
+     */
+    fun mismatchedOrientationCount(clips: List<ClipSpec>): Int {
+        val first = clips.firstOrNull() ?: return 0
+        val firstClass = orientationClass(displaySize(first))
+        if (firstClass == 0) return 0
+        return clips.drop(1).count { clip ->
+            val cls = orientationClass(displaySize(clip))
+            cls != 0 && cls != firstClass
+        }
+    }
+
+    private fun orientationClass(size: RotatePlanner.Size): Int = when {
+        size.height > size.width -> 1 // portrait
+        size.width > size.height -> -1 // landscape
+        else -> 0 // square
+    }
+
     /** Clips that will play silent inside an otherwise audible merge. */
     fun silentSegmentCount(clips: List<ClipSpec>): Int =
         if (anyAudio(clips)) clips.count { !it.hasAudio } else 0

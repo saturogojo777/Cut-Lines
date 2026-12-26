@@ -171,6 +171,7 @@ fun MergerScreen(
         MergePlanner.resolveOutputSize(specs, preset)
     }
     val silentSegments = MergePlanner.silentSegmentCount(specs)
+    val mismatchedOrientation = MergePlanner.mismatchedOrientationCount(specs)
     val canMerge = clips.size >= MergePlanner.MIN_CLIPS && !probing &&
         MergePlanner.validate(specs) is MergePlanner.Validation.Ok
 
@@ -438,6 +439,14 @@ fun MergerScreen(
                 StatusRow(
                     color = CutlineColors.StatusAmber,
                     text = "$silentSegments clip(s) have no sound — those parts will be silent."
+                )
+            }
+            if (mismatchedOrientation > 0) {
+                StatusRow(
+                    color = CutlineColors.StatusAmber,
+                    text = "$mismatchedOrientation clip(s) are portrait/landscape while the first " +
+                        "clip is the other way — they will be letterboxed into the " +
+                        "${plannedSize.width}×${plannedSize.height} frame."
                 )
             }
 
