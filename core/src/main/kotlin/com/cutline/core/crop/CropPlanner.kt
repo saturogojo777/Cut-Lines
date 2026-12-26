@@ -214,6 +214,47 @@ object CropPlanner {
         AspectPreset.STANDARD_4_3 -> "4:3"
     }
 
+    /**
+     * Fraction of the cropped width/height that remains visible in the
+     * output frame, centered. Only FILL trims (scale-to-cover): a crop
+     * wider than the output frame loses its sides, a taller crop loses
+     * top/bottom. FIT keeps everything (bars appear instead) and STRETCH
+     * keeps everything (distorted), so both return (1, 1). The preview
+     * overlay uses this to show — honestly — which part FILL will cut.
+     */
+    fun visibleFractions(
+        cropWidthPx: Int,
+        cropHeightPx: Int,
+        outputWidth: Int,
+        outputHeight: Int,
+        layout: LayoutMode
+    ): Pair<Float, Float> {
+        if (layout != LayoutMode.FILL) return 1f to 1f
+        if (cropWidthPx <= 0 || cropHeightPx <= 0 || outputWidth <= 0 || outputHeight <= 0) {
+            return 1f to 1f
+        }
+        val cropAspect = cropWidthPx.toFloat() / cropHeightPx.toFloat()
+        val outputAspect = outputWidth.toFloat() / outputHeight.toFloat()
+        return if (cropAspect > outputAspect) {
+            (outputAspect / cropAspect).coerceIn(0f, 1f) to 1f
+        } else {
+            1f to (cropAspect / outputAspect).coerceIn(0f, 1f)
+        }
+    }
+
+    /** Plain-language explanation of a layout mode, shown under the pills. */
+    fun layoutHint(mode: LayoutMode): String = when (mode) {
+        LayoutMode.FIT ->
+            "Poori tasveer dikhegi — frame se bari tasveer ho to kinaron par " +
+                "khaali jagah (bars) aayegi."
+        LayoutMode.FILL ->
+            "Sirf beech wala hissa dikhega — side kinare kat jayenge. " +
+                "Preview mein katne wala hissa halka kar diya hai."
+        LayoutMode.STRETCH ->
+            "Poori tasveer frame mein phail jayegi — chehre lambe ya gole " +
+                "lag sakte hain."
+    }
+
     fun layoutLabel(mode: LayoutMode): String = when (mode) {
         LayoutMode.FIT -> "Fit"
         LayoutMode.FILL -> "Fill"

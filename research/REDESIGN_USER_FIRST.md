@@ -85,3 +85,23 @@ mono micro-labels, bottom nav (Home/Projects/Settings).
 - Settings screens are still per-tool layouts; a shared skeleton
   (preview → “kya hoga” line → options → sticky CTA) is the next pass.
 - Choose’s Continue is always enabled; tools re-probe and explain.
+
+## Pass 2 (2026-12-26, "continue")
+
+- **Choose honesty:** when the retriever probe finds nothing (no duration,
+  dims or size), the meta line no longer claims "Video ready" — it says
+  "Info nahi mil saki", the preview box stops spinning on "Loading…" and
+  shows "Preview nahi mila", and an error-toned note explains the tool
+  will re-check with its own probe (warn, don’t block — a retriever failure
+  does not always mean the extractor will fail).
+- **Crop preview tells the truth about layout:** new pure
+  `CropPlanner.visibleFractions` (unit-tested) computes the centered
+  visible fraction for FILL; the overlay shades the trimmed bands and
+  outlines the surviving region in the accent colour, and a plain hint
+  under the pills explains FIT/FILL/STRETCH outcomes in the user’s words.
+- **Outcome CTA labels on every tool:** “Jaldi kaato” / “Bilkul sahi jagah
+  kaato” (Trimmer), “3 tukre banao” (Splitter), “Crop karke save karo”,
+  “Theek karke save karo” (Rotate), “Awaaz nikalo”, “Speed badlo”,
+  “GIF banao”, “5 photos nikalo”, “4 videos jod kar ek banao” — plus
+  “Video parha ja raha hai…” while probing, everywhere. Sticky bottom
+  CTA bars already existed on all screens (verified); labels were the gap.

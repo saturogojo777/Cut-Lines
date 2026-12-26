@@ -835,7 +835,7 @@ fun SplitterScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Add Split", fontSize = 13.sp)
+                    Text("Mark lagao", fontSize = 13.sp)
                 }
                 OutlinedButton(
                     onClick = {
@@ -849,7 +849,7 @@ fun SplitterScreen(
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Clear Marks", fontSize = 13.sp)
+                    Text("Marks hatayo", fontSize = 13.sp)
                 }
             }
 
@@ -888,12 +888,12 @@ fun SplitterScreen(
                     val count = planOk?.clips?.size ?: 0
                     Text(
                         when {
-                            boundsMs <= 0L -> "Reading video…"
-                            sizeMode && !sizePartsReady -> "Calculating parts…"
-                            sizeMode && sizeParts.isEmpty() -> "Split Video"
-                            sizeMode -> "Split Video (${sizeParts.size} parts ≤$effectiveMb MB)"
-                            count == 1 -> "Split Video (1 Clip)"
-                            else -> "Split Video ($count Clips)"
+                            boundsMs <= 0L -> "Video parha ja raha hai…"
+                            sizeMode && !sizePartsReady -> "Tukron ka hisaab lag raha hai…"
+                            sizeMode && sizeParts.isEmpty() -> "Tukre banao"
+                            sizeMode -> "${sizeParts.size} tukre banao (har tukra ≤$effectiveMb MB)"
+                            count == 1 -> "Tukra banao (1)"
+                            else -> "$count tukre banao"
                         },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold

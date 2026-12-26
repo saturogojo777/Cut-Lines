@@ -202,7 +202,7 @@ fun ChooseVideoScreen(
                 parts += String.format(Locale.US, "%.1f MB", m.sizeBytes / 1_000_000.0)
             }
             if (m.durationMs > 0) parts += fmtMetaDuration(m.durationMs)
-            parts.joinToString(" · ").ifBlank { "Video ready" }
+            parts.joinToString(" · ").ifBlank { "Info nahi mil saki" }
         }
     }
 
@@ -309,7 +309,11 @@ fun ChooseVideoScreen(
                             )
                         } else {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Loading preview…", color = Color.White, fontSize = 12.sp)
+                                Text(
+                                    if (meta == null) "Loading preview…" else "Preview nahi mila",
+                                    color = Color.White,
+                                    fontSize = 12.sp
+                                )
                             }
                         }
                         Surface(
@@ -390,6 +394,30 @@ fun ChooseVideoScreen(
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Change video", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+
+            val chosenMeta = meta
+            if (chosenMeta != null &&
+                chosenMeta.durationMs <= 0L && chosenMeta.width <= 0 && chosenMeta.sizeBytes <= 0L
+            ) {
+                // Honest unreadable-video path: the Choose probe uses a
+                // retriever; the tools probe again with an extractor and
+                // may still succeed, so we warn instead of blocking.
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Is video ki info theek se nahi parhi ja saki — phir bhi " +
+                        "aage ja sakte ho, tool apna check karega. Agar masla ho " +
+                        "to doosri video chuno.",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.5.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            MaterialTheme.colorScheme.errorContainer,
+                            RoundedCornerShape(8.dp)
+                        )
+                        .padding(10.dp)
+                )
             }
 
             if (recent.isNotEmpty()) {

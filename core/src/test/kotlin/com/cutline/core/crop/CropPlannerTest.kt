@@ -175,4 +175,43 @@ class CropPlannerTest {
     fun `output naming is deterministic`() {
         assertEquals("holiday_cropped.mp4", CropPlanner.outputFileName("holiday"))
     }
+
+    @Test
+    fun `fill trims sides when crop is wider than the output frame`() {
+        val (w, h) = CropPlanner.visibleFractions(
+            1920, 1080, 1080, 1920, CropPlanner.LayoutMode.FILL
+        )
+        assertEquals(0.3158f, w, 0.001f)
+        assertEquals(1f, h, 0.001f)
+    }
+
+    @Test
+    fun `fill trims top and bottom when crop is taller than the output frame`() {
+        val (w, h) = CropPlanner.visibleFractions(
+            1080, 1080, 1920, 1080, CropPlanner.LayoutMode.FILL
+        )
+        assertEquals(1f, w, 0.001f)
+        assertEquals(0.5625f, h, 0.001f)
+    }
+
+    @Test
+    fun `fit and stretch never trim and degenerate sizes stay full`() {
+        assertEquals(
+            1f to 1f,
+            CropPlanner.visibleFractions(1920, 1080, 1080, 1920, CropPlanner.LayoutMode.FIT)
+        )
+        assertEquals(
+            1f to 1f,
+            CropPlanner.visibleFractions(1920, 1080, 1080, 1920, CropPlanner.LayoutMode.STRETCH)
+        )
+        assertEquals(
+            1f to 1f,
+            CropPlanner.visibleFractions(0, 0, 0, 0, CropPlanner.LayoutMode.FILL)
+        )
+        // Same aspect: nothing trimmed even in FILL.
+        assertEquals(
+            1f to 1f,
+            CropPlanner.visibleFractions(1280, 720, 1920, 1080, CropPlanner.LayoutMode.FILL)
+        )
+    }
 }

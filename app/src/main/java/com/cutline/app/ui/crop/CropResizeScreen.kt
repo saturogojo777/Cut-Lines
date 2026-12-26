@@ -97,6 +97,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private sealed interface CropExportUi {
     data object Idle : CropExportUi
@@ -356,10 +357,25 @@ fun CropResizeScreen(
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
+                val visibleFractions = if (displaySize != null && planned != null) {
+                    CropPlanner.visibleFractions(
+                        cropWidthPx = ((rect.right - rect.left) * displaySize.width)
+                            .roundToInt(),
+                        cropHeightPx = ((rect.bottom - rect.top) * displaySize.height)
+                            .roundToInt(),
+                        outputWidth = planned.output.width,
+                        outputHeight = planned.output.height,
+                        layout = layout
+                    )
+                } else {
+                    1f to 1f
+                }
                 CropOverlay(
                     rect = rect,
                     enabled = dimsUsable && !exporting,
                     onRectChange = { raw -> rect = applyAspectLock(raw) },
+                    visibleWidthFraction = visibleFractions.first,
+                    visibleHeightFraction = visibleFractions.second,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -466,6 +482,13 @@ fun CropResizeScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            StatusRow(
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                text = CropPlanner.layoutHint(layout)
+            )
+
+            Spacer(Modifier.height(12.dp))
+
             // ---- resolution ----
             SectionLabel("Resolution")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -532,7 +555,7 @@ fun CropResizeScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text(
-                        "Save Cropped Copy",
+                        "Crop karke save karo",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -608,8 +631,11 @@ private fun CropOverlay(
     rect: CropPlanner.CropRect,
     enabled: Boolean,
     onRectChange: (CropPlanner.CropRect) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    visibleWidthFraction: Float = 1f,
+    visibleHeightFraction: Float = 1f
 ) {
+    val accent = MaterialTheme.colorScheme.primary
     val density = LocalDensity.current
     val cornerTouchPx = with(density) { 30.dp.toPx() }
     val edgeTouchPx = with(density) { 18.dp.toPx() }
@@ -656,6 +682,30 @@ private fun CropOverlay(
                 drawLine(guide, Offset(gx, t), Offset(gx, b), guideWidth)
                 val gy = t + (b - t) * i / 3f
                 drawLine(guide, Offset(l, gy), Offset(r, gy), guideWidth)
+            }
+
+            // FILL honesty: shade the parts of the crop that the output
+            // frame will cut away, and outline the part that survives.
+            if (visibleWidthFraction < 1f || visibleHeightFraction < 1f) {
+                val vw = (r - l) * visibleWidthFraction
+                val vh = (b - t) * visibleHeightFraction
+                val vl = l + ((r - l) - vw) / 2f
+                val vt = t + ((b - t) - vh) / 2f
+                val trimDim = Color.Black.copy(alpha = 0.35f)
+                if (vl > l) {
+                    drawRect(trimDim, Offset(l, t), Size(vl - l, b - t))
+                    drawRect(trimDim, Offset(vl + vw, t), Size(r - vl - vw, b - t))
+                }
+                if (vt > t) {
+                    drawRect(trimDim, Offset(vl, t), Size(vw, vt - t))
+                    drawRect(trimDim, Offset(vl, vt + vh), Size(vw, b - vt - vh))
+                }
+                drawRect(
+                    accent,
+                    Offset(vl, vt),
+                    Size(vw, vh),
+                    style = Stroke(2.dp.toPx())
+                )
             }
 
             drawRect(

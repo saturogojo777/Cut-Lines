@@ -565,7 +565,7 @@ fun TrimmerScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text(
-                        if (exactMode) "Trim exactly" else "Trim (Fast)",
+                        if (exactMode) "Bilkul sahi jagah kaato" else "Jaldi kaato",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

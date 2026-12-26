@@ -562,7 +562,7 @@ fun VideoToGifScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        if (probing) "Reading video…" else "Make GIF",
+                        if (probing) "Video parha ja raha hai…" else "GIF banao",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
