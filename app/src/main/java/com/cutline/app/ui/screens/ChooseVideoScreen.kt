@@ -535,14 +535,5 @@ private fun loadChosenMeta(context: Context, uri: Uri): Pair<ChosenVideoMeta?, B
     return meta to bitmap
 }
 
-private fun chooseDisplayName(context: Context, uri: Uri): String {
-    return try {
-        context.contentResolver.query(
-            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) cursor.getString(0) else uri.lastPathSegment
-        } ?: uri.lastPathSegment ?: "video"
-    } catch (e: Exception) {
-        uri.lastPathSegment ?: "video"
-    }
-}
+private fun chooseDisplayName(context: Context, uri: Uri): String =
+    com.cutline.app.export.PickedVideoNames.resolve(context, uri)

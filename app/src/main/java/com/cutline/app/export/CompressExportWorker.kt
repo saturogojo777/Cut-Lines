@@ -7,10 +7,14 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Log
+import android.media.metrics.LogSessionId
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
 import androidx.media3.transformer.AudioEncoderSettings
+import androidx.media3.transformer.Codec
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
@@ -65,6 +69,12 @@ class CompressExportWorker(
         const val KEY_AFTER_BYTES = "after_bytes"
         const val KEY_OUT_W = "out_w"
         const val KEY_OUT_H = "out_h"
+        const val KEY_ENCODER_NAME = "encoder_name"
+        const val KEY_REQUESTED_KBPS = "requested_kbps"
+        const val KEY_ACTUAL_KBPS = "actual_kbps"
+        const val KEY_DIAGNOSTIC = "diagnostic"
+
+        private const val TAG = "CompressExportWorker"
         const val KEY_ERROR = "error"
 
         const val NOTIFICATION_ID = 4219
@@ -121,32 +131,56 @@ class CompressExportWorker(
                 ?: return@withContext Result.failure(
                     workDataOf(KEY_ERROR to "Could not plan this compression — try Target Size mode")
                 )
+            if (plan.alreadySmaller && !plan.resolutionCapped) {
+                // Re-encoding a file that already fits the target can only
+                // make it bigger (encoder overhead) — refuse cleanly.
+                val targetLabel = if (targetMb % 1.0 == 0.0) {
+                    "${targetMb.toInt()} MB"
+                } else {
+                    "$targetMb MB"
+                }
+                return@withContext Result.failure(
+                    workDataOf(
+                        KEY_ERROR to "This video (${CompressPlanner.formatBytes(probed.fileSizeBytes)}) " +
+                            "is already smaller than your $targetLabel target — nothing to save. " +
+                            "Lower the target size or add a resolution cap."
+                    )
+                )
+            }
 
             val itemBuilder = EditedMediaItem.Builder(
                 MediaItem.Builder().setUri(uri).build()
             )
-            if (plan.outputWidth != probed.displayWidth ||
-                plan.outputHeight != probed.displayHeight
-            ) {
-                // Resizing: pin the exact planned size via Presentation.
-                val presentation = Presentation.createForWidthAndHeight(
-                    plan.outputWidth,
-                    plan.outputHeight,
-                    Presentation.LAYOUT_SCALE_TO_FIT
-                )
-                itemBuilder.setEffects(Effects(emptyList(), listOf(presentation)))
-            }
-            // Same-size (Original cap) encodes skip the effect entirely: no
-            // GL Presentation pass, so frames go straight from decoder to
-            // the hardware encoder (PR1 speed fix — the always-on effect
-            // cost a full extra GL pass at source resolution).
+            // ALWAYS pin the planned size via Presentation — even when it
+            // equals the source size. The earlier same-size shortcut (no
+            // effect at all) made the item eligible for Media3's
+            // mux/transmux optimisation, which never consults the encoder
+            // factory: the requested bitrate was silently ignored and two
+            // different settings produced byte-identical outputs on the
+            // Oppo A96. The GL pass is the price of a guaranteed re-encode.
+            val presentation = Presentation.createForWidthAndHeight(
+                plan.outputWidth,
+                plan.outputHeight,
+                Presentation.LAYOUT_SCALE_TO_FIT
+            )
+            itemBuilder.setEffects(Effects(emptyList(), listOf(presentation)))
             val item = itemBuilder.build()
 
-            val factory = DefaultEncoderFactory.Builder(applicationContext)
+            // Target-size mode requests CBR: a size target is a hard
+            // budget, and VBR overshoot on Qualcomm encoders breaks it
+            // (LightCompressor uses CBR for the same reason). Quality
+            // presets keep VBR so easy scenes spend fewer bits.
+            val bitrateMode = if (mode == CompressPlanner.Mode.TARGET_SIZE) {
+                MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR
+            } else {
+                MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR
+            }
+            val diagnostics = EncoderDiagnostics()
+            val delegateFactory = DefaultEncoderFactory.Builder(applicationContext)
                 .setRequestedVideoEncoderSettings(
                     VideoEncoderSettings.Builder()
                         .setBitrate(plan.videoBitrateBps)
-                        .setBitrateMode(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)
+                        .setBitrateMode(bitrateMode)
                         .build()
                 )
                 .setRequestedAudioEncoderSettings(
@@ -155,6 +189,7 @@ class CompressExportWorker(
                         .build()
                 )
                 .build()
+            val factory = DiagnosticEncoderFactory(delegateFactory, diagnostics)
 
             setForeground(
                 ForegroundInfo(
@@ -193,7 +228,8 @@ class CompressExportWorker(
                 isCancelled = { isStopped },
                 errorMessage = "Compression failed — the video may use an unsupported codec",
                 stallMessage = "Compression stalled — the video may use variable frame rate.",
-                encoderFactory = factory
+                encoderFactory = factory,
+                trimOptimizationEnabled = false
             )
             if (!completed || isStopped) {
                 return@withContext Result.success() // cancelled — temps cleaned in finally
@@ -205,6 +241,45 @@ class CompressExportWorker(
                 )
             }
             val afterBytes = tempFile.length()
+            // Beta diagnostics: which encoder actually ran, what we asked
+            // for, and what the finished file really carries. Media3 may
+            // clamp/ignore requested settings per-encoder, so the request
+            // is verified here instead of being assumed (Oppo A96 check).
+            val requestedKbps = plan.videoBitrateBps / 1000
+            val actualTotalBps = if (probed.durationMs > 0L) {
+                afterBytes * 8000L / probed.durationMs
+            } else {
+                0L
+            }
+            val actualVideoBps = (actualTotalBps - plan.audioBitrateBps).coerceAtLeast(0L)
+            val actualKbps = actualVideoBps / 1000L
+            val encoderName = diagnostics.videoCodecName ?: "unknown"
+            val diagnostic = "Encoder $encoderName \u00b7 requested ~$requestedKbps kbps " +
+                "\u00b7 actual ~$actualKbps kbps"
+            Log.i(
+                TAG,
+                "compress done: $diagnostic (mode=$mode, formatBitrate=" +
+                    "${diagnostics.videoFormatBitrateBps}bps, " +
+                    "${probed.fileSizeBytes} -> $afterBytes bytes)"
+            )
+            if (probed.fileSizeBytes > 0L && afterBytes >= probed.fileSizeBytes) {
+                // Honesty gate: a "compressed" file that is not smaller is
+                // never published as a success.
+                return@withContext Result.failure(
+                    workDataOf(
+                        KEY_ERROR to "Compressed file isn't smaller " +
+                            "(${CompressPlanner.formatBytes(afterBytes)} vs " +
+                            "${CompressPlanner.formatBytes(probed.fileSizeBytes)}) — " +
+                            "nothing was saved. Try Small quality or a lower target size.\n$diagnostic",
+                        KEY_BEFORE_BYTES to probed.fileSizeBytes,
+                        KEY_AFTER_BYTES to afterBytes,
+                        KEY_ENCODER_NAME to encoderName,
+                        KEY_REQUESTED_KBPS to requestedKbps,
+                        KEY_ACTUAL_KBPS to actualKbps,
+                        KEY_DIAGNOSTIC to diagnostic
+                    )
+                )
+            }
             val (contentUri, path) = ClipExportSupport.publish(
                 applicationContext, tempFile, outputName, baseName
             )
@@ -217,6 +292,10 @@ class CompressExportWorker(
                     KEY_AFTER_BYTES to afterBytes,
                     KEY_OUT_W to plan.outputWidth,
                     KEY_OUT_H to plan.outputHeight,
+                    KEY_ENCODER_NAME to encoderName,
+                    KEY_REQUESTED_KBPS to requestedKbps,
+                    KEY_ACTUAL_KBPS to actualKbps,
+                    KEY_DIAGNOSTIC to diagnostic,
                     KEY_PROGRESS to 1000
                 )
             )
@@ -333,4 +412,48 @@ class CompressExportWorker(
 
     private fun MediaFormat.getLongOrNull(key: String): Long? =
         if (containsKey(key)) getLong(key) else null
+}
+
+/** Captured encoder facts for the beta diagnostic line (see worker). */
+private class EncoderDiagnostics {
+    @Volatile var videoCodecName: String? = null
+    @Volatile var audioCodecName: String? = null
+    @Volatile var videoFormatBitrateBps: Int = 0
+    @Volatile var audioFormatBitrateBps: Int = 0
+}
+
+/**
+ * Observation-only [Codec.EncoderFactory] wrapper: delegates every call to
+ * Media3's [DefaultEncoderFactory] (which owns encoder selection, bitrate
+ * clamping and fallback) and records which codec was actually picked and
+ * which format bitrate it was configured with. The wrapper changes no
+ * behaviour — it exists so the requested-settings contract can be verified
+ * on real hardware instead of assumed.
+ */
+@SuppressLint("UnsafeOptInUsageError")
+@OptIn(UnstableApi::class)
+private class DiagnosticEncoderFactory(
+    private val delegate: Codec.EncoderFactory,
+    private val diagnostics: EncoderDiagnostics
+) : Codec.EncoderFactory {
+
+    override fun createForVideoEncoding(
+        format: Format,
+        logSessionId: LogSessionId?
+    ): Codec {
+        val codec = delegate.createForVideoEncoding(format, logSessionId)
+        diagnostics.videoCodecName = runCatching { codec.name }.getOrNull()
+        diagnostics.videoFormatBitrateBps = format.averageBitrate
+        return codec
+    }
+
+    override fun createForAudioEncoding(
+        format: Format,
+        logSessionId: LogSessionId?
+    ): Codec {
+        val codec = delegate.createForAudioEncoding(format, logSessionId)
+        diagnostics.audioCodecName = runCatching { codec.name }.getOrNull()
+        diagnostics.audioFormatBitrateBps = format.bitrate
+        return codec
+    }
 }

@@ -100,7 +100,10 @@ private sealed interface CompressExportUi {
         val beforeBytes: Long,
         val afterBytes: Long,
         val outWidth: Int = 0,
-        val outHeight: Int = 0
+        val outHeight: Int = 0,
+        val encoderName: String = "",
+        val requestedKbps: Long = 0L,
+        val actualKbps: Long = 0L
     ) : CompressExportUi
     data class Failed(val message: String) : CompressExportUi
 }
@@ -226,7 +229,10 @@ fun CompressorScreen(
                         beforeBytes = info.outputData.getLong(CompressExportWorker.KEY_BEFORE_BYTES, -1L),
                         afterBytes = info.outputData.getLong(CompressExportWorker.KEY_AFTER_BYTES, -1L),
                         outWidth = info.outputData.getInt(CompressExportWorker.KEY_OUT_W, 0),
-                        outHeight = info.outputData.getInt(CompressExportWorker.KEY_OUT_H, 0)
+                        outHeight = info.outputData.getInt(CompressExportWorker.KEY_OUT_H, 0),
+                        encoderName = info.outputData.getString(CompressExportWorker.KEY_ENCODER_NAME) ?: "",
+                        requestedKbps = info.outputData.getLong(CompressExportWorker.KEY_REQUESTED_KBPS, 0L),
+                        actualKbps = info.outputData.getLong(CompressExportWorker.KEY_ACTUAL_KBPS, 0L)
                     )
                     pendingWorkId = null
                     break
@@ -693,6 +699,19 @@ fun CompressorScreen(
                             StatusRow(
                                 color = CutlineColors.StatusAmber,
                                 text = "The result isn't smaller — the encoder needed more room than expected."
+                            )
+                        }
+                        if (state.encoderName.isNotBlank() && state.requestedKbps > 0L) {
+                            // Beta diagnostic: proves which encoder ran and
+                            // whether the requested bitrate reached it.
+                            StatusRow(
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                                text = "Encoder ${state.encoderName} \u00b7 requested ~${state.requestedKbps} kbps" +
+                                    if (state.actualKbps > 0L) {
+                                        " \u00b7 actual ~${state.actualKbps} kbps"
+                                    } else {
+                                        ""
+                                    }
                             )
                         }
                     }

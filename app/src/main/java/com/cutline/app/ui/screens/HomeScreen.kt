@@ -2,7 +2,6 @@ package com.cutline.app.ui.screens
 
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -644,22 +643,5 @@ private fun SkyNavItem(
     }
 }
 
-private fun displayName(context: Context, uri: Uri): String {
-    return try {
-        context.contentResolver.query(
-            uri,
-            arrayOf(OpenableColumns.DISPLAY_NAME),
-            null,
-            null,
-            null
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                cursor.getString(0)
-            } else {
-                uri.lastPathSegment
-            }
-        } ?: uri.lastPathSegment ?: "video"
-    } catch (e: Exception) {
-        uri.lastPathSegment ?: "video"
-    }
-}
+private fun displayName(context: Context, uri: Uri): String =
+    com.cutline.app.export.PickedVideoNames.resolve(context, uri)

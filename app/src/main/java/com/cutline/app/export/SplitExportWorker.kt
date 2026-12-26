@@ -16,6 +16,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.cutline.core.split.SampleBufferSizing
+import com.cutline.core.split.TimestampRebaser
 import com.cutline.core.split.SplitPlanner
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +65,11 @@ class SplitExportWorker(
         const val KEY_ERROR = "error"
         const val KEY_PART_COUNT = "part_count"
         const val KEY_OVERSIZED = "oversized_gops"
+        const val KEY_DROPPED_SAMPLES = "dropped_samples"
+
+        // Unreadable samples are dropped (and counted) instead of aborting
+        // the whole export; this ceiling keeps a truly broken file honest.
+        private const val MAX_DROPPED_SAMPLES = 60
 
         const val CHANNEL_ID = "cutline_export"
         const val NOTIFICATION_ID = 4211
@@ -231,6 +237,7 @@ class SplitExportWorker(
                         KEY_SNAPPED to 0,
                         KEY_PART_COUNT to clips.size,
                         KEY_OVERSIZED to oversizedCount,
+                        KEY_DROPPED_SAMPLES to 0,
                         KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                         KEY_SAVE_PATH to savedLocations.first().second,
                         KEY_NAMES to savedLocations.map { it.second.substringAfterLast('/') }.toTypedArray(),
@@ -277,6 +284,8 @@ class SplitExportWorker(
             var failedClip = -1 // 1-based clip number on failure, -1 = none
             var failedValidation = false
             var failureDetail: String? = null
+            var droppedSamples = 0
+            val rebaser = TimestampRebaser(0L)
 
             fun openClip(pos: Int, startUs: Long): Boolean {
                 val clip = clips[pos]
@@ -289,7 +298,7 @@ class SplitExportWorker(
                     // MediaMuxer contract: add every selected track, then
                     // start(), before the first writeSampleData call.
                     for (trackIndex in trackIndices) {
-                        map[trackIndex] = newMuxer.addTrack(source.getTrackFormat(trackIndex))
+                        map[trackIndex] = addTrackSafe(newMuxer, source.getTrackFormat(trackIndex))
                     }
                     newMuxer.start()
                     muxer = newMuxer
@@ -297,6 +306,7 @@ class SplitExportWorker(
                     clipFile = file
                     clipStartUs = startUs
                     samplesInClip = 0
+                    rebaser.reset(startUs)
                     true
                 } catch (e: Exception) {
                     val mimes = trackIndices.joinToString(",") { idx ->
@@ -353,7 +363,13 @@ class SplitExportWorker(
                 val trackIndex = source.sampleTrackIndex
                 if (trackIndex < 0) break
                 val timeUs = source.sampleTime
-                if (timeUs < 0) break
+                if (timeUs < 0) {
+                    // AAC priming / edit-list samples can carry negative
+                    // timestamps at the head of a track. Skipping them is
+                    // safe; aborting here killed clip 1 on some devices.
+                    if (!source.advance()) break
+                    continue
+                }
                 val isVideoSample = trackIndex == videoIndex
                 if (isVideoSample &&
                     source.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
@@ -452,11 +468,29 @@ class SplitExportWorker(
                         break
                     }
                     if (failedClip >= 0) break
-                    if (size < 0) break // EOS: finish the current clip cleanly below
+                    if (size < 0) {
+                        // The platform still cannot hand us this sample
+                        // (after growth retries above). If the extractor is
+                        // truly at EOS, advance() below ends the loop and the
+                        // current clip closes cleanly; otherwise drop just
+                        // this sample and keep copying instead of failing
+                        // every remaining clip.
+                        droppedSamples++
+                        if (droppedSamples > MAX_DROPPED_SAMPLES) {
+                            failedClip = clipPos + 1
+                            failureDetail = "too many unreadable samples " +
+                                "($droppedSamples dropped; last track=$trackIndex, " +
+                                "ptsUs=$timeUs, cap=${buffer.capacity()})"
+                            Log.e(TAG, "Splitter copy failed: $failureDetail")
+                            break
+                        }
+                        if (!source.advance()) break
+                        continue
+                    }
                     val info = android.media.MediaCodec.BufferInfo().apply {
                         offset = 0
                         this.size = size
-                        presentationTimeUs = timeUs
+                        presentationTimeUs = rebaser.map(trackIndex, timeUs)
                         // MediaMuxer wants MediaCodec.BUFFER_FLAG_*; MediaExtractor
                         // reports SAMPLE_FLAG_* — map explicitly (sync => key frame).
                         val extractorFlags = source.sampleFlags
@@ -526,6 +560,9 @@ class SplitExportWorker(
                 )
             }
 
+            if (droppedSamples > 0) {
+                Log.w(TAG, "Splitter dropped $droppedSamples unreadable sample(s) during copy")
+            }
             source.release()
             if (isStopped) {
                 return@withContext Result.success() // cancelled — temps cleaned in finally
@@ -538,6 +575,7 @@ class SplitExportWorker(
                     KEY_SNAPPED to snappedCount,
                     KEY_PART_COUNT to savedLocations.size,
                     KEY_OVERSIZED to oversizedCount,
+                    KEY_DROPPED_SAMPLES to droppedSamples,
                     KEY_FIRST_URI to (savedLocations.first().first ?: ""),
                     KEY_SAVE_PATH to savedLocations.first().second,
                     KEY_NAMES to savedLocations.map { it.second.substringAfterLast('/') }.toTypedArray(),
@@ -565,6 +603,60 @@ class SplitExportWorker(
             }
             tempDir.deleteRecursively()
         }
+    }
+
+    /**
+     * Adds [format] to [newMuxer], retrying once with a whitelisted copy when
+     * the extractor's raw format carries vendor keys this muxer rejects.
+     * MediaMuxer only needs the codec-defining keys; the copy keeps exactly
+     * those (mime, dims, frame rate, bitrate, profile/level, codec-private
+     * data, audio layout, rotation, colour).
+     */
+    private fun addTrackSafe(newMuxer: MediaMuxer, format: MediaFormat): Int {
+        return try {
+            newMuxer.addTrack(format)
+        } catch (_: Exception) {
+            newMuxer.addTrack(muxerSafeFormat(format))
+        }
+    }
+
+    private fun muxerSafeFormat(sourceFormat: MediaFormat): MediaFormat {
+        val out = MediaFormat()
+        fun has(key: String): Boolean = sourceFormat.containsKey(key)
+        fun putString(key: String) {
+            if (has(key)) runCatching { sourceFormat.getString(key) }
+                .getOrNull()?.let { out.setString(key, it) }
+        }
+        fun putInt(key: String) {
+            if (has(key)) runCatching { sourceFormat.getInteger(key) }
+                .getOrNull()?.let { out.setInteger(key, it) }
+        }
+        fun putFloat(key: String) {
+            if (has(key)) runCatching { sourceFormat.getFloat(key) }
+                .getOrNull()?.let { out.setFloat(key, it) }
+        }
+        fun putBuffer(key: String) {
+            if (has(key)) runCatching { sourceFormat.getByteBuffer(key) }
+                .getOrNull()?.let { out.setByteBuffer(key, it) }
+        }
+        putString(MediaFormat.KEY_MIME)
+        putInt(MediaFormat.KEY_WIDTH)
+        putInt(MediaFormat.KEY_HEIGHT)
+        putFloat(MediaFormat.KEY_FRAME_RATE)
+        putInt(MediaFormat.KEY_BIT_RATE)
+        putInt(MediaFormat.KEY_PROFILE)
+        putInt(MediaFormat.KEY_LEVEL)
+        putInt(MediaFormat.KEY_CHANNEL_COUNT)
+        putInt(MediaFormat.KEY_SAMPLE_RATE)
+        putInt(MediaFormat.KEY_ROTATION)
+        putInt(MediaFormat.KEY_COLOR_STANDARD)
+        putInt(MediaFormat.KEY_COLOR_TRANSFER)
+        putInt(MediaFormat.KEY_COLOR_RANGE)
+        putInt("aac-profile")
+        putBuffer("csd-0")
+        putBuffer("csd-1")
+        putBuffer("csd-2")
+        return out
     }
 
     /**

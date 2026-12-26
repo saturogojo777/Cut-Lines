@@ -162,5 +162,9 @@ class SplitPlannerTest {
         assertEquals("video", SplitPlanner.sanitizeBaseName("///"))
         assertEquals("video", SplitPlanner.sanitizeBaseName(""))
         assertEquals("a.b", SplitPlanner.sanitizeBaseName("a.b.mp4"))
+        // Numeric Photo Picker ids must never become folder names (Oppo bug).
+        assertEquals("video", SplitPlanner.sanitizeBaseName("1001251403"))
+        assertEquals("video", SplitPlanner.sanitizeBaseName("1001251403.mp4"))
+        assertEquals("2026_trip", SplitPlanner.sanitizeBaseName("2026_trip.mp4"))
     }
 }

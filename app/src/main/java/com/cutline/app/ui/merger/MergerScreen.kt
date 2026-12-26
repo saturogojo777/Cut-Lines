@@ -9,7 +9,6 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -675,21 +674,8 @@ private fun StatusRow(color: Color, text: String) {
     }
 }
 
-private fun queryDisplayName(context: Context, uri: Uri): String {
-    var name: String? = null
-    try {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (idx >= 0) name = cursor.getString(idx)
-                }
-            }
-    } catch (_: Exception) {
-        // fall through to the default below
-    }
-    return name?.takeIf { it.isNotBlank() } ?: "video"
-}
+private fun queryDisplayName(context: Context, uri: Uri): String =
+    com.cutline.app.export.PickedVideoNames.resolve(context, uri)
 
 /** Probes one clip for the list UI (mirrors the worker's probe facts). */
 private fun probeMergeClip(context: Context, uri: Uri, name: String): MergeClipUi? {
