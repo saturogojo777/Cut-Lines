@@ -773,10 +773,12 @@ fun SplitterScreen(
                         text = "Parts of about $customMb MB each (decimal MB)"
                     )
                 }
-                StatusRow(
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-                    text = "16 MB parts fit WhatsApp's limit — actual sizes vary slightly by container."
-                )
+                if (effectiveMb == 16) {
+                    StatusRow(
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                        text = "16 MB parts fit WhatsApp's limit — actual sizes vary slightly by container."
+                    )
+                }
             }
 
             Spacer(Modifier.height(14.dp))

@@ -777,7 +777,8 @@
     spSizeNote.hidden = false;
     spSizeNote.textContent = state.fileSize > 0
       ? "≈" + parts + " parts of ≤" + state.budgetMb + " MB — in the app, cuts land " +
-        "only on keyframes. 16 MB parts fit WhatsApp's limit."
+        "only on keyframes." +
+        (state.budgetMb === 16 ? " 16 MB parts fit WhatsApp's limit." : "")
       : "Pick a video to estimate part sizes.";
   }
   function setSplitBySize(on) {
