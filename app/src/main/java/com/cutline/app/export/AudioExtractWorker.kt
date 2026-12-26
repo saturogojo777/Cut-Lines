@@ -422,6 +422,7 @@ class AudioExtractWorker(
                 var eosQueued = false
                 var outputDone = false
                 var emptyRounds = 0
+                var nullInputRounds = 0
                 while (!outputDone) {
                     if (isStopped) break
                     // Feed one input buffer when the decoder asks for one.
@@ -434,7 +435,17 @@ class AudioExtractWorker(
                                 )
                                 eosQueued = true
                             } else {
-                                val inputBuffer = decoder.getInputBuffer(inputIndex)!!
+                                val inputBuffer = decoder.getInputBuffer(inputIndex)
+                                if (inputBuffer == null) {
+                                    // Rare platform null — retry a few rounds
+                                    // instead of crashing; persistent nulls
+                                    // end the feed (EOS next round) so the
+                                    // loop can never spin forever.
+                                    nullInputRounds++
+                                    if (nullInputRounds > 50) inputDone = true
+                                    continue
+                                }
+                                nullInputRounds = 0
                                 inputBuffer.clear()
                                 val sampleSize = source.readSampleData(inputBuffer, 0)
                                 val sampleTime = if (sampleSize >= 0) source.sampleTime else -1L
@@ -457,7 +468,12 @@ class AudioExtractWorker(
                     val outputInfo = MediaCodec.BufferInfo()
                     var outputIndex = decoder.dequeueOutputBuffer(outputInfo, 10_000)
                     while (outputIndex >= 0) {
-                        val outputBuffer = decoder.getOutputBuffer(outputIndex)!!
+                        val outputBuffer = decoder.getOutputBuffer(outputIndex)
+                        if (outputBuffer == null) {
+                            decoder.releaseOutputBuffer(outputIndex, false)
+                            outputIndex = decoder.dequeueOutputBuffer(outputInfo, 0)
+                            continue
+                        }
                         val frameCount = if (outputInfo.size > 0) {
                             outputInfo.size / bytesPerFrame.coerceAtLeast(1)
                         } else {

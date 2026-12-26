@@ -130,6 +130,7 @@ private sealed interface ExportUi {
         val firstUri: String,
         val savePath: String,
         val oversized: Int = 0,
+        val droppedSamples: Int = 0,
         val names: List<String> = emptyList(),
         val uris: List<String> = emptyList(),
         val folders: List<String> = emptyList()
@@ -299,6 +300,7 @@ fun SplitterScreen(
                         firstUri = info.outputData.getString(SplitExportWorker.KEY_FIRST_URI) ?: "",
                         savePath = info.outputData.getString(SplitExportWorker.KEY_SAVE_PATH) ?: "",
                         oversized = info.outputData.getInt(SplitExportWorker.KEY_OVERSIZED, 0),
+                        droppedSamples = info.outputData.getInt(SplitExportWorker.KEY_DROPPED_SAMPLES, 0),
                         names = savedNames,
                         uris = savedUris,
                         folders = savedFolders
@@ -943,6 +945,13 @@ fun SplitterScreen(
                             color = CutlineColors.StatusAmber,
                             text = "${state.oversized} segment(s) larger than the size limit — " +
                                 "cuts only happen at keyframes"
+                        )
+                    }
+                    if (state.droppedSamples > 0) {
+                        StatusRow(
+                            color = CutlineColors.StatusAmber,
+                            text = "${state.droppedSamples} damaged sample(s) in this video were " +
+                                "skipped — a brief glitch may appear at those spots"
                         )
                     }
                     ExportResultActions(

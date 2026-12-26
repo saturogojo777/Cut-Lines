@@ -11,6 +11,7 @@ import android.util.Log
 import android.media.metrics.LogSessionId
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
 import androidx.media3.transformer.AudioEncoderSettings
@@ -175,21 +176,25 @@ class CompressExportWorker(
             } else {
                 MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR
             }
-            val diagnostics = EncoderDiagnostics()
-            val delegateFactory = DefaultEncoderFactory.Builder(applicationContext)
-                .setRequestedVideoEncoderSettings(
-                    VideoEncoderSettings.Builder()
-                        .setBitrate(plan.videoBitrateBps)
-                        .setBitrateMode(bitrateMode)
-                        .build()
-                )
-                .setRequestedAudioEncoderSettings(
-                    AudioEncoderSettings.Builder()
-                        .setBitrate(plan.audioBitrateBps)
-                        .build()
-                )
-                .build()
-            val factory = DiagnosticEncoderFactory(delegateFactory, diagnostics)
+            var diagnostics = EncoderDiagnostics()
+            var attemptVideoBps = plan.videoBitrateBps
+            fun buildFactory(videoBps: Int, capture: EncoderDiagnostics): Codec.EncoderFactory {
+                val delegateFactory = DefaultEncoderFactory.Builder(applicationContext)
+                    .setRequestedVideoEncoderSettings(
+                        VideoEncoderSettings.Builder()
+                            .setBitrate(videoBps)
+                            .setBitrateMode(bitrateMode)
+                            .build()
+                    )
+                    .setRequestedAudioEncoderSettings(
+                        AudioEncoderSettings.Builder()
+                            .setBitrate(plan.audioBitrateBps)
+                            .build()
+                    )
+                    .build()
+                return DiagnosticEncoderFactory(delegateFactory, capture)
+            }
+            var factory = buildFactory(attemptVideoBps, diagnostics)
 
             setForeground(
                 ForegroundInfo(
@@ -203,7 +208,7 @@ class CompressExportWorker(
             tempDir.mkdirs()
             val baseName = SplitPlanner.sanitizeBaseName(displayName)
             val outputName = CompressPlanner.outputFileName(displayName)
-            val tempFile = File(tempDir, outputName)
+            var tempFile = File(tempDir, outputName)
 
             var lastAnnounced = -1
             val completed = ExactTransformerExporter(applicationContext).exportMerged(
@@ -235,6 +240,73 @@ class CompressExportWorker(
                 return@withContext Result.success() // cancelled — temps cleaned in finally
             }
 
+            // Overshoot retry (one): some hardware encoders spend well above
+            // the requested bitrate even in CBR (observed on Snapdragon 680:
+            // ~680 kbps actual for a 459 kbps request). When the first
+            // attempt misses the size budget, scale the request by the
+            // measured overshoot and encode once more instead of failing
+            // or publishing an oversized "compressed" file.
+            val firstBytes = tempFile.length()
+            val targetBytes = if (mode == CompressPlanner.Mode.TARGET_SIZE) {
+                (targetMb * 1_000_000.0).toLong()
+            } else {
+                0L
+            }
+            val overshootsTarget = targetBytes > 0L && firstBytes > targetBytes * 102 / 100
+            val notSmaller = probed.fileSizeBytes > 0L && firstBytes >= probed.fileSizeBytes
+            if (firstBytes > 0L && (overshootsTarget || notSmaller) && !isStopped) {
+                val desiredBytes = when {
+                    targetBytes > 0L -> targetBytes
+                    probed.fileSizeBytes > 0L -> probed.fileSizeBytes * 9 / 10
+                    else -> firstBytes * 4 / 5
+                }
+                val scale = (desiredBytes.toDouble() / firstBytes.toDouble())
+                    .coerceIn(0.10, 0.95)
+                val correctedBps = (attemptVideoBps * scale).toInt()
+                    .coerceIn(CompressPlanner.MIN_VIDEO_BITRATE_BPS, attemptVideoBps)
+                val retryBps = if (correctedBps < attemptVideoBps) {
+                    correctedBps
+                } else {
+                    maxOf(CompressPlanner.MIN_VIDEO_BITRATE_BPS, attemptVideoBps / 2)
+                }
+                Log.i(
+                    TAG,
+                    "compress overshoot: first=$firstBytes bytes, retrying at " +
+                        "$retryBps bps (was $attemptVideoBps)"
+                )
+                val retryDiagnostics = EncoderDiagnostics()
+                val retryFile = File(tempDir, "retry_$outputName")
+                val retryCompleted = try {
+                    ExactTransformerExporter(applicationContext).exportMerged(
+                        items = listOf(item),
+                        includeAudio = probed.hasAudio,
+                        totalDurationMs = probed.durationMs,
+                        outputFile = retryFile,
+                        onProgress = { permille ->
+                            if (permille - lastAnnounced >= 10 || permille >= 1000) {
+                                lastAnnounced = permille
+                                setProgress(workDataOf(KEY_PROGRESS to permille))
+                            }
+                        },
+                        isCancelled = { isStopped },
+                        errorMessage = "Compression failed — the video may use an unsupported codec",
+                        stallMessage = "Compression stalled — the video may use variable frame rate.",
+                        encoderFactory = buildFactory(retryBps, retryDiagnostics),
+                        trimOptimizationEnabled = false
+                    )
+                } catch (_: Exception) {
+                    false // keep the first attempt's file + diagnostics
+                }
+                if (retryCompleted && !isStopped && retryFile.length() > 0L) {
+                    attemptVideoBps = retryBps
+                    diagnostics = retryDiagnostics
+                    tempFile = retryFile
+                }
+            }
+            if (isStopped) {
+                return@withContext Result.success() // cancelled during retry
+            }
+
             if (!ClipExportSupport.probeClip(tempFile, probed.durationMs)) {
                 return@withContext Result.failure(
                     workDataOf(KEY_ERROR to "Validation failed — nothing was published")
@@ -245,7 +317,7 @@ class CompressExportWorker(
             // for, and what the finished file really carries. Media3 may
             // clamp/ignore requested settings per-encoder, so the request
             // is verified here instead of being assumed (Oppo A96 check).
-            val requestedKbps = plan.videoBitrateBps / 1000
+            val requestedKbps = attemptVideoBps / 1000
             val actualTotalBps = if (probed.durationMs > 0L) {
                 afterBytes * 8000L / probed.durationMs
             } else {
@@ -267,10 +339,11 @@ class CompressExportWorker(
                 // never published as a success.
                 return@withContext Result.failure(
                     workDataOf(
-                        KEY_ERROR to "Compressed file isn't smaller " +
-                            "(${CompressPlanner.formatBytes(afterBytes)} vs " +
-                            "${CompressPlanner.formatBytes(probed.fileSizeBytes)}) — " +
-                            "nothing was saved. Try Small quality or a lower target size.\n$diagnostic",
+                        KEY_ERROR to "Result (${CompressPlanner.formatBytes(afterBytes)}) " +
+                            "is not smaller than your original " +
+                            "(${CompressPlanner.formatBytes(probed.fileSizeBytes)}) — " +
+                            "nothing was saved. Try Small quality or a lower target size. " +
+                            "$diagnostic.",
                         KEY_BEFORE_BYTES to probed.fileSizeBytes,
                         KEY_AFTER_BYTES to afterBytes,
                         KEY_ENCODER_NAME to encoderName,
@@ -431,7 +504,7 @@ private class EncoderDiagnostics {
  * on real hardware instead of assumed.
  */
 @SuppressLint("UnsafeOptInUsageError")
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, ExperimentalApi::class)
 private class DiagnosticEncoderFactory(
     private val delegate: Codec.EncoderFactory,
     private val diagnostics: EncoderDiagnostics
@@ -456,4 +529,18 @@ private class DiagnosticEncoderFactory(
         diagnostics.audioFormatBitrateBps = format.bitrate
         return codec
     }
+
+    // CRITICAL delegation (on-device regression, Oppo A96): the interface
+    // defaults for these three methods return "no encoding needed" /
+    // "supported", which makes Transformer take a mux/transmux shortcut
+    // and NEVER call createForVideoEncoding — requested bitrate ignored,
+    // codec name stays "unknown", output ≈ original size. The delegate's
+    // answers (needs encoding when settings are non-default) must be
+    // forwarded verbatim.
+    override fun videoNeedsEncoding(): Boolean = delegate.videoNeedsEncoding()
+
+    override fun audioNeedsEncoding(): Boolean = delegate.audioNeedsEncoding()
+
+    override fun isVideoFormatSupported(format: Format): Boolean =
+        delegate.isVideoFormatSupported(format)
 }

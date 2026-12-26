@@ -120,6 +120,28 @@ class MergePlannerTest {
     }
 
     @Test
+    fun `orientation mismatch counts only opposite-class clips`() {
+        val landscape = ClipSpec("a", 1_000L, 1920, 1080, 0, true)
+        val portraitCoded = ClipSpec("b", 1_000L, 1920, 1080, 90, true)
+        val portrait = ClipSpec("c", 1_000L, 1080, 1920, 0, true)
+        val square = ClipSpec("d", 1_000L, 720, 720, 0, true)
+        assertEquals(
+            2,
+            MergePlanner.mismatchedOrientationCount(listOf(landscape, portraitCoded, portrait, square))
+        )
+        assertEquals(
+            0,
+            MergePlanner.mismatchedOrientationCount(listOf(portrait, portraitCoded, square))
+        )
+        // Square first clip pins no orientation — nothing counts as mismatched.
+        assertEquals(
+            0,
+            MergePlanner.mismatchedOrientationCount(listOf(square, landscape, portrait))
+        )
+        assertEquals(0, MergePlanner.mismatchedOrientationCount(emptyList()))
+    }
+
+    @Test
     fun `empty list resolves to a sane default canvas`() {
         val size = MergePlanner.resolveOutputSize(emptyList(), ResolutionPreset.MATCH_FIRST)
         assertEquals(1280, size.width)
