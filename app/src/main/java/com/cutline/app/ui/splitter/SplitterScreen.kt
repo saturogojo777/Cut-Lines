@@ -608,7 +608,7 @@ fun SplitterScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModePill(
-                    text = "By Marks",
+                    text = "Marks se kaato",
                     selected = !sizeMode,
                     onClick = {
                         sizeMode = false
@@ -617,7 +617,7 @@ fun SplitterScreen(
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "By Size (MB)",
+                    text = "Size se kaato (MB)",
                     selected = sizeMode,
                     onClick = {
                         sizeMode = true
@@ -636,7 +636,7 @@ fun SplitterScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModePill(
-                    text = "Fast (No re-encode)",
+                    text = "Jaldi — quality waisi",
                     selected = !exactMode,
                     onClick = {
                         exactMode = false
@@ -645,11 +645,11 @@ fun SplitterScreen(
                     modifier = Modifier.weight(1f)
                 )
                 ModePill(
-                    text = "Exact (Frame cut)",
+                    text = "Bilkul sahi jagah — slow",
                     selected = exactMode,
                     onClick = {
                         if (sizeMode) {
-                            hint = "By Size uses Fast stream-copy — no re-encode"
+                            hint = "Size wala tareeqa hamesha jaldi wala hota hai"
                         } else {
                             exactMode = true
                             hint = null

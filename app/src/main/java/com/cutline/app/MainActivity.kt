@@ -49,7 +49,12 @@ class MainActivity : ComponentActivity() {
         data object Home : Route
         data object Projects : Route
         data object Settings : Route
-        data class Choose(val tool: CutlineTool, val uri: String, val name: String) : Route
+        data class Choose(
+            val tool: CutlineTool,
+            val uri: String,
+            val name: String,
+            val compressorPreset: String? = null
+        ) : Route
         data class Splitter(val uri: String, val displayName: String) : Route
         data class Trimmer(val uri: String, val displayName: String) : Route
         data class RotateFlip(val uri: String, val displayName: String) : Route
@@ -58,7 +63,11 @@ class MainActivity : ComponentActivity() {
         data class Merger(val uri: String, val displayName: String) : Route
         data class Speed(val uri: String, val displayName: String) : Route
         data class Images(val uri: String, val displayName: String) : Route
-        data class Compressor(val uri: String, val displayName: String) : Route
+        data class Compressor(
+            val uri: String,
+            val displayName: String,
+            val quickPreset: String? = null
+        ) : Route
         data class Gif(val uri: String, val displayName: String) : Route
         data class Tool(val tool: CutlineTool) : Route
         data class Page(val title: String, val headline: String, val body: String) : Route
@@ -99,8 +108,11 @@ class MainActivity : ComponentActivity() {
                         onImagesPicked = { uri, name ->
                             route = Route.Choose(CutlineTool.IMAGES, uri.toString(), name)
                         },
-                        onCompressorPicked = { uri, name ->
-                            route = Route.Choose(CutlineTool.COMPRESSOR, uri.toString(), name)
+                        onCompressorPicked = { uri, name, preset ->
+                            route = Route.Choose(
+                                CutlineTool.COMPRESSOR, uri.toString(), name,
+                                compressorPreset = preset
+                            )
                         },
                         onGifPicked = { uri, name ->
                             route = Route.Choose(CutlineTool.GIF, uri.toString(), name)
@@ -140,7 +152,7 @@ class MainActivity : ComponentActivity() {
                                     CutlineTool.MERGER -> Route.Merger(current.uri, current.name)
                                     CutlineTool.SPEED -> Route.Speed(current.uri, current.name)
                                     CutlineTool.IMAGES -> Route.Images(current.uri, current.name)
-                                    CutlineTool.COMPRESSOR -> Route.Compressor(current.uri, current.name)
+                                    CutlineTool.COMPRESSOR -> Route.Compressor(current.uri, current.name, current.compressorPreset)
                                     CutlineTool.GIF -> Route.Gif(current.uri, current.name)
                                 }
                             }
@@ -241,6 +253,7 @@ class MainActivity : ComponentActivity() {
                             CompressorScreen(
                             uri = Uri.parse(current.uri),
                             displayName = current.displayName,
+                            quickPreset = current.quickPreset,
                                 onBack = { route = Route.Choose(CutlineTool.COMPRESSOR, current.uri, current.displayName) }
                             )
                         }
