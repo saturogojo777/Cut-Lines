@@ -406,29 +406,23 @@ jobs:
             return 1
           }
           picker_tap_item() {
-            local hit="" pkg=""
+            local pkg="" points="" pt="" tries=0
             dump_ui ui/_tmp.xml || return 1
             pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
             case "$pkg" in
               *com.android.documentsui*) : ;;
               *) log "picker_tap_item: not in DocumentsUI (pkg=$pkg), refusing to tap"; return 1 ;;
             esac
-            hit=$(python3 - <<'PYEOF'
+            points=$(python3 - <<'PYEOF'
           import re, xml.etree.ElementTree as ET
           def parse_bounds(v):
               m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', v or '')
               return tuple(map(int, m.groups())) if m else None
-          def label_point(b):
-              x1, y1, x2, y2 = b
-              cx = (x1 + x2) // 2
-              ty = y2 - 35
-              if ty <= y1:
-                  ty = (y1 + y2) // 2
-              return '%d %d %d %d' % (cx - 5, ty - 5, cx + 5, ty + 5)
+          def box(cx, cy):
+              return '%d %d %d %d' % (cx - 5, cy - 5, cx + 5, cy + 5)
           try:
               root = ET.fromstring(open('ui/_tmp.xml').read())
           except Exception:
-              print('')
               raise SystemExit
           parent = {}
           for par in root.iter():
@@ -439,53 +433,95 @@ jobs:
               if 'cutline-test' in (node.get('text') or ''):
                   target = node
                   break
-          if target is None:
-              for node in root.iter():
-                  d = node.get('content-desc') or ''
-                  if 'cutline-test' in d and not d.startswith('Preview the file'):
-                      target = node
-                      break
-                  target = node
-                  break
+          points = []
           if target is not None:
-              n = target
-              while n is not None:
-                  if n.get('clickable') == 'true' and not (n.get('content-desc') or '').startswith('Preview the file'):
-                      b = parse_bounds(n.get('bounds'))
-                      if b:
-                          print(label_point(b))
-                          raise SystemExit
-                  n = parent.get(n)
-              b = parse_bounds(target.get('bounds'))
-              if b:
-                  print(label_point(b))
-                  raise SystemExit
-          for node in root.iter():
-              if node.get('clickable') != 'true':
-                  continue
-              b = parse_bounds(node.get('bounds'))
-              if not b:
-                  continue
-              x1, y1, x2, y2 = b
-              w, h = x2 - x1, y2 - y1
-              if y1 < 480 or w < 150 or h < 120:
-                  continue
-              if w > 760 and h > 760:
-                  continue
-              if (node.get('text') or '') in ('Large files', 'This week'):
-                  continue
-              if (node.get('content-desc') or '').startswith('Preview the file'):
-                  continue
-              print(label_point(b))
-              break
+              item = target
+              found_rv = False
+              while parent.get(item) is not None:
+                  par = parent[item]
+                  if (par.get('class') or '').endswith('RecyclerView'):
+                      found_rv = True
+                      break
+                  item = par
+              if found_rv:
+                  b = parse_bounds(item.get('bounds'))
+                  preview_b = None
+                  for node in item.iter():
+                      if (node.get('content-desc') or '').startswith('Preview the file'):
+                          preview_b = parse_bounds(node.get('bounds'))
+                          break
+                  if b:
+                      x1, y1, x2, y2 = b
+                      w, h = x2 - x1, y2 - y1
+                      cx = (x1 + x2) // 2
+                      cand = [(cx, y1 + h // 3), (cx, (y1 + y2) // 2)]
+                      tb = parse_bounds(target.get('bounds'))
+                      if tb:
+                          cand.append(((tb[0] + tb[2]) // 2, (tb[1] + tb[3]) // 2))
+                      for px, py in cand:
+                          if preview_b and preview_b[0] <= px <= preview_b[2] and preview_b[1] <= py <= preview_b[3]:
+                              px = preview_b[0] - 30
+                          s = box(px, py)
+                          if s not in points:
+                              points.append(s)
+          if not points:
+              for node in root.iter():
+                  if node.get('clickable') != 'true':
+                      continue
+                  b = parse_bounds(node.get('bounds'))
+                  if not b:
+                      continue
+                  x1, y1, x2, y2 = b
+                  w, h = x2 - x1, y2 - y1
+                  if y1 < 480 or w < 150 or h < 120:
+                      continue
+                  if w > 760 and h > 760:
+                      continue
+                  if (node.get('text') or '') in ('Large files', 'This week'):
+                      continue
+                  if (node.get('content-desc') or '').startswith('Preview the file'):
+                      continue
+                  points.append(box((x1 + x2) // 2, (y1 + y2) // 2))
+                  break
+          print('\n'.join(points))
           PYEOF
           )
-            if [ -n "$hit" ]; then
-              tap_center $hit
-              log "picker: tapped item label point coords=$hit"
-              return 0
+            if [ -z "$points" ]; then
+              log "picker_tap_item: no candidate tap points"
+              return 1
             fi
-            return 1
+            while IFS= read -r pt; do
+              [ -n "$pt" ] || continue
+              tries=$((tries + 1))
+              tap_center $pt
+              log "picker: tapped candidate $tries coords=$pt"
+              sleep 3
+              dump_ui ui/_tmp.xml || continue
+              pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+              case "$pkg" in
+                *com.cutline.app*)
+                  if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Change video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Add Video"' ui/_tmp.xml 2>/dev/null; then
+                    log "picker: candidate $tries delivered pick (Choose/tool evidence)"
+                    return 0
+                  fi
+                  if is_home_dump ui/_tmp.xml; then
+                    log "picker: candidate $tries cancelled to Home"
+                    return 2
+                  fi
+                  log "picker: candidate $tries reached app without pick evidence yet"
+                  ;;
+                *com.android.documentsui*)
+                  if ! grep -qF 'content-desc="Show roots"' ui/_tmp.xml 2>/dev/null; then
+                    log "picker: candidate $tries opened preview (no Show roots), backing to grid"
+                    adb shell input keyevent 4 >/dev/null 2>&1 || true
+                    sleep 2
+                  fi
+                  ;;
+              esac
+            done <<EOF
+          $points
+          EOF
+            return 0
           }
           drawer_tap() {
             local needle="$1" c="" bc=""
@@ -516,7 +552,7 @@ jobs:
             log "drawer_tap '$needle' -> $c"
           }
           pick_test_video() {
-            local slug="$1" strat="" pkg="" coords="" lab="" verdict="" wtry="" searched=""
+            local slug="$1" strat="" pkg="" coords="" lab="" verdict="" wtry="" searched="" rc=""
             sleep 2
             for strat in 1 2 3 4 5 6; do
               dump_ui "ui-picker-$slug-s$strat.xml" || true
@@ -540,6 +576,10 @@ jobs:
                 2)
                   log "picker[$slug]: strategy 2 - drawer -> Downloads folder"
                   drawer_tap "Downloads" || log "picker[$slug]: Downloads root not tapped"
+                  sleep 1
+                  if dump_ui ui/_tmp.xml; then
+                    if coords=$(bounds_center ui/_tmp.xml desc "List view"); then tap_center $coords; log "picker[$slug]: switched Downloads to list view"; sleep 2; fi
+                  fi
                   ;;
                 3)
                   log "picker[$slug]: strategy 3 - drawer -> Videos category"
@@ -577,12 +617,16 @@ jobs:
                   done
                   ;;
               esac
-              if picker_tap_item; then
-                log "picker[$slug]: strategy $strat tapped an item"
-              else
+              picker_tap_item; rc=$?
+              if [ "$rc" = "2" ]; then
+                log "picker[$slug]: tap cancelled to Home via strategy $strat"
+                return 1
+              fi
+              if [ "$rc" != "0" ]; then
                 log "picker[$slug]: strategy $strat found nothing tappable"
                 continue
               fi
+              log "picker[$slug]: strategy $strat tapped an item"
               verdict="STILL_PICKER"
               for wtry in 1 2 3; do
                 sleep 3
@@ -616,11 +660,9 @@ jobs:
                   return 1
                   ;;
                 STILL_PICKER)
-                  log "picker[$slug]: still in picker after strategy $strat (post-tap evidence saved; backing out once)"
+                  log "picker[$slug]: still in picker after strategy $strat (evidence saved; staying in picker for next strategies - backing out cancels it)"
                   shot "picker-$slug-post$strat" || true
                   dump_ui "ui-picker-$slug-post$strat.xml" || true
-                  adb shell input keyevent 4 >/dev/null 2>&1 || true
-                  sleep 2
                   ;;
                 *)
                   log "picker[$slug]: verdict $verdict after strategy $strat (continuing)"
