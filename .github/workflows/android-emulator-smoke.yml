@@ -38,6 +38,10 @@ on:
         description: 'Commit screenshots/logs to the poc-emulator-artifacts branch (for sandbox inspection). Requires approval.'
         type: boolean
         default: false
+      picker-diag:
+        description: 'Diag mode: run picker tap diagnostics only, then exit early (evidence diag-* in expanded/run-<id>/).'
+        type: boolean
+        default: false
   push:
     branches: [emulator-smoke-poc]
     paths:
@@ -702,6 +706,165 @@ jobs:
             done
             return 1
           }
+          run_picker_diag() {
+            local pkg="" act="" fname="" thumb="" chip="" coords="" attempt=0
+            : > diag-report.txt
+            log "=== PICKER DIAG BEGIN ==="
+            adb shell logcat -c >/dev/null 2>&1 || true
+            diag_dump() {
+              local lbl="$1"
+              sleep 2
+              shot "diag-$lbl" || true
+              dump_ui "ui-diag-$lbl.xml" || true
+              pkg=$(grep -o 'package="[^"]*"' "ui-diag-$lbl.xml" 2>/dev/null | head -1 || true)
+              act=$(adb shell dumpsys activity activities 2>/dev/null | grep -m 1 "mResumedActivity" || true)
+              echo "[$lbl] pkg=$pkg" >> diag-report.txt
+              echo "[$lbl] $act" >> diag-report.txt
+              log "diag[$lbl]: pkg=$pkg | $act"
+            }
+            open_picker_inapp() {
+              ensure_home || true
+              attempt=0
+              while [ "$attempt" -lt 4 ]; do
+                attempt=$((attempt + 1))
+                dump_ui ui/_tmp.xml || { sleep 1; continue; }
+                if coords=$(bounds_center ui/_tmp.xml text "Compressor"); then
+                  tap_center $coords
+                  sleep 3
+                  dump_ui ui/_tmp.xml || true
+                  if grep -q "com.android.documentsui" ui/_tmp.xml 2>/dev/null; then
+                    log "diag: in-app picker open (attempt $attempt)"
+                    return 0
+                  fi
+                fi
+                adb shell input swipe 540 1400 540 700 300 </dev/null >/dev/null 2>&1 || true
+                sleep 2
+              done
+              log "diag: could not open in-app picker"
+              return 1
+            }
+            goto_downloads_list() {
+              drawer_tap "Downloads" || log "diag: Downloads drawer tap failed"
+              sleep 1
+              if dump_ui ui/_tmp.xml; then
+                if coords=$(bounds_center ui/_tmp.xml desc "List view"); then
+                  tap_center $coords
+                  log "diag: list view on"
+                  sleep 2
+                fi
+              fi
+            }
+            thumb_point() {
+              local fc=""
+              dump_ui ui/_tmp.xml >/dev/null 2>&1 || return 1
+              fc=$(bounds_center ui/_tmp.xml text "cutline-test.mp4" || true)
+              [ -n "$fc" ] || return 1
+              set -- $fc
+              echo "$(( $1 - 257 )) $(( $2 + 23 ))"
+            }
+            echo "--- E0 baseline: open in-app picker, Downloads list ---" >> diag-report.txt
+            if ! open_picker_inapp; then
+              echo "E0 FAIL could not open picker" >> diag-report.txt
+              adb shell logcat -d > diag-logcat-raw.txt 2>/dev/null || true
+              grep -iE "documentsui|ActivityTaskManager|InputDispatcher|cutline" diag-logcat-raw.txt 2>/dev/null | tail -n 4000 > diag-logcat.txt || true
+              rm -f diag-logcat-raw.txt
+              log "=== PICKER DIAG END (open failed) ==="
+              return 1
+            fi
+            goto_downloads_list
+            diag_dump "e0-baseline"
+            echo "--- E1 tap Large files chip (touch sanity in list header area) ---" >> diag-report.txt
+            if dump_ui ui/_tmp.xml; then
+              if chip=$(bounds_center ui/_tmp.xml text "Large files"); then tap_center $chip; log "diag: tapped Large files chip coords=$chip"; fi
+            fi
+            diag_dump "e1-chip"
+            if dump_ui ui/_tmp.xml; then
+              if chip=$(bounds_center ui/_tmp.xml text "Large files"); then tap_center $chip; log "diag: tapped Large files chip again (toggle off) coords=$chip"; sleep 1; fi
+            fi
+            echo "--- E2 standalone OPEN_DOCUMENT: tap thumbnail, picker should finish ---" >> diag-report.txt
+            adb shell input keyevent 3 >/dev/null 2>&1 || true
+            sleep 2
+            adb shell "am start -a android.intent.action.OPEN_DOCUMENT -t video/* -c android.intent.category.OPENABLE" >/dev/null 2>&1 || true
+            sleep 3
+            diag_dump "e2-open-start"
+            goto_downloads_list
+            thumb=$(thumb_point || true)
+            echo "E2 thumb_point=$thumb" >> diag-report.txt
+            if [ -n "$thumb" ]; then
+              set -- $thumb
+              adb shell input tap "$1" "$2" </dev/null >/dev/null 2>&1 || true
+              log "diag: E2 tapped standalone thumbnail $thumb"
+            fi
+            diag_dump "e2-open-after-tap"
+            echo "--- E3 standalone GET_CONTENT: tap thumbnail, picker should finish ---" >> diag-report.txt
+            adb shell input keyevent 3 >/dev/null 2>&1 || true
+            sleep 2
+            adb shell "am start -a android.intent.action.GET_CONTENT -t video/* -c android.intent.category.OPENABLE" >/dev/null 2>&1 || true
+            sleep 3
+            diag_dump "e3-getcontent-start"
+            goto_downloads_list
+            thumb=$(thumb_point || true)
+            echo "E3 thumb_point=$thumb" >> diag-report.txt
+            if [ -n "$thumb" ]; then
+              set -- $thumb
+              adb shell input tap "$1" "$2" </dev/null >/dev/null 2>&1 || true
+              log "diag: E3 tapped standalone thumbnail $thumb"
+            fi
+            diag_dump "e3-getcontent-after-tap"
+            adb shell input keyevent 3 >/dev/null 2>&1 || true
+            sleep 1
+            echo "--- E4 in-app: single tap thumbnail, hunt for Open/confirm affordance ---" >> diag-report.txt
+            if open_picker_inapp; then
+              goto_downloads_list
+              diag_dump "e4-before-tap"
+              thumb=$(thumb_point || true)
+              echo "E4 thumb_point=$thumb" >> diag-report.txt
+              if [ -n "$thumb" ]; then
+                set -- $thumb
+                adb shell input tap "$1" "$2" </dev/null >/dev/null 2>&1 || true
+                log "diag: E4 tapped thumbnail $thumb"
+              fi
+              diag_dump "e4-after-tap"
+              if grep -qF 'text="Open"' ui-diag-e4-after-tap.xml 2>/dev/null || grep -qF 'content-desc="Open"' ui-diag-e4-after-tap.xml 2>/dev/null; then
+                echo "E4 Open affordance FOUND - tapping it" >> diag-report.txt
+                if coords=$(bounds_center ui-diag-e4-after-tap.xml text "Open"); then tap_center $coords; fi
+                diag_dump "e4-after-open"
+              else
+                echo "E4 no Open affordance in dump" >> diag-report.txt
+              fi
+              echo "--- E5 in-app: manual motionevent DOWN/UP on thumbnail ---" >> diag-report.txt
+              thumb=$(thumb_point || true)
+              if [ -n "$thumb" ]; then
+                set -- $thumb
+                adb shell input motionevent DOWN "$1" "$2" </dev/null >/dev/null 2>&1 || true
+                sleep 0.15
+                adb shell input motionevent UP "$1" "$2" </dev/null >/dev/null 2>&1 || true
+                log "diag: E5 motionevent $thumb"
+              fi
+              diag_dump "e5-after-motionevent"
+              echo "--- E6 in-app: long-press (700ms) thumbnail, hunt selection/Open ---" >> diag-report.txt
+              thumb=$(thumb_point || true)
+              if [ -n "$thumb" ]; then
+                set -- $thumb
+                adb shell input swipe "$1" "$2" "$1" "$2" 700 </dev/null >/dev/null 2>&1 || true
+                log "diag: E6 long-press $thumb"
+              fi
+              diag_dump "e6-after-longpress"
+              if grep -qF 'text="Open"' ui-diag-e6-after-longpress.xml 2>/dev/null || grep -qF 'content-desc="Open"' ui-diag-e6-after-longpress.xml 2>/dev/null; then
+                echo "E6 Open affordance FOUND after long-press - tapping" >> diag-report.txt
+                if coords=$(bounds_center ui-diag-e6-after-longpress.xml text "Open"); then tap_center $coords; fi
+                diag_dump "e6-after-open"
+              else
+                echo "E6 no Open affordance after long-press" >> diag-report.txt
+              fi
+            else
+              echo "E4 FAIL could not reopen in-app picker" >> diag-report.txt
+            fi
+            adb shell logcat -d > diag-logcat-raw.txt 2>/dev/null || true
+            grep -iE "documentsui|ActivityTaskManager|InputDispatcher|AndroidRuntime|cutline|FATAL" diag-logcat-raw.txt 2>/dev/null | tail -n 6000 > diag-logcat.txt || true
+            rm -f diag-logcat-raw.txt
+            log "=== PICKER DIAG END ==="
+          }
           visit_tool() {
             local slug="$1" needle="$2" marker="$3" title="$4"
             VISIT_EXTRA=0
@@ -929,6 +1092,11 @@ jobs:
             FAIL_CORE=1
           fi
           check_alive home || FAIL_CORE=1
+          if [ "${{ inputs['picker-diag'] }}" = "true" ]; then
+            log "== picker-diag mode: running diagnostics, then exiting early =="
+            run_picker_diag || true
+            exit 0
+          fi
 
           log "== expanded coverage: Projects (bottom bar) =="
           if tap_current text "Projects"; then
@@ -1190,7 +1358,7 @@ jobs:
           for f in shot-*.png ui-*.xml; do
             [ -e "$f" ] && mv -f "$f" "$STAGE"/ || true
           done
-          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log ffmpeg-apt.log cutline-log.txt analyze_pngs.py; do
+          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log ffmpeg-apt.log cutline-log.txt diag-report.txt diag-logcat.txt analyze_pngs.py; do
             if [ -e "$f" ]; then mv -f "$f" "$STAGE"/ || true; fi
           done
           tail_to_stage() {
