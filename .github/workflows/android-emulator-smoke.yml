@@ -326,13 +326,23 @@ jobs:
             return 0
           }
           ensure_home() {
-            local i
-            for i in 1 2 3 4 5; do
+            local i pkg
+            for i in 1 2 3 4 5 6; do
               if dump_ui ui/_tmp.xml; then
                 if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
-                log "ensure_home($i): not on Home, pressing BACK"
-                adb shell input keyevent 4 >/dev/null 2>&1 || true
-                sleep 2
+                pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+                case "$pkg" in
+                  *com.cutline.app*|*com.android.documentsui*)
+                    log "ensure_home($i): not on Home (pkg=$pkg), pressing BACK"
+                    adb shell input keyevent 4 >/dev/null 2>&1 || true
+                    sleep 2
+                    ;;
+                  *)
+                    log "ensure_home($i): stranded outside app (pkg=$pkg), relaunching Cutline"
+                    adb shell am start -n com.cutline.app/.MainActivity >/dev/null 2>&1 || true
+                    sleep 4
+                    ;;
+                esac
               else
                 log "ensure_home($i): dump failed, retrying without BACK"
                 sleep 2
@@ -414,7 +424,7 @@ jobs:
                   continue
               x1, y1, x2, y2 = map(int, b.groups())
               w, h = x2 - x1, y2 - y1
-              if y1 < 170:
+              if y1 < 480:
                   continue
               if w < 150 or h < 120:
                   continue
@@ -432,10 +442,26 @@ jobs:
             fi
             return 1
           }
-          pick_test_video() {
-            local slug="$1" strat="" pkg="" coords=""
+          drawer_tap() {
+            local kind="$1" needle="$2" c=""
+            dump_ui ui/_tmp.xml || return 1
+            c=$(bounds_center ui/_tmp.xml desc "Show roots" || true)
+            if [ -n "$c" ]; then
+              tap_center $c
+              sleep 2
+              dump_ui ui/_tmp.xml || return 1
+            fi
+            c=$(bounds_center ui/_tmp.xml "$kind" "$needle" || true)
+            [ -n "$c" ] || return 1
+            tap_center $c
             sleep 2
-            for strat in 1 2 3 4; do
+            log "drawer_tap $kind '$needle' -> $c"
+          }
+          pick_test_video() {
+            local slug="$1" strat="" pkg="" coords="" lab=""
+            sleep 2
+            for strat in 1 2 3 4 5 6; do
+              dump_ui "ui-picker-$slug-s$strat.xml" || true
               dump_ui ui/_tmp.xml || { sleep 1; continue; }
               pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
               case "$pkg" in
@@ -450,23 +476,37 @@ jobs:
               esac
               case "$strat" in
                 2)
-                  log "picker[$slug]: strategy 2 - nav drawer -> Videos category"
-                  if coords=$(bounds_center ui/_tmp.xml desc "Show roots"); then tap_center $coords; sleep 2; fi
-                  if dump_ui ui/_tmp.xml; then
-                    if coords=$(bounds_center ui/_tmp.xml text "Videos"); then tap_center $coords; sleep 2;
-                    elif coords=$(bounds_center ui/_tmp.xml desc "Videos"); then tap_center $coords; sleep 2; fi
-                  fi
+                  log "picker[$slug]: strategy 2 - DocumentsUI search for cutline-test"
+                  if coords=$(bounds_center ui/_tmp.xml desc "Search"); then tap_center $coords; sleep 2; fi
+                  adb shell input text "cutline-test" >/dev/null 2>&1 || true
+                  sleep 3
+                  adb shell input keyevent 4 >/dev/null 2>&1 || true
+                  sleep 2
+                  shot "picker-$slug-search" || true
                   ;;
                 3)
-                  log "picker[$slug]: strategy 3 - nav drawer -> Movies folder"
-                  if coords=$(bounds_center ui/_tmp.xml desc "Show roots"); then tap_center $coords; sleep 2; fi
+                  log "picker[$slug]: strategy 3 - drawer -> Downloads folder"
+                  drawer_tap text "Downloads" || log "picker[$slug]: Downloads root not tapped"
+                  ;;
+                4)
+                  log "picker[$slug]: strategy 4 - drawer -> Videos category"
+                  if drawer_tap text "Videos"; then :;
+                  elif drawer_tap desc "Videos"; then :;
+                  else log "picker[$slug]: Videos root not tapped"; fi
+                  ;;
+                5)
+                  log "picker[$slug]: strategy 5 - drawer -> internal storage -> Movies folder"
+                  for lab in "Internal storage" "Pixel 4" "Device storage" "sdcard"; do
+                    if drawer_tap text "$lab"; then log "picker[$slug]: opened storage root '$lab'"; break; fi
+                  done
+                  sleep 1
                   if dump_ui ui/_tmp.xml; then
                     if coords=$(bounds_center ui/_tmp.xml text "Movies"); then tap_center $coords; sleep 2; fi
                   fi
                   ;;
-                4)
-                  log "picker[$slug]: strategy 4 - list-view toggle if present"
-                  for d in "View as list" "List view"; do
+                6)
+                  log "picker[$slug]: strategy 6 - list-view toggle, then filename"
+                  for d in "List view" "View as list"; do
                     if coords=$(bounds_center ui/_tmp.xml desc "$d"); then tap_center $coords; sleep 2; break; fi
                   done
                   ;;
@@ -677,10 +717,12 @@ jobs:
           fi
           if [ "$SEED_OK" = "1" ] && [ -s cutline-test.mp4 ]; then
             adb push cutline-test.mp4 /sdcard/Movies/cutline-test.mp4 2>&1 | tee -a progress.txt || true
+            adb push cutline-test.mp4 /sdcard/Download/cutline-test.mp4 2>&1 | tee -a progress.txt || true
           fi
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/cutline-test.mp4 >/dev/null 2>&1 || true
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/cutline-test.mp4 >/dev/null 2>&1 || true
           sleep 3
-          adb shell content query --uri content://media/external/video/media --projection _display_name > seed-mediaquery.txt 2>&1 || true
+          adb shell content query --uri content://media/external/video/media --projection _display_name:mime_type:_data:date_added > seed-mediaquery.txt 2>&1 || true
           log "seed mediaquery cutline-test matches: $(grep -c 'cutline-test' seed-mediaquery.txt 2>/dev/null || echo 0) (0 = picker must browse the Movies folder; strategies cover both)"
           if command -v ffprobe >/dev/null 2>&1 && [ -s cutline-test.mp4 ]; then
             ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,codec_name,width,height -of default=noprint_wrappers=1 cutline-test.mp4 > seed-probe.txt 2>&1 || true
