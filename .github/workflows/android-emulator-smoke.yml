@@ -436,14 +436,21 @@ jobs:
                   parent[ch] = par
           target = None
           for node in root.iter():
-              t = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
-              if 'cutline-test' in t:
+              if 'cutline-test' in (node.get('text') or ''):
+                  target = node
+                  break
+          if target is None:
+              for node in root.iter():
+                  d = node.get('content-desc') or ''
+                  if 'cutline-test' in d and not d.startswith('Preview the file'):
+                      target = node
+                      break
                   target = node
                   break
           if target is not None:
               n = target
               while n is not None:
-                  if n.get('clickable') == 'true':
+                  if n.get('clickable') == 'true' and not (n.get('content-desc') or '').startswith('Preview the file'):
                       b = parse_bounds(n.get('bounds'))
                       if b:
                           print(label_point(b))
@@ -466,6 +473,8 @@ jobs:
               if w > 760 and h > 760:
                   continue
               if (node.get('text') or '') in ('Large files', 'This week'):
+                  continue
+              if (node.get('content-desc') or '').startswith('Preview the file'):
                   continue
               print(label_point(b))
               break
