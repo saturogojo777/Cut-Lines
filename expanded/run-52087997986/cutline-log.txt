@@ -1,0 +1,1286 @@
+12-27 09:29:51.130   548   600 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.cutline.app token=1 restoreSet=0
+12-27 09:29:51.151  1369  1369 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.cutline.app. Reason: package android.intent.action.PACKAGE_ADDED
+12-27 09:29:51.170   947   947 D MediaPlayerList: Name of package changed: com.cutline.app
+12-27 09:29:51.184   973   973 D CarrierSvcBindHelper: onPackageAdded: com.cutline.app
+12-27 09:29:51.185   973   973 D ImsResolver: maybeAddedImsService, packageName: com.cutline.app
+12-27 09:29:51.190   800  2328 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-27 09:29:51.190   800  2328 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 09:29:51.201   947   947 D MediaPlayerList: Name of package changed: com.cutline.app
+12-27 09:29:51.201   548  1374 W BackupTransportManager: Package com.cutline.app enabled setting: 0
+12-27 09:29:51.205   548   720 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cutline.app/.MainActivity} from uid 2000
+12-27 09:29:51.205   973   973 D CarrierSvcBindHelper: onPackageModified: com.cutline.app
+12-27 09:29:51.206   973   973 D ImsResolver: maybeAddedImsService, packageName: com.cutline.app
+12-27 09:29:51.226   548  1621 D CoreBackPreview: Window{804d4d9 u0 Splash Screen com.cutline.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@933ed7f, mPriority=0}
+12-27 09:29:51.254   548   579 I ActivityManager: Start proc 2349:com.cutline.app/u0a126 for next-top-activity {com.cutline.app/com.cutline.app.MainActivity}
+12-27 09:29:51.297  2349  2349 I com.cutline.app: Late-enabling -Xcheck:jni
+12-27 09:29:51.514  2349  2349 W com.cutline.app: Unexpected CPU variant for x86: x86_64.
+12-27 09:29:51.514  2349  2349 W com.cutline.app: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 09:29:51.562  2349  2349 W ziparchive: Unable to open '/data/app/~~fBwuJ65gZ5PfNl6W8_u99g==/com.cutline.app-w8nrMZqql59erl60Vs_Yuw==/base.dm': No such file or directory
+12-27 09:29:51.562  2349  2349 W ziparchive: Unable to open '/data/app/~~fBwuJ65gZ5PfNl6W8_u99g==/com.cutline.app-w8nrMZqql59erl60Vs_Yuw==/base.dm': No such file or directory
+12-27 09:29:51.846  2349  2349 V GraphicsEnvironment: ANGLE Developer option for 'com.cutline.app' set to: 'default'
+12-27 09:29:51.847  2349  2349 V GraphicsEnvironment: ANGLE GameManagerService for com.cutline.app: false
+12-27 09:29:51.942   548   780 D CoreBackPreview: Window{c706b41 u0 com.cutline.app/com.cutline.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f9f2e27, mPriority=0}
+12-27 09:29:52.962   548   565 W ziparchive: Unable to open '/data/app/~~fBwuJ65gZ5PfNl6W8_u99g==/com.cutline.app-w8nrMZqql59erl60Vs_Yuw==/base.dm': No such file or directory
+12-27 09:29:52.963   548   565 I ActivityTaskManager: Displayed com.cutline.app/.MainActivity: +1s757ms
+12-27 09:29:52.992   548  2372 D CoreBackPreview: Window{804d4d9 u0 Splash Screen com.cutline.app EXITING}: Setting back callback null
+12-27 09:29:52.992   548   849 W InputManager-JNI: Input channel object '804d4d9 Splash Screen com.cutline.app (client)' was disposed without first being removed with the input manager!
+12-27 09:29:57.347  2349  2383 D ProfileInstaller: Installing profile for com.cutline.app
+12-27 09:30:01.285  2398  2398 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:01.287  2398  2398 I AndroidRuntime: Using default boot image
+12-27 09:30:01.287  2398  2398 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:01.368  2398  2398 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:01.889   947   947 D MediaPlayerList: Name of package changed: com.cutline.app
+12-27 09:30:01.903   973   973 D CarrierSvcBindHelper: onPackageModified: com.cutline.app
+12-27 09:30:01.908   973   973 D ImsResolver: maybeAddedImsService, packageName: com.cutline.app
+12-27 09:30:02.488  2398  2398 D AndroidRuntime: Shutting down VM
+12-27 09:30:03.414  2426  2426 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:03.416  2426  2426 I AndroidRuntime: Using default boot image
+12-27 09:30:03.416  2426  2426 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:03.492  2426  2426 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:04.531  2426  2426 D AndroidRuntime: Shutting down VM
+12-27 09:30:07.448  2451  2451 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:07.451  2451  2451 I AndroidRuntime: Using default boot image
+12-27 09:30:07.451  2451  2451 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:07.527  2451  2451 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:08.551  2451  2451 D AndroidRuntime: Shutting down VM
+12-27 09:30:09.633  2477  2477 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:09.635  2477  2477 I AndroidRuntime: Using default boot image
+12-27 09:30:09.635  2477  2477 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:09.709  2477  2477 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:10.722  2477  2477 D AndroidRuntime: Shutting down VM
+12-27 09:30:11.597  2499  2499 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:11.599  2499  2499 I AndroidRuntime: Using default boot image
+12-27 09:30:11.599  2499  2499 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:11.674  2499  2499 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:12.688  2499  2499 D AndroidRuntime: Shutting down VM
+12-27 09:30:15.589  2521  2521 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:15.592  2521  2521 I AndroidRuntime: Using default boot image
+12-27 09:30:15.592  2521  2521 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:15.669  2521  2521 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:16.711  2521  2536 W MessageQueue: java.lang.IllegalStateException: Handler (com.android.internal.os.HandlerCaller$MyHandler) {bb72570} sending message to a Handler on a dead thread
+12-27 09:30:16.712  2521  2521 D AndroidRuntime: Shutting down VM
+12-27 09:30:16.856   548   725 E WifiHealthMonitor:  Hit PackageManager exception
+12-27 09:30:16.856   548   725 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: No module info for package: com.android.wifi
+12-27 09:30:17.802  2548  2548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:17.804  2548  2548 I AndroidRuntime: Using default boot image
+12-27 09:30:17.804  2548  2548 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:17.878  2548  2548 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:18.918  2548  2548 D AndroidRuntime: Shutting down VM
+12-27 09:30:19.806  2567  2567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:19.808  2567  2567 I AndroidRuntime: Using default boot image
+12-27 09:30:19.808  2567  2567 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:19.883  2567  2567 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:20.911  2567  2567 D AndroidRuntime: Shutting down VM
+12-27 09:30:23.826  2591  2591 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:23.829  2591  2591 I AndroidRuntime: Using default boot image
+12-27 09:30:23.829  2591  2591 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:23.903  2591  2591 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:24.923  2591  2591 D AndroidRuntime: Shutting down VM
+12-27 09:30:26.010  2617  2617 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:26.013  2617  2617 I AndroidRuntime: Using default boot image
+12-27 09:30:26.013  2617  2617 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:26.087  2617  2617 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:27.102  2617  2617 D AndroidRuntime: Shutting down VM
+12-27 09:30:27.979  2633  2633 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:27.982  2633  2633 I AndroidRuntime: Using default boot image
+12-27 09:30:27.982  2633  2633 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:28.058  2633  2633 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:29.071  2633  2633 D AndroidRuntime: Shutting down VM
+12-27 09:30:31.973  2655  2655 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:31.975  2655  2655 I AndroidRuntime: Using default boot image
+12-27 09:30:31.975  2655  2655 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:32.053  2655  2655 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:33.090  2655  2655 D AndroidRuntime: Shutting down VM
+12-27 09:30:34.225  1369  1736 W ExifInterface: java.io.IOException: Encountered corrupt PNG file.
+12-27 09:30:34.298  2681  2681 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:34.301  2681  2681 I AndroidRuntime: Using default boot image
+12-27 09:30:34.301  2681  2681 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:34.375  2681  2681 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:35.407  2681  2681 D AndroidRuntime: Shutting down VM
+12-27 09:30:36.281  2697  2697 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:36.284  2697  2697 I AndroidRuntime: Using default boot image
+12-27 09:30:36.284  2697  2697 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:36.359  2697  2697 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:37.396  2697  2697 D AndroidRuntime: Shutting down VM
+12-27 09:30:40.515  2728  2728 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:40.518  2728  2728 I AndroidRuntime: Using default boot image
+12-27 09:30:40.518  2728  2728 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:40.592  2728  2728 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:41.612  2728  2728 D AndroidRuntime: Shutting down VM
+12-27 09:30:42.489  2745  2745 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:42.492  2745  2745 I AndroidRuntime: Using default boot image
+12-27 09:30:42.492  2745  2745 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:42.566  2745  2745 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:43.583  2745  2745 D AndroidRuntime: Shutting down VM
+12-27 09:30:46.479  2766  2766 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:46.481  2766  2766 I AndroidRuntime: Using default boot image
+12-27 09:30:46.481  2766  2766 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:46.557  2766  2766 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:47.597  2766  2766 D AndroidRuntime: Shutting down VM
+12-27 09:30:48.496  2785  2785 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:48.499  2785  2785 I AndroidRuntime: Using default boot image
+12-27 09:30:48.499  2785  2785 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:48.575  2785  2785 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:49.603  2785  2785 D AndroidRuntime: Shutting down VM
+12-27 09:30:53.143  2816  2816 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:53.145  2816  2816 I AndroidRuntime: Using default boot image
+12-27 09:30:53.145  2816  2816 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:53.220  2816  2816 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:54.253  2816  2816 D AndroidRuntime: Shutting down VM
+12-27 09:30:55.127   548  2372 V SplashScreenExceptionList: SplashScreen checking exception for package com.android.providers.media.module (target sdk:33) -> false
+12-27 09:30:55.442  2839  2839 W FileUtils: Failed to chmod(/data/user/0/com.android.providers.media.module/app_logs): android.system.ErrnoException: chmod failed: EACCES (Permission denied)
+12-27 09:30:55.565  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: media (code 275 SQLITE_CONSTRAINT_CHECK)
+12-27 09:30:55.567  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: media (code 275 SQLITE_CONSTRAINT_CHECK)
+12-27 09:30:55.567  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: media (code 275 SQLITE_CONSTRAINT_CHECK)
+12-27 09:30:55.568  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: media (code 275 SQLITE_CONSTRAINT_CHECK)
+12-27 09:30:58.449  2897  2897 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:30:58.452  2897  2897 I AndroidRuntime: Using default boot image
+12-27 09:30:58.452  2897  2897 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:30:58.526  2897  2897 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:30:59.541  2897  2897 D AndroidRuntime: Shutting down VM
+12-27 09:31:02.421  2914  2914 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:02.423  2914  2914 I AndroidRuntime: Using default boot image
+12-27 09:31:02.423  2914  2914 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:02.498  2914  2914 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:03.514  2914  2914 D AndroidRuntime: Shutting down VM
+12-27 09:31:04.384  2930  2930 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:04.386  2930  2930 I AndroidRuntime: Using default boot image
+12-27 09:31:04.386  2930  2930 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:04.460  2930  2930 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:05.475  2930  2930 D AndroidRuntime: Shutting down VM
+12-27 09:31:06.363  2946  2946 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:06.366  2946  2946 I AndroidRuntime: Using default boot image
+12-27 09:31:06.366  2946  2946 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:06.439  2946  2946 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:07.459  2946  2946 D AndroidRuntime: Shutting down VM
+12-27 09:31:08.677  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:31:11.420  2985  2985 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:11.422  2985  2985 I AndroidRuntime: Using default boot image
+12-27 09:31:11.422  2985  2985 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:11.498  2985  2985 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:12.516  2985  2985 D AndroidRuntime: Shutting down VM
+12-27 09:31:16.402  3001  3001 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:16.405  3001  3001 I AndroidRuntime: Using default boot image
+12-27 09:31:16.405  3001  3001 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:16.478  3001  3001 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:17.495  3001  3001 D AndroidRuntime: Shutting down VM
+12-27 09:31:20.377  3018  3018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:20.380  3018  3018 I AndroidRuntime: Using default boot image
+12-27 09:31:20.380  3018  3018 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:20.454  3018  3018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:21.483  3018  3018 D AndroidRuntime: Shutting down VM
+12-27 09:31:24.831  3043  3043 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:24.834  3043  3043 I AndroidRuntime: Using default boot image
+12-27 09:31:24.834  3043  3043 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:24.908  3043  3043 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:25.928  3043  3043 D AndroidRuntime: Shutting down VM
+12-27 09:31:26.797  3060  3060 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:26.799  3060  3060 I AndroidRuntime: Using default boot image
+12-27 09:31:26.799  3060  3060 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:26.872  3060  3060 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:27.890  3060  3060 D AndroidRuntime: Shutting down VM
+12-27 09:31:28.797  3082  3082 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:28.800  3082  3082 I AndroidRuntime: Using default boot image
+12-27 09:31:28.800  3082  3082 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:28.878  3082  3082 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:28.885  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:31:28.947  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:31:28.950  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:31:29.340  2349  3085 W com.cutline.app: Accessing hidden method Landroid/media/AudioTrack;->getLatency()I (unsupported, reflection, allowed)
+12-27 09:31:29.751  2349  2357 I com.cutline.app: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+12-27 09:31:30.816  3082  3082 D AndroidRuntime: Shutting down VM
+12-27 09:31:33.213  3129  3129 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:33.215  3129  3129 I AndroidRuntime: Using default boot image
+12-27 09:31:33.215  3129  3129 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:33.311  3129  3129 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:34.336  3129  3129 D AndroidRuntime: Shutting down VM
+12-27 09:31:35.235  3148  3148 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:35.237  3148  3148 I AndroidRuntime: Using default boot image
+12-27 09:31:35.237  3148  3148 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:35.312  3148  3148 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:36.327  3148  3148 D AndroidRuntime: Shutting down VM
+12-27 09:31:37.276  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:31:39.224  3178  3178 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:39.226  3178  3178 I AndroidRuntime: Using default boot image
+12-27 09:31:39.226  3178  3178 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:39.300  3178  3178 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:40.329  3178  3178 D AndroidRuntime: Shutting down VM
+12-27 09:31:41.423  3204  3204 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:41.425  3204  3204 I AndroidRuntime: Using default boot image
+12-27 09:31:41.425  3204  3204 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:41.499  3204  3204 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:42.515  3204  3204 D AndroidRuntime: Shutting down VM
+12-27 09:31:43.388  3220  3220 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:43.391  3220  3220 I AndroidRuntime: Using default boot image
+12-27 09:31:43.391  3220  3220 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:43.467  3220  3220 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:44.483  3220  3220 D AndroidRuntime: Shutting down VM
+12-27 09:31:47.378  3241  3241 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:47.381  3241  3241 I AndroidRuntime: Using default boot image
+12-27 09:31:47.381  3241  3241 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:47.456  3241  3241 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:48.502  3241  3241 D AndroidRuntime: Shutting down VM
+12-27 09:31:49.380  3258  3258 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:49.382  3258  3258 I AndroidRuntime: Using default boot image
+12-27 09:31:49.382  3258  3258 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:49.455  3258  3258 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:50.474  3258  3258 D AndroidRuntime: Shutting down VM
+12-27 09:31:54.053  3288  3288 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:54.056  3288  3288 I AndroidRuntime: Using default boot image
+12-27 09:31:54.056  3288  3288 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:54.129  3288  3288 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:31:55.150  3288  3288 D AndroidRuntime: Shutting down VM
+12-27 09:31:56.287  1369  2062 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:31:59.312  3323  3323 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:31:59.315  3323  3323 I AndroidRuntime: Using default boot image
+12-27 09:31:59.315  3323  3323 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:31:59.388  3323  3323 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:00.408  3323  3323 D AndroidRuntime: Shutting down VM
+12-27 09:32:03.314  3339  3339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:03.316  3339  3339 I AndroidRuntime: Using default boot image
+12-27 09:32:03.316  3339  3339 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:03.397  3339  3339 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:04.413  3339  3339 D AndroidRuntime: Shutting down VM
+12-27 09:32:05.283  3355  3355 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:05.286  3355  3355 I AndroidRuntime: Using default boot image
+12-27 09:32:05.286  3355  3355 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:05.360  3355  3355 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:06.375  3355  3355 D AndroidRuntime: Shutting down VM
+12-27 09:32:07.281  3371  3371 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:07.283  3371  3371 I AndroidRuntime: Using default boot image
+12-27 09:32:07.283  3371  3371 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:07.358  3371  3371 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:08.373  3371  3371 D AndroidRuntime: Shutting down VM
+12-27 09:32:09.556  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:32:12.298  3402  3402 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:12.300  3402  3402 I AndroidRuntime: Using default boot image
+12-27 09:32:12.300  3402  3402 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:12.375  3402  3402 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:13.401  3402  3402 D AndroidRuntime: Shutting down VM
+12-27 09:32:17.285  3419  3419 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:17.287  3419  3419 I AndroidRuntime: Using default boot image
+12-27 09:32:17.287  3419  3419 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:17.363  3419  3419 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:18.378  3419  3419 D AndroidRuntime: Shutting down VM
+12-27 09:32:21.259  3435  3435 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:21.262  3435  3435 I AndroidRuntime: Using default boot image
+12-27 09:32:21.262  3435  3435 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:21.337  3435  3435 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:22.358  3435  3435 D AndroidRuntime: Shutting down VM
+12-27 09:32:25.458  3461  3461 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:25.461  3461  3461 I AndroidRuntime: Using default boot image
+12-27 09:32:25.461  3461  3461 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:25.535  3461  3461 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:26.550  3461  3461 D AndroidRuntime: Shutting down VM
+12-27 09:32:27.420  3478  3478 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:27.422  3478  3478 I AndroidRuntime: Using default boot image
+12-27 09:32:27.422  3478  3478 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:27.496  3478  3478 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:28.513  3478  3478 D AndroidRuntime: Shutting down VM
+12-27 09:32:29.425  3499  3499 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:29.428  3499  3499 I AndroidRuntime: Using default boot image
+12-27 09:32:29.428  3499  3499 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:29.484  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:32:29.526  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:32:29.557  3499  3499 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:29.589  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:32:29.635  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:32:30.941  3499  3499 D AndroidRuntime: Shutting down VM
+12-27 09:32:33.075  3601  3601 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:33.078  3601  3601 I AndroidRuntime: Using default boot image
+12-27 09:32:33.078  3601  3601 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:33.152  3601  3601 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:34.201  3601  3601 D AndroidRuntime: Shutting down VM
+12-27 09:32:35.101  3620  3620 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:35.104  3620  3620 I AndroidRuntime: Using default boot image
+12-27 09:32:35.104  3620  3620 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:35.180  3620  3620 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:36.215  3620  3620 D AndroidRuntime: Shutting down VM
+12-27 09:32:37.123  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:32:39.110  3654  3654 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:39.113  3654  3654 I AndroidRuntime: Using default boot image
+12-27 09:32:39.113  3654  3654 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:39.187  3654  3654 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:40.214  3654  3654 D AndroidRuntime: Shutting down VM
+12-27 09:32:41.309  3680  3680 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:41.312  3680  3680 I AndroidRuntime: Using default boot image
+12-27 09:32:41.312  3680  3680 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:41.385  3680  3680 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:42.401  3680  3680 D AndroidRuntime: Shutting down VM
+12-27 09:32:43.274  3696  3696 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:43.276  3696  3696 I AndroidRuntime: Using default boot image
+12-27 09:32:43.276  3696  3696 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:43.350  3696  3696 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:44.364  3696  3696 D AndroidRuntime: Shutting down VM
+12-27 09:32:47.260  3717  3717 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:47.263  3717  3717 I AndroidRuntime: Using default boot image
+12-27 09:32:47.263  3717  3717 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:47.337  3717  3717 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:48.371  3717  3717 D AndroidRuntime: Shutting down VM
+12-27 09:32:49.252  3734  3734 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:49.254  3734  3734 I AndroidRuntime: Using default boot image
+12-27 09:32:49.254  3734  3734 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:49.332  3734  3734 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:50.355  3734  3734 D AndroidRuntime: Shutting down VM
+12-27 09:32:53.873  3764  3764 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:53.876  3764  3764 I AndroidRuntime: Using default boot image
+12-27 09:32:53.876  3764  3764 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:53.951  3764  3764 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:32:54.980  3764  3764 D AndroidRuntime: Shutting down VM
+12-27 09:32:55.940  1369  2062 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:32:59.146  3800  3800 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:32:59.148  3800  3800 I AndroidRuntime: Using default boot image
+12-27 09:32:59.148  3800  3800 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:32:59.222  3800  3800 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:00.243  3800  3800 D AndroidRuntime: Shutting down VM
+12-27 09:33:03.119  3816  3816 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:03.121  3816  3816 I AndroidRuntime: Using default boot image
+12-27 09:33:03.121  3816  3816 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:03.197  3816  3816 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:04.215  3816  3816 D AndroidRuntime: Shutting down VM
+12-27 09:33:05.085  3833  3833 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:05.087  3833  3833 I AndroidRuntime: Using default boot image
+12-27 09:33:05.087  3833  3833 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:05.162  3833  3833 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:06.176  3833  3833 D AndroidRuntime: Shutting down VM
+12-27 09:33:07.071  3849  3849 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:07.073  3849  3849 I AndroidRuntime: Using default boot image
+12-27 09:33:07.073  3849  3849 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:07.149  3849  3849 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:08.164  3849  3849 D AndroidRuntime: Shutting down VM
+12-27 09:33:09.345  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:12.091  3877  3877 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:12.093  3877  3877 I AndroidRuntime: Using default boot image
+12-27 09:33:12.093  3877  3877 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:12.168  3877  3877 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:13.193  3877  3877 D AndroidRuntime: Shutting down VM
+12-27 09:33:17.099  3894  3894 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:17.102  3894  3894 I AndroidRuntime: Using default boot image
+12-27 09:33:17.102  3894  3894 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:17.177  3894  3894 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:18.191  3894  3894 D AndroidRuntime: Shutting down VM
+12-27 09:33:21.087  3910  3910 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:21.090  3910  3910 I AndroidRuntime: Using default boot image
+12-27 09:33:21.090  3910  3910 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:21.164  3910  3910 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:22.179  3910  3910 D AndroidRuntime: Shutting down VM
+12-27 09:33:25.524  3935  3935 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:25.526  3935  3935 I AndroidRuntime: Using default boot image
+12-27 09:33:25.526  3935  3935 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:25.599  3935  3935 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:26.613  3935  3935 D AndroidRuntime: Shutting down VM
+12-27 09:33:27.484  3951  3951 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:27.486  3951  3951 I AndroidRuntime: Using default boot image
+12-27 09:33:27.486  3951  3951 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:27.559  3951  3951 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:28.572  3951  3951 D AndroidRuntime: Shutting down VM
+12-27 09:33:29.499  3972  3972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:29.502  3972  3972 I AndroidRuntime: Using default boot image
+12-27 09:33:29.502  3972  3972 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:29.515  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:29.551  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:29.594  3972  3972 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:29.619  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:29.702  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:29.774  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:31.451  3972  3972 D AndroidRuntime: Shutting down VM
+12-27 09:33:33.555  4074  4074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:33.557  4074  4074 I AndroidRuntime: Using default boot image
+12-27 09:33:33.557  4074  4074 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:33.632  4074  4074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:34.669  4074  4074 D AndroidRuntime: Shutting down VM
+12-27 09:33:35.568  4093  4093 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:35.571  4093  4093 I AndroidRuntime: Using default boot image
+12-27 09:33:35.571  4093  4093 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:35.645  4093  4093 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:36.679  4093  4093 D AndroidRuntime: Shutting down VM
+12-27 09:33:37.589  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:33:39.575  4126  4126 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:39.578  4126  4126 I AndroidRuntime: Using default boot image
+12-27 09:33:39.578  4126  4126 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:39.653  4126  4126 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:40.682  4126  4126 D AndroidRuntime: Shutting down VM
+12-27 09:33:41.779  4152  4152 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:41.781  4152  4152 I AndroidRuntime: Using default boot image
+12-27 09:33:41.781  4152  4152 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:41.855  4152  4152 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:42.887  4152  4152 D AndroidRuntime: Shutting down VM
+12-27 09:33:43.760  4170  4170 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:43.762  4170  4170 I AndroidRuntime: Using default boot image
+12-27 09:33:43.762  4170  4170 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:43.838  4170  4170 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:44.870  4170  4170 D AndroidRuntime: Shutting down VM
+12-27 09:33:45.758  2349  2357 I com.cutline.app: Compiler allocated 6015KB to compile void com.cutline.app.ui.screens.HomeScreenKt$HomeScreen$2.invoke(androidx.compose.foundation.layout.PaddingValues, androidx.compose.runtime.Composer, int)
+12-27 09:33:47.766  4192  4192 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:47.768  4192  4192 I AndroidRuntime: Using default boot image
+12-27 09:33:47.768  4192  4192 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:47.843  4192  4192 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:48.874  4192  4192 D AndroidRuntime: Shutting down VM
+12-27 09:33:49.751  4209  4209 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:49.753  4209  4209 I AndroidRuntime: Using default boot image
+12-27 09:33:49.753  4209  4209 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:49.827  4209  4209 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:50.843  4209  4209 D AndroidRuntime: Shutting down VM
+12-27 09:33:54.426  4239  4239 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:54.428  4239  4239 I AndroidRuntime: Using default boot image
+12-27 09:33:54.428  4239  4239 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:54.504  4239  4239 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:33:55.520  4239  4239 D AndroidRuntime: Shutting down VM
+12-27 09:33:56.574  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:33:59.700  4272  4272 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:33:59.703  4272  4272 I AndroidRuntime: Using default boot image
+12-27 09:33:59.703  4272  4272 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:33:59.776  4272  4272 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:00.791  4272  4272 D AndroidRuntime: Shutting down VM
+12-27 09:34:03.666  4288  4288 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:03.669  4288  4288 I AndroidRuntime: Using default boot image
+12-27 09:34:03.669  4288  4288 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:03.744  4288  4288 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:04.758  4288  4288 D AndroidRuntime: Shutting down VM
+12-27 09:34:05.630  4304  4304 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:05.633  4304  4304 I AndroidRuntime: Using default boot image
+12-27 09:34:05.633  4304  4304 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:05.707  4304  4304 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:06.721  4304  4304 D AndroidRuntime: Shutting down VM
+12-27 09:34:07.595  4320  4320 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:07.598  4320  4320 I AndroidRuntime: Using default boot image
+12-27 09:34:07.598  4320  4320 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:07.674  4320  4320 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:08.689  4320  4320 D AndroidRuntime: Shutting down VM
+12-27 09:34:09.775  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:34:12.619  4349  4349 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:12.621  4349  4349 I AndroidRuntime: Using default boot image
+12-27 09:34:12.621  4349  4349 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:12.697  4349  4349 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:13.723  4349  4349 D AndroidRuntime: Shutting down VM
+12-27 09:34:17.610  4366  4366 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:17.613  4366  4366 I AndroidRuntime: Using default boot image
+12-27 09:34:17.613  4366  4366 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:17.688  4366  4366 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:18.710  4366  4366 D AndroidRuntime: Shutting down VM
+12-27 09:34:21.592  4382  4382 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:21.594  4382  4382 I AndroidRuntime: Using default boot image
+12-27 09:34:21.594  4382  4382 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:21.670  4382  4382 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:22.694  4382  4382 D AndroidRuntime: Shutting down VM
+12-27 09:34:25.792  4407  4407 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:25.795  4407  4407 I AndroidRuntime: Using default boot image
+12-27 09:34:25.795  4407  4407 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:25.869  4407  4407 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:26.882  4407  4407 D AndroidRuntime: Shutting down VM
+12-27 09:34:27.754  4423  4423 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:27.756  4423  4423 I AndroidRuntime: Using default boot image
+12-27 09:34:27.756  4423  4423 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:27.832  4423  4423 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:28.847  4423  4423 D AndroidRuntime: Shutting down VM
+12-27 09:34:29.732  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:34:29.739  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:34:29.762  4445  4445 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:29.765  4445  4445 I AndroidRuntime: Using default boot image
+12-27 09:34:29.765  4445  4445 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:29.847  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:34:30.044  4445  4445 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:30.045  2349  2357 I com.cutline.app: Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-27 09:34:31.305  4445  4445 D AndroidRuntime: Shutting down VM
+12-27 09:34:33.354  1369  1736 W ExifInterface: java.io.EOFException
+12-27 09:34:33.433  4488  4488 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:33.436  4488  4488 I AndroidRuntime: Using default boot image
+12-27 09:34:33.436  4488  4488 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:33.514  4488  4488 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:34.542  4488  4488 D AndroidRuntime: Shutting down VM
+12-27 09:34:35.458  4507  4507 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:35.460  4507  4507 I AndroidRuntime: Using default boot image
+12-27 09:34:35.460  4507  4507 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:35.539  4507  4507 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:36.575  4507  4507 D AndroidRuntime: Shutting down VM
+12-27 09:34:37.501  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:34:39.493  4538  4538 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:39.495  4538  4538 I AndroidRuntime: Using default boot image
+12-27 09:34:39.496  4538  4538 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:39.571  4538  4538 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:40.596  4538  4538 D AndroidRuntime: Shutting down VM
+12-27 09:34:41.688  4564  4564 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:41.690  4564  4564 I AndroidRuntime: Using default boot image
+12-27 09:34:41.691  4564  4564 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:41.764  4564  4564 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:42.779  4564  4564 D AndroidRuntime: Shutting down VM
+12-27 09:34:43.654  4580  4580 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:43.657  4580  4580 I AndroidRuntime: Using default boot image
+12-27 09:34:43.657  4580  4580 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:43.731  4580  4580 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:44.745  4580  4580 D AndroidRuntime: Shutting down VM
+12-27 09:34:47.641  4601  4601 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:47.644  4601  4601 I AndroidRuntime: Using default boot image
+12-27 09:34:47.644  4601  4601 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:47.723  4601  4601 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:48.763  4601  4601 D AndroidRuntime: Shutting down VM
+12-27 09:34:49.642  4618  4618 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:49.644  4618  4618 I AndroidRuntime: Using default boot image
+12-27 09:34:49.644  4618  4618 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:49.722  4618  4618 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:50.754  4618  4618 D AndroidRuntime: Shutting down VM
+12-27 09:34:54.333  4649  4649 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:54.335  4649  4649 I AndroidRuntime: Using default boot image
+12-27 09:34:54.335  4649  4649 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:54.410  4649  4649 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:34:55.427  4649  4649 D AndroidRuntime: Shutting down VM
+12-27 09:34:56.398  1369  2062 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:34:59.597  4682  4682 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:34:59.599  4682  4682 I AndroidRuntime: Using default boot image
+12-27 09:34:59.599  4682  4682 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:34:59.674  4682  4682 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:00.687  4682  4682 D AndroidRuntime: Shutting down VM
+12-27 09:35:03.579  4698  4698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:03.582  4698  4698 I AndroidRuntime: Using default boot image
+12-27 09:35:03.582  4698  4698 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:03.658  4698  4698 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:04.671  4698  4698 D AndroidRuntime: Shutting down VM
+12-27 09:35:05.544  4714  4714 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:05.547  4714  4714 I AndroidRuntime: Using default boot image
+12-27 09:35:05.547  4714  4714 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:05.621  4714  4714 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:06.635  4714  4714 D AndroidRuntime: Shutting down VM
+12-27 09:35:07.518  4730  4730 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:07.520  4730  4730 I AndroidRuntime: Using default boot image
+12-27 09:35:07.520  4730  4730 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:07.595  4730  4730 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:08.608  4730  4730 D AndroidRuntime: Shutting down VM
+12-27 09:35:09.708  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:35:12.546  4758  4758 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:12.548  4758  4758 I AndroidRuntime: Using default boot image
+12-27 09:35:12.548  4758  4758 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:12.623  4758  4758 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:13.647  4758  4758 D AndroidRuntime: Shutting down VM
+12-27 09:35:17.531  4775  4775 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:17.533  4775  4775 I AndroidRuntime: Using default boot image
+12-27 09:35:17.533  4775  4775 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:17.608  4775  4775 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:18.623  4775  4775 D AndroidRuntime: Shutting down VM
+12-27 09:35:21.519  4791  4791 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:21.522  4791  4791 I AndroidRuntime: Using default boot image
+12-27 09:35:21.522  4791  4791 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:21.596  4791  4791 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:22.608  4791  4791 D AndroidRuntime: Shutting down VM
+12-27 09:35:25.717  4816  4816 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:25.720  4816  4816 I AndroidRuntime: Using default boot image
+12-27 09:35:25.720  4816  4816 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:25.794  4816  4816 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:26.807  4816  4816 D AndroidRuntime: Shutting down VM
+12-27 09:35:27.691  4832  4832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:27.694  4832  4832 I AndroidRuntime: Using default boot image
+12-27 09:35:27.694  4832  4832 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:27.768  4832  4832 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:28.782  4832  4832 D AndroidRuntime: Shutting down VM
+12-27 09:35:29.639  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:35:29.662  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:35:29.711  4855  4855 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:29.714  4855  4855 I AndroidRuntime: Using default boot image
+12-27 09:35:29.715  4855  4855 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:29.777  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:35:29.814  4855  4855 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:31.183  4855  4855 D AndroidRuntime: Shutting down VM
+12-27 09:35:33.509  4894  4894 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:33.511  4894  4894 I AndroidRuntime: Using default boot image
+12-27 09:35:33.511  4894  4894 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:33.586  4894  4894 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:34.618  4894  4894 D AndroidRuntime: Shutting down VM
+12-27 09:35:35.518  4913  4913 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:35.521  4913  4913 I AndroidRuntime: Using default boot image
+12-27 09:35:35.521  4913  4913 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:35.597  4913  4913 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:36.628  4913  4913 D AndroidRuntime: Shutting down VM
+12-27 09:35:37.532  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:35:39.526  4944  4944 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:39.528  4944  4944 I AndroidRuntime: Using default boot image
+12-27 09:35:39.528  4944  4944 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:39.604  4944  4944 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:40.636  4944  4944 D AndroidRuntime: Shutting down VM
+12-27 09:35:41.739  4970  4970 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:41.741  4970  4970 I AndroidRuntime: Using default boot image
+12-27 09:35:41.741  4970  4970 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:41.817  4970  4970 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:42.831  4970  4970 D AndroidRuntime: Shutting down VM
+12-27 09:35:43.703  4986  4986 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:43.706  4986  4986 I AndroidRuntime: Using default boot image
+12-27 09:35:43.706  4986  4986 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:43.782  4986  4986 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:44.793  4986  4986 D AndroidRuntime: Shutting down VM
+12-27 09:35:47.692  5007  5007 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:47.694  5007  5007 I AndroidRuntime: Using default boot image
+12-27 09:35:47.694  5007  5007 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:47.769  5007  5007 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:48.798  5007  5007 D AndroidRuntime: Shutting down VM
+12-27 09:35:49.675  5024  5024 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:49.677  5024  5024 I AndroidRuntime: Using default boot image
+12-27 09:35:49.677  5024  5024 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:49.752  5024  5024 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:50.770  5024  5024 D AndroidRuntime: Shutting down VM
+12-27 09:35:54.383  5054  5054 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:54.386  5054  5054 I AndroidRuntime: Using default boot image
+12-27 09:35:54.386  5054  5054 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:54.461  5054  5054 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:55.481  5054  5054 D AndroidRuntime: Shutting down VM
+12-27 09:35:57.724  5075  5075 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:35:57.727  5075  5075 I AndroidRuntime: Using default boot image
+12-27 09:35:57.727  5075  5075 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:35:57.802  5075  5075 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:35:58.830  5075  5075 D AndroidRuntime: Shutting down VM
+12-27 09:35:59.915  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:36:03.002  5109  5109 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:03.005  5109  5109 I AndroidRuntime: Using default boot image
+12-27 09:36:03.005  5109  5109 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:03.080  5109  5109 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:04.094  5109  5109 D AndroidRuntime: Shutting down VM
+12-27 09:36:06.970  5125  5125 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:06.973  5125  5125 I AndroidRuntime: Using default boot image
+12-27 09:36:06.973  5125  5125 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:07.048  5125  5125 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:08.059  5125  5125 D AndroidRuntime: Shutting down VM
+12-27 09:36:08.931  5141  5141 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:08.933  5141  5141 I AndroidRuntime: Using default boot image
+12-27 09:36:08.933  5141  5141 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:09.007  5141  5141 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:10.020  5141  5141 D AndroidRuntime: Shutting down VM
+12-27 09:36:10.894  5157  5157 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:10.896  5157  5157 I AndroidRuntime: Using default boot image
+12-27 09:36:10.896  5157  5157 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:10.971  5157  5157 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:11.985  5157  5157 D AndroidRuntime: Shutting down VM
+12-27 09:36:13.050  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:15.911  5185  5185 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:15.913  5185  5185 I AndroidRuntime: Using default boot image
+12-27 09:36:15.913  5185  5185 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:15.989  5185  5185 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:17.021  5185  5185 D AndroidRuntime: Shutting down VM
+12-27 09:36:20.906  5202  5202 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:20.908  5202  5202 I AndroidRuntime: Using default boot image
+12-27 09:36:20.908  5202  5202 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:20.983  5202  5202 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:21.997  5202  5202 D AndroidRuntime: Shutting down VM
+12-27 09:36:24.878  5218  5218 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:24.881  5218  5218 I AndroidRuntime: Using default boot image
+12-27 09:36:24.881  5218  5218 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:24.956  5218  5218 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:25.980  5218  5218 D AndroidRuntime: Shutting down VM
+12-27 09:36:29.080  5243  5243 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:29.082  5243  5243 I AndroidRuntime: Using default boot image
+12-27 09:36:29.082  5243  5243 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:29.156  5243  5243 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:30.182  5243  5243 D AndroidRuntime: Shutting down VM
+12-27 09:36:31.054  5259  5259 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:31.056  5259  5259 I AndroidRuntime: Using default boot image
+12-27 09:36:31.056  5259  5259 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:31.132  5259  5259 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:32.147  5259  5259 D AndroidRuntime: Shutting down VM
+12-27 09:36:33.010  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.022  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.069  5281  5281 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:33.073  5281  5281 I AndroidRuntime: Using default boot image
+12-27 09:36:33.074  5281  5281 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:33.088  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.201  5281  5281 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:33.328  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.382  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.586  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.734  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.884  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:33.959  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.071  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.083  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.095  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.118  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.156  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.172  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.190  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.197  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.206  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.224  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.245  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.252  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.268  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.274  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.300  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.304  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:34.591  5281  5281 D AndroidRuntime: Shutting down VM
+12-27 09:36:36.965  5331  5331 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:36.969  5331  5331 I AndroidRuntime: Using default boot image
+12-27 09:36:36.969  5331  5331 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:37.085  5331  5331 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:38.111  5331  5331 D AndroidRuntime: Shutting down VM
+12-27 09:36:39.112  5350  5350 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:39.119  5350  5350 I AndroidRuntime: Using default boot image
+12-27 09:36:39.122  5350  5350 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:39.237  5350  5350 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:40.288  5350  5350 D AndroidRuntime: Shutting down VM
+12-27 09:36:41.271  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:36:43.214  5381  5381 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:43.217  5381  5381 I AndroidRuntime: Using default boot image
+12-27 09:36:43.217  5381  5381 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:43.293  5381  5381 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:44.315  5381  5381 D AndroidRuntime: Shutting down VM
+12-27 09:36:45.409  5407  5407 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:45.414  5407  5407 I AndroidRuntime: Using default boot image
+12-27 09:36:45.414  5407  5407 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:45.491  5407  5407 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:46.502  5407  5407 D AndroidRuntime: Shutting down VM
+12-27 09:36:47.377  5423  5423 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:47.379  5423  5423 I AndroidRuntime: Using default boot image
+12-27 09:36:47.379  5423  5423 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:47.454  5423  5423 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:48.474  5423  5423 D AndroidRuntime: Shutting down VM
+12-27 09:36:51.378  5444  5444 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:51.381  5444  5444 I AndroidRuntime: Using default boot image
+12-27 09:36:51.381  5444  5444 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:51.456  5444  5444 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:52.494  5444  5444 D AndroidRuntime: Shutting down VM
+12-27 09:36:53.385  5461  5461 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:53.387  5461  5461 I AndroidRuntime: Using default boot image
+12-27 09:36:53.387  5461  5461 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:53.462  5461  5461 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:54.479  5461  5461 D AndroidRuntime: Shutting down VM
+12-27 09:36:57.975  5492  5492 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:36:57.978  5492  5492 I AndroidRuntime: Using default boot image
+12-27 09:36:57.978  5492  5492 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:36:58.054  5492  5492 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:36:59.082  5492  5492 D AndroidRuntime: Shutting down VM
+12-27 09:37:01.350  5513  5513 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:01.352  5513  5513 I AndroidRuntime: Using default boot image
+12-27 09:37:01.352  5513  5513 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:01.428  5513  5513 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:02.457  5513  5513 D AndroidRuntime: Shutting down VM
+12-27 09:37:03.585  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:37:06.627  5547  5547 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:06.630  5547  5547 I AndroidRuntime: Using default boot image
+12-27 09:37:06.630  5547  5547 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:06.705  5547  5547 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:07.716  5547  5547 D AndroidRuntime: Shutting down VM
+12-27 09:37:10.591  5563  5563 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:10.594  5563  5563 I AndroidRuntime: Using default boot image
+12-27 09:37:10.594  5563  5563 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:10.669  5563  5563 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:11.683  5563  5563 D AndroidRuntime: Shutting down VM
+12-27 09:37:12.555  5579  5579 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:12.558  5579  5579 I AndroidRuntime: Using default boot image
+12-27 09:37:12.558  5579  5579 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:12.632  5579  5579 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:13.646  5579  5579 D AndroidRuntime: Shutting down VM
+12-27 09:37:14.519  5595  5595 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:14.522  5595  5595 I AndroidRuntime: Using default boot image
+12-27 09:37:14.522  5595  5595 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:14.595  5595  5595 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:15.609  5595  5595 D AndroidRuntime: Shutting down VM
+12-27 09:37:16.702  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:37:19.569  5624  5624 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:19.572  5624  5624 I AndroidRuntime: Using default boot image
+12-27 09:37:19.572  5624  5624 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:19.647  5624  5624 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:20.670  5624  5624 D AndroidRuntime: Shutting down VM
+12-27 09:37:24.554  5641  5641 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:24.556  5641  5641 I AndroidRuntime: Using default boot image
+12-27 09:37:24.556  5641  5641 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:24.632  5641  5641 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:25.646  5641  5641 D AndroidRuntime: Shutting down VM
+12-27 09:37:28.535  5657  5657 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:28.537  5657  5657 I AndroidRuntime: Using default boot image
+12-27 09:37:28.537  5657  5657 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:28.611  5657  5657 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:29.623  5657  5657 D AndroidRuntime: Shutting down VM
+12-27 09:37:32.739  5682  5682 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:32.742  5682  5682 I AndroidRuntime: Using default boot image
+12-27 09:37:32.742  5682  5682 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:32.817  5682  5682 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:33.833  5682  5682 D AndroidRuntime: Shutting down VM
+12-27 09:37:34.702  5698  5698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:34.705  5698  5698 I AndroidRuntime: Using default boot image
+12-27 09:37:34.705  5698  5698 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:34.780  5698  5698 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:35.793  5698  5698 D AndroidRuntime: Shutting down VM
+12-27 09:37:36.707  5720  5720 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:36.710  5720  5720 I AndroidRuntime: Using default boot image
+12-27 09:37:36.710  5720  5720 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:36.731  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:37:36.754  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:37:36.794  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:37:36.838  5720  5720 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:38.238  5720  5720 D AndroidRuntime: Shutting down VM
+12-27 09:37:40.284  1369  1736 W ExifInterface: java.io.EOFException
+12-27 09:37:40.285  1369  1736 W ModernMediaScanner: Trouble scanning /storage/emulated/0/shot.png: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean java.lang.String.equalsIgnoreCase(java.lang.String)' on a null object reference
+12-27 09:37:40.361  5759  5759 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:40.364  5759  5759 I AndroidRuntime: Using default boot image
+12-27 09:37:40.364  5759  5759 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:40.441  5759  5759 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:41.475  5759  5759 D AndroidRuntime: Shutting down VM
+12-27 09:37:42.397  5778  5778 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:42.400  5778  5778 I AndroidRuntime: Using default boot image
+12-27 09:37:42.400  5778  5778 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:42.475  5778  5778 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:43.503  5778  5778 D AndroidRuntime: Shutting down VM
+12-27 09:37:44.432  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:37:46.399  5809  5809 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:46.401  5809  5809 I AndroidRuntime: Using default boot image
+12-27 09:37:46.401  5809  5809 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:46.475  5809  5809 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:47.500  5809  5809 D AndroidRuntime: Shutting down VM
+12-27 09:37:48.627  5835  5835 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:48.629  5835  5835 I AndroidRuntime: Using default boot image
+12-27 09:37:48.629  5835  5835 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:48.704  5835  5835 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:49.716  5835  5835 D AndroidRuntime: Shutting down VM
+12-27 09:37:50.590  5851  5851 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:50.592  5851  5851 I AndroidRuntime: Using default boot image
+12-27 09:37:50.592  5851  5851 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:50.667  5851  5851 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:51.680  5851  5851 D AndroidRuntime: Shutting down VM
+12-27 09:37:54.577  5872  5872 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:54.579  5872  5872 I AndroidRuntime: Using default boot image
+12-27 09:37:54.579  5872  5872 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:54.654  5872  5872 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:55.696  5872  5872 D AndroidRuntime: Shutting down VM
+12-27 09:37:56.573  5889  5889 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:37:56.575  5889  5889 I AndroidRuntime: Using default boot image
+12-27 09:37:56.575  5889  5889 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:37:56.650  5889  5889 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:37:57.667  5889  5889 D AndroidRuntime: Shutting down VM
+12-27 09:38:01.272  5919  5919 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:01.275  5919  5919 I AndroidRuntime: Using default boot image
+12-27 09:38:01.275  5919  5919 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:01.350  5919  5919 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:02.367  5919  5919 D AndroidRuntime: Shutting down VM
+12-27 09:38:04.615  5941  5941 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:04.618  5941  5941 I AndroidRuntime: Using default boot image
+12-27 09:38:04.618  5941  5941 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:04.693  5941  5941 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:05.720  5941  5941 D AndroidRuntime: Shutting down VM
+12-27 09:38:06.678  1369  2062 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:38:09.884  5975  5975 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:09.887  5975  5975 I AndroidRuntime: Using default boot image
+12-27 09:38:09.887  5975  5975 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:09.962  5975  5975 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:10.975  5975  5975 D AndroidRuntime: Shutting down VM
+12-27 09:38:13.874  5991  5991 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:13.877  5991  5991 I AndroidRuntime: Using default boot image
+12-27 09:38:13.877  5991  5991 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:13.952  5991  5991 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:14.964  5991  5991 D AndroidRuntime: Shutting down VM
+12-27 09:38:15.838  6007  6007 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:15.840  6007  6007 I AndroidRuntime: Using default boot image
+12-27 09:38:15.840  6007  6007 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:15.915  6007  6007 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:16.929  6007  6007 D AndroidRuntime: Shutting down VM
+12-27 09:38:17.802  6023  6023 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:17.804  6023  6023 I AndroidRuntime: Using default boot image
+12-27 09:38:17.804  6023  6023 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:17.878  6023  6023 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:18.891  6023  6023 D AndroidRuntime: Shutting down VM
+12-27 09:38:20.069  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:38:22.841  6048  6048 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:22.844  6048  6048 I AndroidRuntime: Using default boot image
+12-27 09:38:22.844  6048  6048 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:22.918  6048  6048 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:23.941  6048  6048 D AndroidRuntime: Shutting down VM
+12-27 09:38:27.842  6065  6065 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:27.844  6065  6065 I AndroidRuntime: Using default boot image
+12-27 09:38:27.844  6065  6065 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:27.918  6065  6065 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:28.931  6065  6065 D AndroidRuntime: Shutting down VM
+12-27 09:38:31.815  6081  6081 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:31.818  6081  6081 I AndroidRuntime: Using default boot image
+12-27 09:38:31.818  6081  6081 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:31.892  6081  6081 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:32.907  6081  6081 D AndroidRuntime: Shutting down VM
+12-27 09:38:33.807  6097  6097 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:33.809  6097  6097 I AndroidRuntime: Using default boot image
+12-27 09:38:33.809  6097  6097 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:33.885  6097  6097 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:34.897  6097  6097 D AndroidRuntime: Shutting down VM
+12-27 09:38:36.985  6122  6122 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:36.988  6122  6122 I AndroidRuntime: Using default boot image
+12-27 09:38:36.988  6122  6122 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:37.064  6122  6122 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:38.079  6122  6122 D AndroidRuntime: Shutting down VM
+12-27 09:38:38.984  6140  6140 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:38.987  6140  6140 I AndroidRuntime: Using default boot image
+12-27 09:38:38.987  6140  6140 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:39.063  6140  6140 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:40.076  6140  6140 D AndroidRuntime: Shutting down VM
+12-27 09:38:40.955  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:38:42.974  6166  6166 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:42.976  6166  6166 I AndroidRuntime: Using default boot image
+12-27 09:38:42.977  6166  6166 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:43.050  6166  6166 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:44.073  6166  6166 D AndroidRuntime: Shutting down VM
+12-27 09:38:45.176  6192  6192 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:45.178  6192  6192 I AndroidRuntime: Using default boot image
+12-27 09:38:45.178  6192  6192 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:45.252  6192  6192 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:46.264  6192  6192 D AndroidRuntime: Shutting down VM
+12-27 09:38:47.140  6208  6208 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:47.142  6208  6208 I AndroidRuntime: Using default boot image
+12-27 09:38:47.142  6208  6208 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:47.218  6208  6208 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:48.232  6208  6208 D AndroidRuntime: Shutting down VM
+12-27 09:38:51.130  6229  6229 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:51.132  6229  6229 I AndroidRuntime: Using default boot image
+12-27 09:38:51.132  6229  6229 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:51.207  6229  6229 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:52.229  6229  6229 D AndroidRuntime: Shutting down VM
+12-27 09:38:53.107  6246  6246 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:53.110  6246  6246 I AndroidRuntime: Using default boot image
+12-27 09:38:53.110  6246  6246 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:53.184  6246  6246 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:54.203  6246  6246 D AndroidRuntime: Shutting down VM
+12-27 09:38:57.751  6277  6277 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:38:57.753  6277  6277 I AndroidRuntime: Using default boot image
+12-27 09:38:57.753  6277  6277 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:38:57.830  6277  6277 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:38:58.846  6277  6277 D AndroidRuntime: Shutting down VM
+12-27 09:39:01.125  6298  6298 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:01.127  6298  6298 I AndroidRuntime: Using default boot image
+12-27 09:39:01.127  6298  6298 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:01.201  6298  6298 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:02.236  6298  6298 D AndroidRuntime: Shutting down VM
+12-27 09:39:03.259  1369  1540 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:39:06.405  6332  6332 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:06.408  6332  6332 I AndroidRuntime: Using default boot image
+12-27 09:39:06.408  6332  6332 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:06.483  6332  6332 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:07.495  6332  6332 D AndroidRuntime: Shutting down VM
+12-27 09:39:10.369  6348  6348 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:10.372  6348  6348 I AndroidRuntime: Using default boot image
+12-27 09:39:10.372  6348  6348 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:10.447  6348  6348 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:11.466  6348  6348 D AndroidRuntime: Shutting down VM
+12-27 09:39:12.360  6364  6364 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:12.363  6364  6364 I AndroidRuntime: Using default boot image
+12-27 09:39:12.363  6364  6364 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:12.438  6364  6364 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:13.456  6364  6364 D AndroidRuntime: Shutting down VM
+12-27 09:39:14.353  6381  6381 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:14.355  6381  6381 I AndroidRuntime: Using default boot image
+12-27 09:39:14.355  6381  6381 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:14.432  6381  6381 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:15.446  6381  6381 D AndroidRuntime: Shutting down VM
+12-27 09:39:16.518  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:39:19.370  6410  6410 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:19.372  6410  6410 I AndroidRuntime: Using default boot image
+12-27 09:39:19.372  6410  6410 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:19.447  6410  6410 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:20.465  6410  6410 D AndroidRuntime: Shutting down VM
+12-27 09:39:24.349  6427  6427 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:24.351  6427  6427 I AndroidRuntime: Using default boot image
+12-27 09:39:24.351  6427  6427 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:24.426  6427  6427 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:25.439  6427  6427 D AndroidRuntime: Shutting down VM
+12-27 09:39:28.339  6443  6443 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:28.341  6443  6443 I AndroidRuntime: Using default boot image
+12-27 09:39:28.341  6443  6443 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:28.417  6443  6443 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:29.430  6443  6443 D AndroidRuntime: Shutting down VM
+12-27 09:39:32.526  6468  6468 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:32.528  6468  6468 I AndroidRuntime: Using default boot image
+12-27 09:39:32.528  6468  6468 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:32.602  6468  6468 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:33.617  6468  6468 D AndroidRuntime: Shutting down VM
+12-27 09:39:34.487  6485  6485 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:34.490  6485  6485 I AndroidRuntime: Using default boot image
+12-27 09:39:34.490  6485  6485 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:34.565  6485  6485 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:35.580  6485  6485 D AndroidRuntime: Shutting down VM
+12-27 09:39:36.444  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:39:36.526  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:39:36.534  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:39:36.573  6509  6509 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:36.581  6509  6509 I AndroidRuntime: Using default boot image
+12-27 09:39:36.581  6509  6509 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:36.593  2349  2357 I com.cutline.app: Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-27 09:39:36.786  6509  6509 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:37.880  6509  6509 D AndroidRuntime: Shutting down VM
+12-27 09:39:40.043  6548  6548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:40.045  6548  6548 I AndroidRuntime: Using default boot image
+12-27 09:39:40.045  6548  6548 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:40.123  6548  6548 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:41.150  6548  6548 D AndroidRuntime: Shutting down VM
+12-27 09:39:42.049  6567  6567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:42.052  6567  6567 I AndroidRuntime: Using default boot image
+12-27 09:39:42.052  6567  6567 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:42.129  6567  6567 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:43.158  6567  6567 D AndroidRuntime: Shutting down VM
+12-27 09:39:44.103  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:39:46.071  6598  6598 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:46.073  6598  6598 I AndroidRuntime: Using default boot image
+12-27 09:39:46.073  6598  6598 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:46.149  6598  6598 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:47.175  6598  6598 D AndroidRuntime: Shutting down VM
+12-27 09:39:48.529  6624  6624 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:48.532  6624  6624 I AndroidRuntime: Using default boot image
+12-27 09:39:48.532  6624  6624 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:48.607  6624  6624 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:49.621  6624  6624 D AndroidRuntime: Shutting down VM
+12-27 09:39:50.497  6640  6640 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:50.499  6640  6640 I AndroidRuntime: Using default boot image
+12-27 09:39:50.499  6640  6640 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:50.574  6640  6640 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:51.587  6640  6640 D AndroidRuntime: Shutting down VM
+12-27 09:39:54.483  6662  6662 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:54.486  6662  6662 I AndroidRuntime: Using default boot image
+12-27 09:39:54.486  6662  6662 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:54.561  6662  6662 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:55.591  6662  6662 D AndroidRuntime: Shutting down VM
+12-27 09:39:56.485  6679  6679 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:39:56.488  6679  6679 I AndroidRuntime: Using default boot image
+12-27 09:39:56.488  6679  6679 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:39:56.563  6679  6679 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:39:57.580  6679  6679 D AndroidRuntime: Shutting down VM
+12-27 09:40:01.106  6709  6709 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:01.108  6709  6709 I AndroidRuntime: Using default boot image
+12-27 09:40:01.108  6709  6709 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:01.183  6709  6709 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:02.197  6709  6709 D AndroidRuntime: Shutting down VM
+12-27 09:40:04.475  6730  6730 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:04.478  6730  6730 I AndroidRuntime: Using default boot image
+12-27 09:40:04.478  6730  6730 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:04.553  6730  6730 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:05.575  6730  6730 D AndroidRuntime: Shutting down VM
+12-27 09:40:06.578  1369  2382 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:40:10.187  6764  6764 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:10.189  6764  6764 I AndroidRuntime: Using default boot image
+12-27 09:40:10.189  6764  6764 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:10.264  6764  6764 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:11.276  6764  6764 D AndroidRuntime: Shutting down VM
+12-27 09:40:14.153  6780  6780 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:14.155  6780  6780 I AndroidRuntime: Using default boot image
+12-27 09:40:14.155  6780  6780 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:14.230  6780  6780 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:15.244  6780  6780 D AndroidRuntime: Shutting down VM
+12-27 09:40:16.115  6796  6796 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:16.118  6796  6796 I AndroidRuntime: Using default boot image
+12-27 09:40:16.118  6796  6796 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:16.193  6796  6796 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:17.210  6796  6796 D AndroidRuntime: Shutting down VM
+12-27 09:40:18.091  6812  6812 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:18.094  6812  6812 I AndroidRuntime: Using default boot image
+12-27 09:40:18.094  6812  6812 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:18.170  6812  6812 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:19.183  6812  6812 D AndroidRuntime: Shutting down VM
+12-27 09:40:20.270  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:40:23.113  6840  6840 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:23.116  6840  6840 I AndroidRuntime: Using default boot image
+12-27 09:40:23.116  6840  6840 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:23.192  6840  6840 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:24.209  6840  6840 D AndroidRuntime: Shutting down VM
+12-27 09:40:28.107  6857  6857 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:28.109  6857  6857 I AndroidRuntime: Using default boot image
+12-27 09:40:28.109  6857  6857 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:28.183  6857  6857 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:29.197  6857  6857 D AndroidRuntime: Shutting down VM
+12-27 09:40:32.078  6873  6873 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:32.081  6873  6873 I AndroidRuntime: Using default boot image
+12-27 09:40:32.081  6873  6873 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:32.156  6873  6873 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:33.175  6873  6873 D AndroidRuntime: Shutting down VM
+12-27 09:40:36.566  6898  6898 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:36.568  6898  6898 I AndroidRuntime: Using default boot image
+12-27 09:40:36.568  6898  6898 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:36.644  6898  6898 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:37.657  6898  6898 D AndroidRuntime: Shutting down VM
+12-27 09:40:38.543  6914  6914 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:38.545  6914  6914 I AndroidRuntime: Using default boot image
+12-27 09:40:38.545  6914  6914 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:38.620  6914  6914 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:39.634  6914  6914 D AndroidRuntime: Shutting down VM
+12-27 09:40:40.499  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:40:40.524  1369  3526 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:40:40.563  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:40:40.578  6936  6936 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:40.581  6936  6936 I AndroidRuntime: Using default boot image
+12-27 09:40:40.582  6936  6936 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:40.692  6936  6936 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:41.956  6936  6936 D AndroidRuntime: Shutting down VM
+12-27 09:40:44.832  6967  6967 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:44.835  6967  6967 I AndroidRuntime: Using default boot image
+12-27 09:40:44.835  6967  6967 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:44.912  6967  6967 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:45.938  6967  6967 D AndroidRuntime: Shutting down VM
+12-27 09:40:48.814  6984  6984 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:48.816  6984  6984 I AndroidRuntime: Using default boot image
+12-27 09:40:48.816  6984  6984 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:48.892  6984  6984 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:49.925  6984  6984 D AndroidRuntime: Shutting down VM
+12-27 09:40:52.820  7001  7001 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:52.823  7001  7001 I AndroidRuntime: Using default boot image
+12-27 09:40:52.823  7001  7001 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:52.898  7001  7001 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:53.924  7001  7001 D AndroidRuntime: Shutting down VM
+12-27 09:40:56.806  7018  7018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:40:56.808  7018  7018 I AndroidRuntime: Using default boot image
+12-27 09:40:56.808  7018  7018 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:40:56.884  7018  7018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:40:57.916  7018  7018 D AndroidRuntime: Shutting down VM
+12-27 09:41:00.807  7034  7034 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:00.810  7034  7034 I AndroidRuntime: Using default boot image
+12-27 09:41:00.810  7034  7034 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:00.885  7034  7034 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:01.910  7034  7034 D AndroidRuntime: Shutting down VM
+12-27 09:41:06.057  7060  7060 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:06.059  7060  7060 I AndroidRuntime: Using default boot image
+12-27 09:41:06.059  7060  7060 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:06.138  7060  7060 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:07.169  7060  7060 D AndroidRuntime: Shutting down VM
+12-27 09:41:08.070  7078  7078 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:08.072  7078  7078 I AndroidRuntime: Using default boot image
+12-27 09:41:08.072  7078  7078 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:08.151  7078  7078 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:09.176  7078  7078 D AndroidRuntime: Shutting down VM
+12-27 09:41:10.103  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:41:12.094  7108  7108 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:12.096  7108  7108 I AndroidRuntime: Using default boot image
+12-27 09:41:12.096  7108  7108 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:12.172  7108  7108 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:13.195  7108  7108 D AndroidRuntime: Shutting down VM
+12-27 09:41:14.355  7134  7134 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:14.358  7134  7134 I AndroidRuntime: Using default boot image
+12-27 09:41:14.358  7134  7134 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:14.434  7134  7134 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:15.447  7134  7134 D AndroidRuntime: Shutting down VM
+12-27 09:41:16.323  7150  7150 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:16.325  7150  7150 I AndroidRuntime: Using default boot image
+12-27 09:41:16.325  7150  7150 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:16.399  7150  7150 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:17.413  7150  7150 D AndroidRuntime: Shutting down VM
+12-27 09:41:18.285  2349  2357 I com.cutline.app: Compiler allocated 6015KB to compile void com.cutline.app.ui.screens.HomeScreenKt$HomeScreen$2.invoke(androidx.compose.foundation.layout.PaddingValues, androidx.compose.runtime.Composer, int)
+12-27 09:41:20.310  7171  7171 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:20.313  7171  7171 I AndroidRuntime: Using default boot image
+12-27 09:41:20.313  7171  7171 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:20.388  7171  7171 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:21.439  7171  7171 D AndroidRuntime: Shutting down VM
+12-27 09:41:22.323  7188  7188 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:22.326  7188  7188 I AndroidRuntime: Using default boot image
+12-27 09:41:22.326  7188  7188 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:22.402  7188  7188 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:23.419  7188  7188 D AndroidRuntime: Shutting down VM
+12-27 09:41:26.960  7218  7218 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:26.963  7218  7218 I AndroidRuntime: Using default boot image
+12-27 09:41:26.963  7218  7218 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:27.037  7218  7218 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:28.052  7218  7218 D AndroidRuntime: Shutting down VM
+12-27 09:41:29.002  1369  2062 D PickerDbFacade: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: media.local_id, media.is_visible (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 09:41:32.222  7251  7251 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:32.224  7251  7251 I AndroidRuntime: Using default boot image
+12-27 09:41:32.224  7251  7251 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:32.299  7251  7251 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:33.311  7251  7251 D AndroidRuntime: Shutting down VM
+12-27 09:41:36.189  7267  7267 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:36.191  7267  7267 I AndroidRuntime: Using default boot image
+12-27 09:41:36.191  7267  7267 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:36.266  7267  7267 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:37.281  7267  7267 D AndroidRuntime: Shutting down VM
+12-27 09:41:38.152  7283  7283 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:38.155  7283  7283 I AndroidRuntime: Using default boot image
+12-27 09:41:38.155  7283  7283 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:38.230  7283  7283 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:39.245  7283  7283 D AndroidRuntime: Shutting down VM
+12-27 09:41:40.121  7299  7299 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:40.123  7299  7299 I AndroidRuntime: Using default boot image
+12-27 09:41:40.123  7299  7299 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:40.199  7299  7299 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:41.212  7299  7299 D AndroidRuntime: Shutting down VM
+12-27 09:41:42.216  1369  2276 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:41:45.152  7327  7327 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:45.155  7327  7327 I AndroidRuntime: Using default boot image
+12-27 09:41:45.155  7327  7327 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:45.230  7327  7327 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:46.255  7327  7327 D AndroidRuntime: Shutting down VM
+12-27 09:41:50.140  7344  7344 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:50.142  7344  7344 I AndroidRuntime: Using default boot image
+12-27 09:41:50.142  7344  7344 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:50.218  7344  7344 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:51.231  7344  7344 D AndroidRuntime: Shutting down VM
+12-27 09:41:54.111  7360  7360 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:54.113  7360  7360 I AndroidRuntime: Using default boot image
+12-27 09:41:54.114  7360  7360 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:54.189  7360  7360 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:55.214  7360  7360 D AndroidRuntime: Shutting down VM
+12-27 09:41:58.524  7385  7385 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:41:58.526  7385  7385 I AndroidRuntime: Using default boot image
+12-27 09:41:58.526  7385  7385 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:41:58.602  7385  7385 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:41:59.613  7385  7385 D AndroidRuntime: Shutting down VM
+12-27 09:42:00.484  7401  7401 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:00.487  7401  7401 I AndroidRuntime: Using default boot image
+12-27 09:42:00.487  7401  7401 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:00.563  7401  7401 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:01.576  7401  7401 D AndroidRuntime: Shutting down VM
+12-27 09:42:02.483  1369  2546 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:42:02.516  7422  7422 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:02.520  7422  7422 I AndroidRuntime: Using default boot image
+12-27 09:42:02.522  7422  7422 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:02.528  1369  1626 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:42:02.540  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:42:02.785  7422  7422 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:03.071  2349  2357 I com.cutline.app: JIT allocated 92KB for compiled code of void com.cutline.app.ui.compressor.CompressorScreenKt$CompressorScreen$5.invoke(androidx.compose.foundation.layout.PaddingValues, androidx.compose.runtime.Composer, int)
+12-27 09:42:03.095  2349  2357 I com.cutline.app: JIT allocated 58KB for stack maps of void com.cutline.app.ui.compressor.CompressorScreenKt$CompressorScreen$5.invoke(androidx.compose.foundation.layout.PaddingValues, androidx.compose.runtime.Composer, int)
+12-27 09:42:03.096  2349  2357 I com.cutline.app: Compiler allocated 14MB to compile void com.cutline.app.ui.compressor.CompressorScreenKt$CompressorScreen$5.invoke(androidx.compose.foundation.layout.PaddingValues, androidx.compose.runtime.Composer, int)
+12-27 09:42:03.936  7422  7422 D AndroidRuntime: Shutting down VM
+12-27 09:42:06.119  7461  7461 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:06.122  7461  7461 I AndroidRuntime: Using default boot image
+12-27 09:42:06.122  7461  7461 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:06.207  7461  7461 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:07.234  7461  7461 D AndroidRuntime: Shutting down VM
+12-27 09:42:08.138  7479  7479 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:08.141  7479  7479 I AndroidRuntime: Using default boot image
+12-27 09:42:08.141  7479  7479 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:08.216  7479  7479 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:09.229  7479  7479 D AndroidRuntime: Shutting down VM
+12-27 09:42:10.153  1369  1639 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/cutline-test.mp4. Uid: 10111
+12-27 09:42:12.129  7510  7510 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:12.132  7510  7510 I AndroidRuntime: Using default boot image
+12-27 09:42:12.132  7510  7510 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:12.206  7510  7510 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:13.224  7510  7510 D AndroidRuntime: Shutting down VM
+12-27 09:42:14.340  7536  7536 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:14.342  7536  7536 I AndroidRuntime: Using default boot image
+12-27 09:42:14.342  7536  7536 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:14.418  7536  7536 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:15.430  7536  7536 D AndroidRuntime: Shutting down VM
+12-27 09:42:16.303  7553  7553 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:16.306  7553  7553 I AndroidRuntime: Using default boot image
+12-27 09:42:16.306  7553  7553 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:16.382  7553  7553 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:17.398  7553  7553 D AndroidRuntime: Shutting down VM
+12-27 09:42:20.295  7574  7574 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:20.298  7574  7574 I AndroidRuntime: Using default boot image
+12-27 09:42:20.298  7574  7574 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:20.374  7574  7574 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:21.402  7574  7574 D AndroidRuntime: Shutting down VM
+12-27 09:42:22.246   548   859 I ActivityManager: Force stopping com.cutline.app appid=10126 user=0: from pid 7593
+12-27 09:42:22.248   548   859 I ActivityManager: Killing 2349:com.cutline.app/u0a126 (adj 0): stop com.cutline.app due to from pid 7593
+12-27 09:42:22.249   548   859 W ActivityTaskManager: Force removing ActivityRecord{6352dee u0 com.cutline.app/.MainActivity} t9 f}}: app died, no saved state
+12-27 09:42:22.250   548   859 W InputManager-JNI: Input channel object 'c706b41 com.cutline.app/com.cutline.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-27 09:42:22.256   973   973 D CarrierSvcBindHelper: onHandleForceStop: [com.cutline.app]
+12-27 09:42:22.298   548  1590 V ActivityManager: Got obituary of 2349:com.cutline.app
+12-27 09:42:24.310   548   859 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cutline.app/.MainActivity} from uid 2000
+12-27 09:42:24.322   548   780 D CoreBackPreview: Window{fc0376f u0 Splash Screen com.cutline.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d499905, mPriority=0}
+12-27 09:42:24.337   548   579 I ActivityManager: Start proc 7606:com.cutline.app/u0a126 for next-top-activity {com.cutline.app/com.cutline.app.MainActivity}
+12-27 09:42:24.393  7606  7606 I com.cutline.app: Late-enabling -Xcheck:jni
+12-27 09:42:24.448  7606  7606 W com.cutline.app: Unexpected CPU variant for x86: x86_64.
+12-27 09:42:24.448  7606  7606 W com.cutline.app: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 09:42:24.479  7606  7606 W ziparchive: Unable to open '/data/app/~~fBwuJ65gZ5PfNl6W8_u99g==/com.cutline.app-w8nrMZqql59erl60Vs_Yuw==/base.dm': No such file or directory
+12-27 09:42:24.479  7606  7606 W ziparchive: Unable to open '/data/app/~~fBwuJ65gZ5PfNl6W8_u99g==/com.cutline.app-w8nrMZqql59erl60Vs_Yuw==/base.dm': No such file or directory
+12-27 09:42:24.798  7606  7606 V GraphicsEnvironment: ANGLE Developer option for 'com.cutline.app' set to: 'default'
+12-27 09:42:24.798  7606  7606 V GraphicsEnvironment: ANGLE GameManagerService for com.cutline.app: false
+12-27 09:42:24.900   548  1590 D CoreBackPreview: Window{828b657 u0 com.cutline.app/com.cutline.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b4d362d, mPriority=0}
+12-27 09:42:25.915   548   565 W ziparchive: Unable to open '/data/app/~~fBwuJ65gZ5PfNl6W8_u99g==/com.cutline.app-w8nrMZqql59erl60Vs_Yuw==/base.dm': No such file or directory
+12-27 09:42:25.916   548   565 I ActivityTaskManager: Displayed com.cutline.app/.MainActivity: +1s605ms
+12-27 09:42:25.934   548   859 D CoreBackPreview: Window{fc0376f u0 Splash Screen com.cutline.app EXITING}: Setting back callback null
+12-27 09:42:25.935   548  1590 W InputManager-JNI: Input channel object 'fc0376f Splash Screen com.cutline.app (client)' was disposed without first being removed with the input manager!
+12-27 09:42:30.527  7606  7633 D ProfileInstaller: Installing profile for com.cutline.app
+12-27 09:42:32.000  7639  7639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:32.002  7639  7639 I AndroidRuntime: Using default boot image
+12-27 09:42:32.002  7639  7639 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:32.078  7639  7639 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:33.131  7639  7639 D AndroidRuntime: Shutting down VM
+12-27 09:42:34.229  7666  7666 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 09:42:34.231  7666  7666 I AndroidRuntime: Using default boot image
+12-27 09:42:34.231  7666  7666 I AndroidRuntime: Leaving lock profiling enabled
+12-27 09:42:34.306  7666  7666 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 09:42:35.350  7666  7666 D AndroidRuntime: Shutting down VM
