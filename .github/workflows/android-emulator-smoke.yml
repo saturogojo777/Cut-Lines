@@ -116,8 +116,8 @@ jobs:
     permissions:
       contents: write
     env:
-      API_LEVEL: "30"
-      SYSTEM_IMAGE: "system-images;android-30;default;x86_64"
+      API_LEVEL: "33"
+      SYSTEM_IMAGE: "system-images;android-33;default;x86_64"
     steps:
       - name: Checkout (needed so artifacts can be committed to a branch)
         if: ${{ inputs.commit-artifacts == true }}
@@ -734,7 +734,7 @@ jobs:
                   tap_center $coords
                   sleep 3
                   dump_ui ui/_tmp.xml || true
-                  if grep -q "com.android.documentsui" ui/_tmp.xml 2>/dev/null; then
+                  if grep -qE "documentsui|photopicker" ui/_tmp.xml 2>/dev/null; then
                     log "diag: in-app picker open (attempt $attempt)"
                     return 0
                   fi
@@ -934,6 +934,20 @@ jobs:
                   log "diag: E9b input -d 0 tap $thumb"
                 fi
                 diag_dump "e9b-input-d0"
+              fi
+            echo "--- E10 photopicker (API33+) tap item containing cutline-test ---" >> diag-report.txt
+              adb shell input keyevent 3 >/dev/null 2>&1 || true
+              sleep 1
+              if open_picker_inapp; then
+                diag_dump "e10-picker-open"
+                dump_ui ui/_tmp.xml || true
+                e10c=$(bounds_center ui/_tmp.xml desc "cutline-test" || true)
+                if [ -z "$e10c" ]; then e10c=$(bounds_center ui/_tmp.xml text "cutline-test" || true); fi
+                echo "E10 item coords=$e10c" >> diag-report.txt
+                if [ -n "$e10c" ]; then tap_center $e10c; log "diag: E10 tapped picker item $e10c"; fi
+                diag_dump "e10-after-tap"
+              else
+                echo "E10 FAIL picker did not open" >> diag-report.txt
               fi
             adb shell logcat -d > diag-logcat-raw.txt 2>/dev/null || true
             grep -iE "documentsui|ActivityTaskManager|InputDispatcher|AndroidRuntime|cutline|FATAL" diag-logcat-raw.txt 2>/dev/null | tail -n 6000 > diag-logcat.txt || true
