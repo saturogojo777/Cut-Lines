@@ -1,0 +1,277 @@
+[07:23:52] APK: app-debug.apk (14832384 bytes)
+[07:23:53] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[07:23:53] adb: Android Debug Bridge version 1.0.41
+[07:23:53] == create AVD poc (api 30, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[07:23:54] emulator -list-avds (after create):
+poc
+[07:23:54] emulator -list-avds (final):
+poc
+[07:23:54] == launch emulator (headless, accel on, swiftshader) ==
+[07:23:54] emulator pid: 3037
+[07:23:54] == wait for boot_completed (max ~15 min) ==
+[07:24:24] boot_completed=1 after 40s
+[07:24:24] sdk=30
+[07:24:24] abi=x86_64
+[07:24:24] model=Android SDK built for x86_64
+[07:24:24] == seed test video (5s, 320x240, with silent-tone audio) ==
+[07:24:24] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[07:24:31] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[07:24:31] seed generated via ffmpeg (185260 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 63.9 MB/s (185260 bytes in 0.003s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 351.4 MB/s (185260 bytes in 0.001s)
+[07:24:35] seed mediaquery cutline-test matches: 2 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[07:24:35] == install ==
+Performing Streamed Install
+Success
+[07:24:35] installed packages:
+package:com.cutline.app
+[07:24:35] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1979
+WaitTime: 1984
+Complete
+[07:24:45] == expanded coverage: Home ==
+[07:24:45] shot home: 194568B md5=bf69d090
+[07:24:47] == expanded coverage: Projects (bottom bar) ==
+[07:24:49] tap 541,2093
+[07:24:49] tap_current text 'Projects' -> 486 2060 596 2126
+[07:24:53] shot projects: 79707B md5=7859bbf0
+[07:25:00] shot back-home-projects: 194568B md5=bf69d090
+[07:25:02] == expanded coverage: Settings via header gear ==
+[07:25:04] tap 970,199
+[07:25:04] tap_current desc 'Settings' -> 937 166 1003 232
+[07:25:08] shot settings: 97044B md5=8f873464
+[07:25:15] shot back-home-settings: 194912B md5=5323b2d9
+[07:25:17] == expanded coverage: Settings via bottom bar ==
+[07:25:19] tap 947,2093
+[07:25:19] tap_current text 'Settings' -> 892 2060 1003 2126
+[07:25:21] shot settings-bottom: 97044B md5=8f873464
+[07:25:28] == expanded coverage: 10 tool screens via seeded picker video ==
+[07:25:28] === TOOL Compressor (slug=compressor needle=Compressor extra=0) ===
+[07:25:36] tap 339,927
+[07:25:36] home tap 'Compressor' attempt=1 cy=927 coords=220 894 459 960
+[07:25:39] shot picker-compressor: 56254B md5=22b98e1e
+[07:25:47] picker[compressor]: strategy 1 found nothing tappable
+[07:25:50] picker[compressor]: strategy 2 - drawer -> Downloads folder
+[07:25:52] tap 99,171
+[07:25:56] tap 462,467
+[07:25:58] drawer_tap 'Downloads' -> 176 441 748 494
+[07:26:00] tap 346,1201
+[07:26:00] picker: tapped item label point coords=341 1196 351 1206
+[07:26:00] picker[compressor]: strategy 2 tapped an item
+[07:26:14] picker[compressor]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:26:14] shot picker-compressor-post2: 76647B md5=f1c4766e
+[07:26:21] picker[compressor]: picker cancelled (back on Home) before strat 3
+[07:26:23] === TOOL Splitter (slug=splitter needle=Splitter extra=0) ===
+[07:26:30] tap 142,1306
+[07:26:30] home tap 'Splitter' attempt=1 cy=1306 coords=77 1273 207 1339
+[07:26:34] shot picker-splitter: 56334B md5=8ba07a4f
+[07:26:42] picker[splitter]: strategy 1 found nothing tappable
+[07:26:45] picker[splitter]: strategy 2 - drawer -> Downloads folder
+[07:26:47] tap 99,171
+[07:26:51] tap 462,467
+[07:26:53] drawer_tap 'Downloads' -> 176 441 748 494
+[07:26:55] tap 346,1201
+[07:26:55] picker: tapped item label point coords=341 1196 351 1206
+[07:26:55] picker[splitter]: strategy 2 tapped an item
+[07:27:09] picker[splitter]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:27:09] shot picker-splitter-post2: 75851B md5=71f6a220
+[07:27:16] picker[splitter]: picker cancelled (back on Home) before strat 3
+[07:27:18] === TOOL Trimmer (slug=trimmer needle=Trimmer extra=0) ===
+[07:27:25] tap 657,1306
+[07:27:25] home tap 'Trimmer' attempt=1 cy=1306 coords=582 1273 733 1339
+[07:27:28] shot picker-trimmer: 55777B md5=ce669c5a
+[07:27:37] picker[trimmer]: strategy 1 found nothing tappable
+[07:27:40] picker[trimmer]: strategy 2 - drawer -> Downloads folder
+[07:27:42] tap 99,171
+[07:27:46] tap 462,467
+[07:27:48] drawer_tap 'Downloads' -> 176 441 748 494
+[07:27:50] tap 346,1201
+[07:27:50] picker: tapped item label point coords=341 1196 351 1206
+[07:27:50] picker[trimmer]: strategy 2 tapped an item
+[07:28:03] picker[trimmer]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:28:04] shot picker-trimmer-post2: 76745B md5=5669b8e4
+[07:28:11] picker[trimmer]: picker cancelled (back on Home) before strat 3
+[07:28:12] === TOOL Rotate & Flip (slug=rotate needle=Rotate &amp; Flip extra=0) ===
+[07:28:20] tap 191,1705
+[07:28:20] home tap 'Rotate &amp; Flip' attempt=1 cy=1705 coords=77 1672 305 1738
+[07:28:23] shot picker-rotate: 56411B md5=6c787f1f
+[07:28:31] picker[rotate]: strategy 1 found nothing tappable
+[07:28:34] picker[rotate]: strategy 2 - drawer -> Downloads folder
+[07:28:36] tap 99,171
+[07:28:41] tap 462,467
+[07:28:43] drawer_tap 'Downloads' -> 176 441 748 494
+[07:28:45] tap 346,1201
+[07:28:45] picker: tapped item label point coords=341 1196 351 1206
+[07:28:45] picker[rotate]: strategy 2 tapped an item
+[07:28:58] picker[rotate]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:28:58] shot picker-rotate-post2: 76745B md5=5669b8e4
+[07:29:06] picker[rotate]: picker cancelled (back on Home) before strat 3
+[07:29:07] === TOOL Crop & Resize (slug=crop needle=Crop &amp; Resize extra=0) ===
+[07:29:15] tap 706,1705
+[07:29:15] home tap 'Crop &amp; Resize' attempt=1 cy=1705 coords=582 1672 831 1738
+[07:29:18] shot picker-crop: 56337B md5=d4160c34
+[07:29:26] picker[crop]: strategy 1 found nothing tappable
+[07:29:29] picker[crop]: strategy 2 - drawer -> Downloads folder
+[07:29:31] tap 99,171
+[07:29:35] tap 462,467
+[07:29:37] drawer_tap 'Downloads' -> 176 441 748 494
+[07:29:39] tap 346,1201
+[07:29:39] picker: tapped item label point coords=341 1196 351 1206
+[07:29:39] picker[crop]: strategy 2 tapped an item
+[07:29:53] picker[crop]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:29:53] shot picker-crop-post2: 76638B md5=3d01140f
+[07:30:00] picker[crop]: picker cancelled (back on Home) before strat 3
+[07:30:02] === TOOL Speed Changer (slug=speed needle=Speed Changer extra=0) ===
+[07:30:13] tap 213,1152
+[07:30:13] home tap 'Speed Changer' attempt=2 cy=1152 coords=77 1119 349 1185
+[07:30:16] shot picker-speed: 56325B md5=c92dcd61
+[07:30:24] picker[speed]: strategy 1 found nothing tappable
+[07:30:27] picker[speed]: strategy 2 - drawer -> Downloads folder
+[07:30:29] tap 99,171
+[07:30:33] tap 462,467
+[07:30:35] drawer_tap 'Downloads' -> 176 441 748 494
+[07:30:37] tap 346,1201
+[07:30:37] picker: tapped item label point coords=341 1196 351 1206
+[07:30:37] picker[speed]: strategy 2 tapped an item
+[07:30:51] picker[speed]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:30:51] shot picker-speed-post2: 76616B md5=1f00fd0e
+[07:30:59] picker[speed]: picker cancelled (back on Home) before strat 3
+[07:31:00] === TOOL Video to GIF (slug=gif needle=Video to GIF extra=0) ===
+[07:31:11] tap 691,1152
+[07:31:11] home tap 'Video to GIF' attempt=2 cy=1152 coords=582 1119 800 1185
+[07:31:14] shot picker-gif: 55922B md5=65022d0b
+[07:31:22] picker[gif]: strategy 1 found nothing tappable
+[07:31:25] picker[gif]: strategy 2 - drawer -> Downloads folder
+[07:31:27] tap 99,171
+[07:31:32] tap 462,467
+[07:31:34] drawer_tap 'Downloads' -> 176 441 748 494
+[07:31:36] tap 346,1201
+[07:31:36] picker: tapped item label point coords=341 1196 351 1206
+[07:31:36] picker[gif]: strategy 2 tapped an item
+[07:31:49] picker[gif]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:31:50] shot picker-gif-post2: 76046B md5=f32d6428
+[07:31:57] picker[gif]: picker cancelled (back on Home) before strat 3
+[07:31:58] === TOOL Merger (slug=merger needle=Merger extra=0) ===
+[07:32:09] tap 141,1551
+[07:32:09] home tap 'Merger' attempt=2 cy=1551 coords=77 1518 205 1584
+[07:32:12] shot picker-merger: 56308B md5=2d75a8ce
+[07:32:20] picker[merger]: strategy 1 found nothing tappable
+[07:32:24] picker[merger]: strategy 2 - drawer -> Downloads folder
+[07:32:26] tap 99,171
+[07:32:30] tap 462,467
+[07:32:32] drawer_tap 'Downloads' -> 176 441 748 494
+[07:32:34] tap 346,1201
+[07:32:34] picker: tapped item label point coords=341 1196 351 1206
+[07:32:34] picker[merger]: strategy 2 tapped an item
+[07:32:47] picker[merger]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:32:48] shot picker-merger-post2: 76601B md5=90e13c1a
+[07:32:55] picker[merger]: picker cancelled (back on Home) before strat 3
+[07:32:56] === TOOL Audio Extractor (slug=audio needle=Audio Extractor extra=0) ===
+[07:33:07] tap 720,1590
+[07:33:07] home tap 'Audio Extractor' attempt=2 cy=1590 coords=582 1557 859 1623
+[07:33:11] shot picker-audio: 55879B md5=9abb1824
+[07:33:19] picker[audio]: strategy 1 found nothing tappable
+[07:33:22] picker[audio]: strategy 2 - drawer -> Downloads folder
+[07:33:24] tap 99,171
+[07:33:28] tap 462,467
+[07:33:30] drawer_tap 'Downloads' -> 176 441 748 494
+[07:33:32] tap 346,1201
+[07:33:32] picker: tapped item label point coords=341 1196 351 1206
+[07:33:32] picker[audio]: strategy 2 tapped an item
+[07:33:46] picker[audio]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:33:46] shot picker-audio-post2: 76001B md5=6c60758a
+[07:33:53] picker[audio]: picker cancelled (back on Home) before strat 3
+[07:33:55] === TOOL Video to Images (slug=images needle=Video to Images extra=0) ===
+[07:34:05] tap 310,1768
+[07:34:05] home tap 'Video to Images' attempt=2 cy=1768 coords=165 1735 455 1801
+[07:34:09] shot picker-images: 56142B md5=5be153c0
+[07:34:17] picker[images]: strategy 1 found nothing tappable
+[07:34:20] picker[images]: strategy 2 - drawer -> Downloads folder
+[07:34:22] tap 99,171
+[07:34:26] tap 462,467
+[07:34:28] drawer_tap 'Downloads' -> 176 441 748 494
+[07:34:30] tap 346,1201
+[07:34:30] picker: tapped item label point coords=341 1196 351 1206
+[07:34:30] picker[images]: strategy 2 tapped an item
+[07:34:44] picker[images]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:34:44] shot picker-images-post2: 76351B md5=f8954c22
+[07:34:51] picker[images]: picker cancelled (back on Home) before strat 3
+[07:34:53] == expanded coverage: Compressor WhatsApp preset (extra) ==
+[07:34:53] === TOOL Compressor (WhatsApp preset) (slug=compressor-whatsapp needle=WhatsApp extra=1) ===
+[07:35:00] tap 154,715
+[07:35:00] home tap 'WhatsApp' attempt=1 cy=715 coords=72 682 237 748
+[07:35:04] shot picker-compressor-whatsapp: 56397B md5=31e484de
+[07:35:12] picker[compressor-whatsapp]: strategy 1 found nothing tappable
+[07:35:15] picker[compressor-whatsapp]: strategy 2 - drawer -> Downloads folder
+[07:35:17] tap 99,171
+[07:35:21] tap 462,467
+[07:35:23] drawer_tap 'Downloads' -> 176 441 748 494
+[07:35:25] tap 346,1201
+[07:35:25] picker: tapped item label point coords=341 1196 351 1206
+[07:35:25] picker[compressor-whatsapp]: strategy 2 tapped an item
+[07:35:39] picker[compressor-whatsapp]: still in picker after strategy 2 (post-tap evidence saved; backing out once)
+[07:35:39] shot picker-compressor-whatsapp-post2: 76726B md5=fea1e3dc
+[07:35:46] picker[compressor-whatsapp]: picker cancelled (back on Home) before strat 3
+[07:35:48] == app restart test ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 890
+WaitTime: 891
+Complete
+[07:35:59] shot restart-home: 195040B md5=ad707da9
+[07:36:00] == final logcat + crash/ANR analysis ==
+[07:36:00] logcat-full.txt lines: 9704
+generated_utc: Sun Dec 27 07:36:00 UTC 2026
+logcat_lines: 9704
+fatal_exception_hits: 0
+anr_hits: 0
+process_died_hits: 0
+live_pid_missing_events:
+verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)
+[07:36:00] == screenshot inventory + blank-screen analysis ==
+shot-back-home-projects.png | size=194568 | md5=bf69d090 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-back-home-settings.png | size=194912 | md5=5323b2d9 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-home.png | size=194568 | md5=bf69d090 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-audio-post2.png | size=76001 | md5=6c60758a | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-audio.png | size=55879 | md5=9abb1824 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-compressor-post2.png | size=76647 | md5=f1c4766e | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-compressor-whatsapp-post2.png | size=76726 | md5=fea1e3dc | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-compressor-whatsapp.png | size=56397 | md5=31e484de | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-compressor.png | size=56254 | md5=22b98e1e | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-crop-post2.png | size=76638 | md5=3d01140f | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-crop.png | size=56337 | md5=d4160c34 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-gif-post2.png | size=76046 | md5=f32d6428 | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-gif.png | size=55922 | md5=65022d0b | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-images-post2.png | size=76351 | md5=f8954c22 | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-images.png | size=56142 | md5=5be153c0 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-merger-post2.png | size=76601 | md5=90e13c1a | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-merger.png | size=56308 | md5=2d75a8ce | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-rotate-post2.png | size=76745 | md5=5669b8e4 | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-rotate.png | size=56411 | md5=6c787f1f | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-speed-post2.png | size=76616 | md5=1f00fd0e | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-speed.png | size=56325 | md5=c92dcd61 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-splitter-post2.png | size=75851 | md5=71f6a220 | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-splitter.png | size=56334 | md5=8ba07a4f | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-trimmer-post2.png | size=76745 | md5=5669b8e4 | unique_colors=- (size-heuristic) | nodes=58 texts=8 | verdict=OK
+shot-picker-trimmer.png | size=55777 | md5=ce669c5a | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-projects.png | size=79707 | md5=7859bbf0 | unique_colors=- (size-heuristic) | nodes=18 texts=4 | verdict=OK
+shot-restart-home.png | size=195040 | md5=ad707da9 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-settings-bottom.png | size=97044 | md5=8f873464 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-settings.png | size=97044 | md5=8f873464 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+[07:36:01] SUMMARY.md written (116 lines)
+[07:36:01] == shutdown emulator ==
+[07:36:04] DONE_WITH_FAILURES core=0 tools=1 crash=0 (evidence complete; see SUMMARY.md)
