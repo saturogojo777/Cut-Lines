@@ -325,11 +325,20 @@ jobs:
             fi
             return 0
           }
+          is_home_dump() {
+            # Home detection that also works when Home is scrolled down
+            # (headline off-screen): any Home-only signature text counts.
+            grep -qF 'Video jobs, the easy way.' "$1" 2>/dev/null && return 0
+            grep -qF 'text="VIDEO TOOLS"' "$1" 2>/dev/null && return 0
+            grep -qF 'MOST USED' "$1" 2>/dev/null && return 0
+            grep -qF 'JOIN &amp; EXTRACT' "$1" 2>/dev/null && return 0
+            return 1
+          }
           ensure_home() {
             local i pkg
             for i in 1 2 3 4 5 6; do
               if dump_ui ui/_tmp.xml; then
-                if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
+                if is_home_dump ui/_tmp.xml; then return 0; fi
                 pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
                 case "$pkg" in
                   *com.cutline.app*|*com.android.documentsui*)
@@ -348,7 +357,7 @@ jobs:
                 sleep 2
               fi
             done
-            if dump_ui ui/_tmp.xml && grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
+            if dump_ui ui/_tmp.xml && is_home_dump ui/_tmp.xml; then return 0; fi
             return 1
           }
           back_step() {
@@ -356,7 +365,7 @@ jobs:
             # Home finishes the activity (no BackHandler on the Home
             # route), which cascades into total navigation failure.
             if dump_ui ui/_tmp.xml; then
-              if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then
+              if is_home_dump ui/_tmp.xml; then
                 log "back_step: already Home, skipping BACK"
                 return 0
               fi
@@ -397,47 +406,74 @@ jobs:
             return 1
           }
           picker_tap_item() {
-            local hit="" coords=""
+            local hit="" pkg=""
             dump_ui ui/_tmp.xml || return 1
-            hit=$(grep -oE '(text|content-desc)="[^"]*cutline-test[^"]*"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' ui/_tmp.xml 2>/dev/null | head -1 || true)
-            if [ -n "$hit" ]; then
-              coords=$(echo "$hit" | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
-              if [ -n "$coords" ]; then
-                tap_center $coords
-                log "picker: tapped cutline-test node coords=$coords"
-                return 0
-              fi
-            fi
+            pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+            case "$pkg" in
+              *com.android.documentsui*) : ;;
+              *) log "picker_tap_item: not in DocumentsUI (pkg=$pkg), refusing to tap"; return 1 ;;
+            esac
             hit=$(python3 - <<'PYEOF'
-          import re
+          import re, xml.etree.ElementTree as ET
+          def parse_bounds(v):
+              m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', v or '')
+              return tuple(map(int, m.groups())) if m else None
+          def label_point(b):
+              x1, y1, x2, y2 = b
+              cx = (x1 + x2) // 2
+              ty = y2 - 35
+              if ty <= y1:
+                  ty = (y1 + y2) // 2
+              return '%d %d %d %d' % (cx - 5, ty - 5, cx + 5, ty + 5)
           try:
-              xml = open('ui/_tmp.xml').read()
+              root = ET.fromstring(open('ui/_tmp.xml').read())
           except Exception:
-              xml = ''
-          best = ''
-          for m in re.finditer(r'<node[^>]*>', xml):
-              tag = m.group(0)
-              if 'clickable="true"' not in tag:
+              print('')
+              raise SystemExit
+          parent = {}
+          for par in root.iter():
+              for ch in par:
+                  parent[ch] = par
+          target = None
+          for node in root.iter():
+              t = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
+              if 'cutline-test' in t:
+                  target = node
+                  break
+          if target is not None:
+              n = target
+              while n is not None:
+                  if n.get('clickable') == 'true':
+                      b = parse_bounds(n.get('bounds'))
+                      if b:
+                          print(label_point(b))
+                          raise SystemExit
+                  n = parent.get(n)
+              b = parse_bounds(target.get('bounds'))
+              if b:
+                  print(label_point(b))
+                  raise SystemExit
+          for node in root.iter():
+              if node.get('clickable') != 'true':
                   continue
-              b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+              b = parse_bounds(node.get('bounds'))
               if not b:
                   continue
-              x1, y1, x2, y2 = map(int, b.groups())
+              x1, y1, x2, y2 = b
               w, h = x2 - x1, y2 - y1
-              if y1 < 480:
-                  continue
-              if w < 150 or h < 120:
+              if y1 < 480 or w < 150 or h < 120:
                   continue
               if w > 760 and h > 760:
                   continue
-              best = '%d %d %d %d' % (x1, y1, x2, y2)
+              if (node.get('text') or '') in ('Large files', 'This week'):
+                  continue
+              print(label_point(b))
               break
-          print(best)
           PYEOF
           )
             if [ -n "$hit" ]; then
               tap_center $hit
-              log "picker: tapped first media item coords=$hit"
+              log "picker: tapped item label point coords=$hit"
               return 0
             fi
             return 1
@@ -471,7 +507,7 @@ jobs:
             log "drawer_tap '$needle' -> $c"
           }
           pick_test_video() {
-            local slug="$1" strat="" pkg="" coords="" lab=""
+            local slug="$1" strat="" pkg="" coords="" lab="" verdict="" wtry="" searched=""
             sleep 2
             for strat in 1 2 3 4 5 6; do
               dump_ui "ui-picker-$slug-s$strat.xml" || true
@@ -479,12 +515,16 @@ jobs:
               pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
               case "$pkg" in
                 *com.cutline.app*)
-                  if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then
+                  if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Change video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Add Video"' ui/_tmp.xml 2>/dev/null; then
+                    log "picker[$slug]: pick landed in app (Choose/tool evidence) before strat $strat"
+                    return 0
+                  fi
+                  if is_home_dump ui/_tmp.xml; then
                     log "picker[$slug]: picker cancelled (back on Home) before strat $strat"
                     return 1
                   fi
-                  log "picker[$slug]: already back in app (strat $strat check)"
-                  return 0
+                  log "picker[$slug]: in app without pick evidence yet (strat $strat), rechecking"
+                  continue
                   ;;
               esac
               case "$strat" in
@@ -508,13 +548,18 @@ jobs:
                   ;;
                 5)
                   log "picker[$slug]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)"
-                  if coords=$(bounds_center ui/_tmp.xml desc "Search"); then tap_center $coords; sleep 2; fi
-                  adb shell input text "cutline-test" >/dev/null 2>&1 || true
-                  sleep 3
-                  adb shell input keyevent 4 >/dev/null 2>&1 || true
-                  sleep 2
-                  shot "picker-$slug-search" || true
-                  dump_ui "ui-picker-$slug-search.xml" || true
+                  searched=0
+                  if coords=$(bounds_center ui/_tmp.xml desc "Search"); then tap_center $coords; sleep 2; searched=1; fi
+                  if [ "$searched" = "1" ]; then
+                    adb shell input text "cutline-test" >/dev/null 2>&1 || true
+                    sleep 3
+                    adb shell input keyevent 4 >/dev/null 2>&1 || true
+                    sleep 2
+                    shot "picker-$slug-search" || true
+                    dump_ui "ui-picker-$slug-search.xml" || true
+                  else
+                    log "picker[$slug]: Search icon not found, skipping typing"
+                  fi
                   ;;
                 6)
                   log "picker[$slug]: strategy 6 - list-view toggle, then filename"
@@ -529,24 +574,49 @@ jobs:
                 log "picker[$slug]: strategy $strat found nothing tappable"
                 continue
               fi
-              sleep 3
-              dump_ui ui/_tmp.xml || true
-              pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
-              case "$pkg" in
-                *com.cutline.app*)
-                  if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then
-                    log "picker[$slug]: returned to Home (pick cancelled) via strategy $strat"
-                    return 1
-                  fi
-                  log "picker[$slug]: returned to app via strategy $strat"
+              verdict="STILL_PICKER"
+              for wtry in 1 2 3; do
+                sleep 3
+                dump_ui ui/_tmp.xml || continue
+                pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+                case "$pkg" in
+                  *com.cutline.app*)
+                    if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Change video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Add Video"' ui/_tmp.xml 2>/dev/null; then
+                      verdict="SUCCESS"; break
+                    fi
+                    if is_home_dump ui/_tmp.xml; then
+                      verdict="CANCELLED"; break
+                    fi
+                    verdict="OTHER_APP"
+                    ;;
+                  *com.android.documentsui*)
+                    verdict="STILL_PICKER"
+                    ;;
+                  *)
+                    verdict="OTHER"
+                    ;;
+                esac
+              done
+              case "$verdict" in
+                SUCCESS)
+                  log "picker[$slug]: pick succeeded via strategy $strat"
                   return 0
                   ;;
+                CANCELLED)
+                  log "picker[$slug]: picker returned cancelled/Home via strategy $strat"
+                  return 1
+                  ;;
+                STILL_PICKER)
+                  log "picker[$slug]: still in picker after strategy $strat (post-tap evidence saved; backing out once)"
+                  shot "picker-$slug-post$strat" || true
+                  dump_ui "ui-picker-$slug-post$strat.xml" || true
+                  adb shell input keyevent 4 >/dev/null 2>&1 || true
+                  sleep 2
+                  ;;
+                *)
+                  log "picker[$slug]: verdict $verdict after strategy $strat (continuing)"
+                  ;;
               esac
-              log "picker[$slug]: still in picker after strategy $strat (pkg=$pkg)"
-              if grep -qF 'cutline-test' ui/_tmp.xml 2>/dev/null; then
-                adb shell input keyevent 4 >/dev/null 2>&1 || true
-                sleep 1
-              fi
             done
             return 1
           }
@@ -580,7 +650,7 @@ jobs:
             sleep 2
             dump_ui ui/_tmp.xml || true
             local landed_choose=0
-            if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null; then landed_choose=1; fi
+            if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null || grep -qF 'text="Change video"' ui/_tmp.xml 2>/dev/null; then landed_choose=1; fi
             if [ "$landed_choose" = "1" ]; then
               sleep 2
               capture "choose-$slug"
@@ -611,10 +681,26 @@ jobs:
               *com.cutline.app*) : ;;
               *) md_tool="NOT_IN_APP" ;;
             esac
-            if [ "$nodes" -ge 8 ] && [ -n "$md_tool" ] && [ "$md_tool" != "NOT_IN_APP" ] && [ "$md_tool" != "$md_prev" ]; then
-              record "tool-$slug | PASS | title='$title' nodes=$nodes marker_ok=$marker_ok landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
+            local title_ok=0 exp_title=""
+            case "$slug" in
+              compressor|compressor-whatsapp) exp_title="Compressor" ;;
+              splitter) exp_title="Splitter" ;;
+              trimmer) exp_title="Trimmer" ;;
+              rotate) exp_title="Rotate &amp; Flip" ;;
+              crop) exp_title="Crop &amp; Resize" ;;
+              speed) exp_title="Speed Changer" ;;
+              gif) exp_title="Video to GIF" ;;
+              merger) exp_title="Merger" ;;
+              audio) exp_title="Audio Extractor" ;;
+              images) exp_title="Video to Images" ;;
+            esac
+            if [ -n "$exp_title" ] && grep -qF "text=\"$exp_title\"" "ui-tool-$slug.xml" 2>/dev/null; then title_ok=1; fi
+            if [ "$nodes" -ge 8 ] && [ -n "$md_tool" ] && [ "$md_tool" != "NOT_IN_APP" ] && [ "$md_tool" != "$md_prev" ] && [ "$marker_ok" = "1" ] && ! is_home_dump "ui-tool-$slug.xml"; then
+              record "tool-$slug | PASS | marker_ok=1 title_ok=$title_ok title='$title' nodes=$nodes landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
+            elif [ "$nodes" -ge 8 ] && [ -n "$md_tool" ] && [ "$md_tool" != "NOT_IN_APP" ] && [ "$md_tool" != "$md_prev" ] && [ "$title_ok" = "1" ] && ! is_home_dump "ui-tool-$slug.xml"; then
+              record "tool-$slug | PASS | title_ok=1 marker_ok=$marker_ok title='$title' nodes=$nodes landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
             else
-              record "tool-$slug | FAIL-RENDER | nodes=$nodes marker_ok=$marker_ok md_tool=$md_tool md_prev=$md_prev pkg=$pkg"
+              record "tool-$slug | FAIL-RENDER | nodes=$nodes marker_ok=$marker_ok title_ok=$title_ok exp_title='$exp_title' md_tool=$md_tool md_prev=$md_prev pkg=$pkg"
               record_fail "tool-$slug structural render check failed"
               mark_tool_fail
             fi
