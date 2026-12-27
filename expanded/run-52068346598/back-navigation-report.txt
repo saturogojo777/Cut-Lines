@@ -1,0 +1,4 @@
+projects: BACK -> Home PASS (BACK pressed only if not already Home)
+settings-gear: BACK -> Home PASS (BACK pressed only if not already Home)
+settings-bottombar: BACK -> Home PASS (BACK pressed only if not already Home)
+restart: process stopped after force-stop PASS
