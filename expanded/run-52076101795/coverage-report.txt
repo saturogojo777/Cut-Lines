@@ -1,0 +1,17 @@
+home | PASS | marker found nodes=56 shot=shot-home.png ui=ui-home.xml
+projects | PASS | bottom-bar entry (fresh install: empty state expected) marker_empty=0 shot=shot-projects.png
+settings-gear | PASS | nodes=23 shot=shot-settings.png
+settings-bottombar | PASS | nodes=23 shot=shot-settings-bottom.png
+tool-compressor | FAIL-NAV | system picker did not return the seeded video (see shot-picker-compressor.png)
+tool-splitter | FAIL-NAV | system picker did not return the seeded video (see shot-picker-splitter.png)
+tool-trimmer | FAIL-NAV | system picker did not return the seeded video (see shot-picker-trimmer.png)
+tool-rotate | FAIL-NAV | system picker did not return the seeded video (see shot-picker-rotate.png)
+tool-crop | FAIL-NAV | system picker did not return the seeded video (see shot-picker-crop.png)
+tool-speed | FAIL-NAV | system picker did not return the seeded video (see shot-picker-speed.png)
+tool-gif | FAIL-NAV | system picker did not return the seeded video (see shot-picker-gif.png)
+tool-merger | FAIL-NAV | system picker did not return the seeded video (see shot-picker-merger.png)
+tool-audio | FAIL-NAV | system picker did not return the seeded video (see shot-picker-audio.png)
+tool-images | FAIL-NAV | system picker did not return the seeded video (see shot-picker-images.png)
+tool-compressor-whatsapp | FAIL-NAV | system picker did not return the seeded video (see shot-picker-compressor-whatsapp.png)
+restart-home | PASS | relaunch after force-stop TotalTime: 1023 
+blank-screen-scan | PASS | no BLANK-SUSPECT outside transient picker screens (see png-analysis.txt)
