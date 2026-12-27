@@ -1,0 +1,17 @@
+home | PASS | marker found nodes=56 shot=shot-home.png ui=ui-home.xml
+projects | PASS | bottom-bar entry (fresh install: empty state expected) marker_empty=0 shot=shot-projects.png
+settings-gear | PASS | nodes=23 shot=shot-settings.png
+settings-bottombar | PASS | nodes=23 shot=shot-settings-bottom.png
+tool-compressor | FAIL-NAV | system picker did not return the seeded video (see shot-picker-compressor.png)
+tool-splitter | FAIL-NAV | system picker did not return the seeded video (see shot-picker-splitter.png)
+tool-trimmer | FAIL-NAV | system picker did not return the seeded video (see shot-picker-trimmer.png)
+tool-rotate | FAIL-NAV | system picker did not return the seeded video (see shot-picker-rotate.png)
+tool-crop | FAIL-NAV | system picker did not return the seeded video (see shot-picker-crop.png)
+tool-speed | PASS | title='Speed Changer' nodes=53 marker_ok=0 landed_choose=0 shot=shot-tool-speed.png ui=ui-tool-speed.xml
+tool-gif | PASS | title='Video to GIF' nodes=53 marker_ok=0 landed_choose=0 shot=shot-tool-gif.png ui=ui-tool-gif.xml
+tool-merger | PASS | title='Merger' nodes=53 marker_ok=0 landed_choose=0 shot=shot-tool-merger.png ui=ui-tool-merger.xml
+tool-audio | PASS | title='Audio Extractor' nodes=53 marker_ok=0 landed_choose=0 shot=shot-tool-audio.png ui=ui-tool-audio.xml
+tool-images | PASS | title='Video to Images' nodes=53 marker_ok=0 landed_choose=0 shot=shot-tool-images.png ui=ui-tool-images.xml
+tool-compressor-whatsapp | FAIL-NAV | system picker did not return the seeded video (see shot-picker-compressor-whatsapp.png)
+restart-home | PASS | relaunch after force-stop TotalTime: 1205 
+blank-screen-scan | PASS | no BLANK-SUSPECT outside transient picker screens (see png-analysis.txt)

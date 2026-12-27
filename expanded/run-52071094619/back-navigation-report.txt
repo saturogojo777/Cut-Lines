@@ -1,0 +1,14 @@
+projects: BACK -> Home PASS (BACK pressed only if not already Home)
+settings-gear: BACK -> Home PASS (BACK pressed only if not already Home)
+settings-bottombar: BACK -> Home PASS (BACK pressed only if not already Home)
+tool-speed: BACK tool (Speed Changer) -> Choose UNEXPECTED (see shot-back-choose-speed.png)
+tool-speed: BACK Choose -> Home PASS
+tool-gif: BACK tool (Video to GIF) -> Choose UNEXPECTED (see shot-back-choose-gif.png)
+tool-gif: BACK Choose -> Home PASS
+tool-merger: BACK tool (Merger) -> Choose UNEXPECTED (see shot-back-choose-merger.png)
+tool-merger: BACK Choose -> Home PASS
+tool-audio: BACK tool (Audio Extractor) -> Choose UNEXPECTED (see shot-back-choose-audio.png)
+tool-audio: BACK Choose -> Home PASS
+tool-images: BACK tool (Video to Images) -> Choose UNEXPECTED (see shot-back-choose-images.png)
+tool-images: BACK Choose -> Home PASS
+restart: process stopped after force-stop PASS

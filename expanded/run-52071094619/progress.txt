@@ -1,0 +1,290 @@
+[06:50:59] APK: app-debug.apk (14832384 bytes)
+[06:50:59] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[06:50:59] adb: Android Debug Bridge version 1.0.41
+[06:50:59] == create AVD poc (api 30, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[06:51:01] emulator -list-avds (after create):
+poc
+[06:51:01] emulator -list-avds (final):
+poc
+[06:51:01] == launch emulator (headless, accel on, swiftshader) ==
+[06:51:01] emulator pid: 3093
+[06:51:01] == wait for boot_completed (max ~15 min) ==
+[06:51:31] boot_completed=1 after 40s
+[06:51:32] sdk=30
+[06:51:32] abi=x86_64
+[06:51:32] model=Android SDK built for x86_64
+[06:51:33] == seed test video (5s, 320x240, with silent-tone audio) ==
+[06:51:33] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[06:51:43] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[06:51:43] seed generated via ffmpeg (185260 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 3.1 MB/s (185260 bytes in 0.058s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 213.1 MB/s (185260 bytes in 0.001s)
+[06:51:47] seed mediaquery cutline-test matches: 2 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[06:51:47] == install ==
+Performing Streamed Install
+Success
+[06:51:47] installed packages:
+package:com.cutline.app
+[06:51:47] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 2759
+WaitTime: 2771
+Complete
+[06:51:58] == expanded coverage: Home ==
+[06:51:59] shot home: 194671B md5=b2c126fa
+[06:52:00] == expanded coverage: Projects (bottom bar) ==
+[06:52:02] tap 541,2093
+[06:52:02] tap_current text 'Projects' -> 486 2060 596 2126
+[06:52:06] shot projects: 80300B md5=b010a36b
+[06:52:14] shot back-home-projects: 195242B md5=aa08458b
+[06:52:16] == expanded coverage: Settings via header gear ==
+[06:52:18] tap 970,199
+[06:52:18] tap_current desc 'Settings' -> 937 166 1003 232
+[06:52:22] shot settings: 97288B md5=e95c848f
+[06:52:29] shot back-home-settings: 195242B md5=aa08458b
+[06:52:31] == expanded coverage: Settings via bottom bar ==
+[06:52:33] tap 947,2093
+[06:52:33] tap_current text 'Settings' -> 892 2060 1003 2126
+[06:52:35] shot settings-bottom: 97288B md5=e95c848f
+[06:52:43] == expanded coverage: 10 tool screens via seeded picker video ==
+[06:52:43] === TOOL Compressor (slug=compressor needle=Compressor extra=0) ===
+[06:52:50] tap 339,927
+[06:52:50] home tap 'Compressor' attempt=1 cy=927 coords=220 894 459 960
+[06:52:54] shot picker-compressor: 56552B md5=8bfa7176
+[06:53:02] picker[compressor]: strategy 1 found nothing tappable
+[06:53:05] picker[compressor]: strategy 2 - drawer -> Downloads folder
+[06:53:07] tap 99,171
+[06:53:11] tap 462,467
+[06:53:13] drawer_tap 'Downloads' -> 176 441 748 494
+[06:53:15] tap 462,766
+[06:53:15] picker: tapped cutline-test node coords=396 700 528 832
+[06:53:15] picker[compressor]: strategy 2 tapped an item
+[06:53:20] picker[compressor]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:53:25] picker[compressor]: picker cancelled (back on Home) before strat 3
+[06:53:26] === TOOL Splitter (slug=splitter needle=Splitter extra=0) ===
+[06:53:34] tap 142,1306
+[06:53:34] home tap 'Splitter' attempt=1 cy=1306 coords=77 1273 207 1339
+[06:53:37] shot picker-splitter: 56695B md5=126682c2
+[06:53:46] picker[splitter]: strategy 1 found nothing tappable
+[06:53:49] picker[splitter]: strategy 2 - drawer -> Downloads folder
+[06:53:51] tap 99,171
+[06:53:55] tap 462,467
+[06:53:57] drawer_tap 'Downloads' -> 176 441 748 494
+[06:53:59] tap 462,766
+[06:53:59] picker: tapped cutline-test node coords=396 700 528 832
+[06:53:59] picker[splitter]: strategy 2 tapped an item
+[06:54:04] picker[splitter]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:54:09] picker[splitter]: picker cancelled (back on Home) before strat 3
+[06:54:10] === TOOL Trimmer (slug=trimmer needle=Trimmer extra=0) ===
+[06:54:18] tap 657,1306
+[06:54:18] home tap 'Trimmer' attempt=1 cy=1306 coords=582 1273 733 1339
+[06:54:21] shot picker-trimmer: 56334B md5=04a071e0
+[06:54:29] picker[trimmer]: strategy 1 found nothing tappable
+[06:54:33] picker[trimmer]: strategy 2 - drawer -> Downloads folder
+[06:54:35] tap 99,171
+[06:54:39] tap 462,467
+[06:54:41] drawer_tap 'Downloads' -> 176 441 748 494
+[06:54:43] tap 462,766
+[06:54:43] picker: tapped cutline-test node coords=396 700 528 832
+[06:54:43] picker[trimmer]: strategy 2 tapped an item
+[06:54:48] picker[trimmer]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:54:52] picker[trimmer]: picker cancelled (back on Home) before strat 3
+[06:54:54] === TOOL Rotate & Flip (slug=rotate needle=Rotate &amp; Flip extra=0) ===
+[06:55:02] tap 191,1705
+[06:55:02] home tap 'Rotate &amp; Flip' attempt=1 cy=1705 coords=77 1672 305 1738
+[06:55:05] shot picker-rotate: 56086B md5=53e312f0
+[06:55:13] picker[rotate]: strategy 1 found nothing tappable
+[06:55:16] picker[rotate]: strategy 2 - drawer -> Downloads folder
+[06:55:18] tap 99,171
+[06:55:23] tap 462,467
+[06:55:25] drawer_tap 'Downloads' -> 176 441 748 494
+[06:55:27] tap 462,766
+[06:55:27] picker: tapped cutline-test node coords=396 700 528 832
+[06:55:27] picker[rotate]: strategy 2 tapped an item
+[06:55:31] picker[rotate]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:55:36] picker[rotate]: picker cancelled (back on Home) before strat 3
+[06:55:38] === TOOL Crop & Resize (slug=crop needle=Crop &amp; Resize extra=0) ===
+[06:55:45] tap 706,1705
+[06:55:45] home tap 'Crop &amp; Resize' attempt=1 cy=1705 coords=582 1672 831 1738
+[06:55:49] shot picker-crop: 56086B md5=53e312f0
+[06:55:57] picker[crop]: strategy 1 found nothing tappable
+[06:56:00] picker[crop]: strategy 2 - drawer -> Downloads folder
+[06:56:02] tap 99,171
+[06:56:06] tap 462,467
+[06:56:08] drawer_tap 'Downloads' -> 176 441 748 494
+[06:56:11] tap 462,766
+[06:56:11] picker: tapped cutline-test node coords=396 700 528 832
+[06:56:11] picker[crop]: strategy 2 tapped an item
+[06:56:15] picker[crop]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:56:20] picker[crop]: picker cancelled (back on Home) before strat 3
+[06:56:21] === TOOL Speed Changer (slug=speed needle=Speed Changer extra=0) ===
+[06:56:33] tap 213,1152
+[06:56:33] home tap 'Speed Changer' attempt=2 cy=1152 coords=77 1119 349 1185
+[06:56:36] shot picker-speed: 56057B md5=d9d07e8e
+[06:56:44] picker[speed]: strategy 1 found nothing tappable
+[06:56:47] picker[speed]: strategy 2 - drawer -> Downloads folder
+[06:56:50] tap 99,171
+[06:56:54] tap 462,467
+[06:56:56] drawer_tap 'Downloads' -> 176 441 748 494
+[06:56:58] tap 462,766
+[06:56:58] picker: tapped cutline-test node coords=396 700 528 832
+[06:56:58] picker[speed]: strategy 2 tapped an item
+[06:57:02] picker[speed]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:57:07] picker[speed]: already back in app (strat 3 check)
+[06:57:11] tool-speed: landed directly on tool screen (no Choose step)
+[06:57:32] tool-speed: marker 'Output frame rate capped' not seen in 12s (structural check follows)
+[06:57:34] shot tool-speed: 179011B md5=5ff73aff
+[06:57:42] shot back-choose-speed: 586599B md5=c140334f
+[06:57:49] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[06:57:55] === TOOL Video to GIF (slug=gif needle=Video to GIF extra=0) ===
+[06:58:06] tap 691,1152
+[06:58:06] home tap 'Video to GIF' attempt=2 cy=1152 coords=582 1119 800 1185
+[06:58:09] shot picker-gif: 56768B md5=bac360f5
+[06:58:18] picker[gif]: strategy 1 found nothing tappable
+[06:58:21] picker[gif]: strategy 2 - drawer -> Downloads folder
+[06:58:23] tap 99,171
+[06:58:27] tap 462,467
+[06:58:29] drawer_tap 'Downloads' -> 176 441 748 494
+[06:58:31] tap 462,766
+[06:58:31] picker: tapped cutline-test node coords=396 700 528 832
+[06:58:31] picker[gif]: strategy 2 tapped an item
+[06:58:36] picker[gif]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:58:41] picker[gif]: already back in app (strat 3 check)
+[06:58:44] tool-gif: landed directly on tool screen (no Choose step)
+[06:59:06] tool-gif: marker 'Set Start' not seen in 12s (structural check follows)
+[06:59:07] shot tool-gif: 179337B md5=b439355f
+[06:59:15] shot back-choose-gif: 586948B md5=6a9cea35
+[06:59:22] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[06:59:28] === TOOL Merger (slug=merger needle=Merger extra=0) ===
+[06:59:39] tap 141,1551
+[06:59:39] home tap 'Merger' attempt=2 cy=1551 coords=77 1518 205 1584
+[06:59:42] shot picker-merger: 56668B md5=ab82a0d6
+[06:59:51] picker[merger]: strategy 1 found nothing tappable
+[06:59:54] picker[merger]: strategy 2 - drawer -> Downloads folder
+[06:59:56] tap 99,171
+[07:00:00] tap 462,467
+[07:00:02] drawer_tap 'Downloads' -> 176 441 748 494
+[07:00:04] tap 462,766
+[07:00:04] picker: tapped cutline-test node coords=396 700 528 832
+[07:00:04] picker[merger]: strategy 2 tapped an item
+[07:00:09] picker[merger]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[07:00:14] picker[merger]: already back in app (strat 3 check)
+[07:00:17] tool-merger: landed directly on tool screen (no Choose step)
+[07:00:39] tool-merger: marker 'Add Video' not seen in 12s (structural check follows)
+[07:00:40] shot tool-merger: 178169B md5=fc346a7a
+[07:00:48] shot back-choose-merger: 585963B md5=f86c9bc6
+[07:00:55] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[07:01:01] === TOOL Audio Extractor (slug=audio needle=Audio Extractor extra=0) ===
+[07:01:12] tap 720,1551
+[07:01:12] home tap 'Audio Extractor' attempt=2 cy=1551 coords=582 1518 859 1584
+[07:01:15] shot picker-audio: 55839B md5=663d6faf
+[07:01:23] picker[audio]: strategy 1 found nothing tappable
+[07:01:27] picker[audio]: strategy 2 - drawer -> Downloads folder
+[07:01:29] tap 99,171
+[07:01:33] tap 462,467
+[07:01:35] drawer_tap 'Downloads' -> 176 441 748 494
+[07:01:37] tap 462,766
+[07:01:37] picker: tapped cutline-test node coords=396 700 528 832
+[07:01:37] picker[audio]: strategy 2 tapped an item
+[07:01:42] picker[audio]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[07:01:46] picker[audio]: already back in app (strat 3 check)
+[07:01:50] tool-audio: landed directly on tool screen (no Choose step)
+[07:02:11] tool-audio: marker '.m4a' not seen in 12s (structural check follows)
+[07:02:13] shot tool-audio: 178880B md5=1886bb59
+[07:02:21] shot back-choose-audio: 586504B md5=ae7a5ff1
+[07:02:28] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[07:02:34] === TOOL Video to Images (slug=images needle=Video to Images extra=0) ===
+[07:02:45] tap 310,1768
+[07:02:45] home tap 'Video to Images' attempt=2 cy=1768 coords=165 1735 455 1801
+[07:02:48] shot picker-images: 56231B md5=88c16804
+[07:02:56] picker[images]: strategy 1 found nothing tappable
+[07:03:00] picker[images]: strategy 2 - drawer -> Downloads folder
+[07:03:02] tap 99,171
+[07:03:06] tap 462,467
+[07:03:08] drawer_tap 'Downloads' -> 176 441 748 494
+[07:03:10] tap 462,766
+[07:03:10] picker: tapped cutline-test node coords=396 700 528 832
+[07:03:10] picker[images]: strategy 2 tapped an item
+[07:03:15] picker[images]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[07:03:19] picker[images]: already back in app (strat 3 check)
+[07:03:23] tool-images: landed directly on tool screen (no Choose step)
+[07:03:44] tool-images: marker 'Capped at' not seen in 12s (structural check follows)
+[07:03:46] shot tool-images: 178994B md5=ba736826
+[07:03:54] shot back-choose-images: 586654B md5=19277aec
+[07:04:01] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[07:04:07] == expanded coverage: Compressor WhatsApp preset (extra) ==
+[07:04:07] === TOOL Compressor (WhatsApp preset) (slug=compressor-whatsapp needle=WhatsApp extra=1) ===
+[07:04:14] tap 154,715
+[07:04:14] home tap 'WhatsApp' attempt=1 cy=715 coords=72 682 237 748
+[07:04:17] shot picker-compressor-whatsapp: 56052B md5=d562836e
+[07:04:26] picker[compressor-whatsapp]: strategy 1 found nothing tappable
+[07:04:29] picker[compressor-whatsapp]: strategy 2 - drawer -> Downloads folder
+[07:04:31] tap 99,171
+[07:04:35] tap 462,467
+[07:04:37] drawer_tap 'Downloads' -> 176 441 748 494
+[07:04:40] tap 462,766
+[07:04:40] picker: tapped cutline-test node coords=396 700 528 832
+[07:04:40] picker[compressor-whatsapp]: strategy 2 tapped an item
+[07:04:44] picker[compressor-whatsapp]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[07:04:49] picker[compressor-whatsapp]: picker cancelled (back on Home) before strat 3
+[07:04:51] == app restart test ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1205
+WaitTime: 1211
+Complete
+[07:05:02] shot restart-home: 194841B md5=98d345f7
+[07:05:04] == final logcat + crash/ANR analysis ==
+[07:05:04] logcat-full.txt lines: 11026
+generated_utc: Sun Dec 27 07:05:04 UTC 2026
+logcat_lines: 11026
+fatal_exception_hits: 0
+anr_hits: 0
+process_died_hits: 0
+live_pid_missing_events:
+verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)
+[07:05:04] == screenshot inventory + blank-screen analysis ==
+shot-back-choose-audio.png | size=586504 | md5=ae7a5ff1 | unique_colors=- (size-heuristic) | nodes=26 texts=5 | verdict=OK
+shot-back-choose-gif.png | size=586948 | md5=6a9cea35 | unique_colors=- (size-heuristic) | nodes=26 texts=5 | verdict=OK
+shot-back-choose-images.png | size=586654 | md5=19277aec | unique_colors=- (size-heuristic) | nodes=26 texts=5 | verdict=OK
+shot-back-choose-merger.png | size=585963 | md5=f86c9bc6 | unique_colors=- (size-heuristic) | nodes=26 texts=5 | verdict=OK
+shot-back-choose-speed.png | size=586599 | md5=c140334f | unique_colors=- (size-heuristic) | nodes=26 texts=5 | verdict=OK
+shot-back-home-projects.png | size=195242 | md5=aa08458b | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-back-home-settings.png | size=195242 | md5=aa08458b | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-home.png | size=194671 | md5=b2c126fa | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-audio.png | size=55839 | md5=663d6faf | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-compressor-whatsapp.png | size=56052 | md5=d562836e | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-compressor.png | size=56552 | md5=8bfa7176 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-crop.png | size=56086 | md5=53e312f0 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-gif.png | size=56768 | md5=bac360f5 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-images.png | size=56231 | md5=88c16804 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-merger.png | size=56668 | md5=ab82a0d6 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-rotate.png | size=56086 | md5=53e312f0 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-speed.png | size=56057 | md5=d9d07e8e | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-splitter.png | size=56695 | md5=126682c2 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-trimmer.png | size=56334 | md5=04a071e0 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-projects.png | size=80300 | md5=b010a36b | unique_colors=- (size-heuristic) | nodes=18 texts=4 | verdict=OK
+shot-restart-home.png | size=194841 | md5=98d345f7 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-settings-bottom.png | size=97288 | md5=e95c848f | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-settings.png | size=97288 | md5=e95c848f | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-tool-audio.png | size=178880 | md5=1886bb59 | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-tool-gif.png | size=179337 | md5=b439355f | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-tool-images.png | size=178994 | md5=ba736826 | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-tool-merger.png | size=178169 | md5=fc346a7a | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-tool-speed.png | size=179011 | md5=5ff73aff | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+[07:05:04] SUMMARY.md written (119 lines)
+[07:05:04] == shutdown emulator ==
+[07:05:07] DONE_WITH_FAILURES core=0 tools=1 crash=0 (evidence complete; see SUMMARY.md)
