@@ -218,6 +218,12 @@ jobs:
         timeout-minutes: 30
         run: |
           set -uo pipefail
+          # GitHub's default `bash -e` must NOT leak in: with pipefail, a
+          # failing command substitution (e.g. pidof for a stopped app)
+          # would kill the script mid-coverage. Run 52065944199 died
+          # exactly that way at the restart pidof assignment. All
+          # failures here are handled explicitly instead.
+          set +e
           export PATH="${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${ANDROID_HOME}/cmdline-tools/latest/bin:$PATH"
           # Pin AVD location explicitly for BOTH avdmanager and emulator.
           # Run 52058570751: avdmanager created the AVD somewhere the emulator
@@ -230,6 +236,7 @@ jobs:
           : > back-navigation-report.txt
           : > failed-navigation-report.txt
           : > crash-live.txt
+          mkdir -p ui
           FAIL_CORE=0
           FAIL_TOOLS=0
           CRASH_FLAG=0
@@ -247,9 +254,14 @@ jobs:
           record_fail() { echo "$*" | tee -a failed-navigation-report.txt; }
           mark_tool_fail() { if [ "${VISIT_EXTRA:-0}" != "1" ]; then FAIL_TOOLS=1; fi; }
           dump_ui() {
-            adb shell uiautomator dump /sdcard/ui-dump.xml >/dev/null 2>&1 || return 1
-            adb pull /sdcard/ui-dump.xml "$1" >/dev/null 2>&1 || return 1
-            [ -s "$1" ]
+            local attempt
+            for attempt in 1 2; do
+              if adb shell uiautomator dump /sdcard/ui-dump.xml >/dev/null 2>&1 && adb pull /sdcard/ui-dump.xml "$1" >/dev/null 2>&1 && [ -s "$1" ]; then
+                return 0
+              fi
+              sleep 1
+            done
+            return 1
           }
           bounds_center() {
             local xml="$1" kind="$2" needle="$3" hits=""
@@ -304,7 +316,7 @@ jobs:
           }
           check_alive() {
             local label="$1" pid=""
-            pid=$(adb shell pidof com.cutline.app 2>/dev/null | tr -d '\r')
+            pid=$(adb shell pidof com.cutline.app 2>/dev/null | tr -d '\r' || true)
             if [ -z "$pid" ]; then
               log "ALIVE-CHECK FAIL $label: pidof empty (crash-suspect)"
               echo "alive-fail $label $(date -u +%H:%M:%S)" >> crash-live.txt
@@ -315,15 +327,34 @@ jobs:
           }
           ensure_home() {
             local i
-            for i in 1 2 3 4; do
+            for i in 1 2 3 4 5; do
               if dump_ui ui/_tmp.xml; then
                 if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
+                log "ensure_home($i): not on Home, pressing BACK"
+                adb shell input keyevent 4 >/dev/null 2>&1 || true
+                sleep 2
+              else
+                log "ensure_home($i): dump failed, retrying without BACK"
+                sleep 2
               fi
-              log "ensure_home($i): not on Home, pressing BACK"
-              adb shell input keyevent 4 >/dev/null 2>&1 || true
-              sleep 2
             done
             if dump_ui ui/_tmp.xml && grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
+            return 1
+          }
+          back_step() {
+            # Press BACK only when we are verifiably NOT on Home. BACK on
+            # Home finishes the activity (no BackHandler on the Home
+            # route), which cascades into total navigation failure.
+            if dump_ui ui/_tmp.xml; then
+              if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then
+                log "back_step: already Home, skipping BACK"
+                return 0
+              fi
+              adb shell input keyevent 4 >/dev/null 2>&1 || true
+              sleep 2
+              return 0
+            fi
+            log "back_step: dump failed, BACK skipped (unknown state)"
             return 1
           }
           home_to_top() {
@@ -535,8 +566,7 @@ jobs:
               record_fail "tool-$slug structural render check failed"
               mark_tool_fail
             fi
-            adb shell input keyevent 4 >/dev/null 2>&1 || true
-            sleep 2
+            back_step
             dump_ui ui/_tmp.xml || true
             if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null; then
               capture "back-choose-$slug"
@@ -545,8 +575,7 @@ jobs:
               capture "back-choose-$slug"
               record_back "tool-$slug: BACK tool ($title) -> Choose UNEXPECTED (see shot-back-choose-$slug.png)"
             fi
-            adb shell input keyevent 4 >/dev/null 2>&1 || true
-            sleep 2
+            back_step
             if ensure_home; then
               record_back "tool-$slug: BACK Choose -> Home PASS"
             else
@@ -623,6 +652,12 @@ jobs:
 
           log "== seed test video (5s, 320x240, with silent-tone audio) =="
           SEED_OK=0
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            log "ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)"
+            sudo apt-get update -qq >/dev/null 2>&1 || true
+            sudo apt-get install -y -qq ffmpeg > ffmpeg-apt.log 2>&1 || true
+            if command -v ffmpeg >/dev/null 2>&1; then log "ffmpeg ready: $(ffmpeg -version 2>/dev/null | head -1)"; else log "ffmpeg install unavailable; screenrecord fallback seed will be used (no audio track)"; fi
+          fi
           if command -v ffmpeg >/dev/null 2>&1; then
             if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
               SEED_OK=1
@@ -690,10 +725,9 @@ jobs:
             record_fail "projects bottom-bar tap failed"
             FAIL_CORE=1
           fi
-          adb shell input keyevent 4 >/dev/null 2>&1 || true
-          sleep 2
+          back_step
           if ensure_home; then
-            record_back "projects: BACK -> Home PASS"
+            record_back "projects: BACK -> Home PASS (BACK pressed only if not already Home)"
             capture back-home-projects
           else
             record_back "projects: BACK -> Home FAIL"
@@ -719,10 +753,9 @@ jobs:
             record_fail "settings gear tap failed"
             FAIL_CORE=1
           fi
-          adb shell input keyevent 4 >/dev/null 2>&1 || true
-          sleep 2
+          back_step
           if ensure_home; then
-            record_back "settings-gear: BACK -> Home PASS"
+            record_back "settings-gear: BACK -> Home PASS (BACK pressed only if not already Home)"
             capture back-home-settings
           else
             record_back "settings-gear: BACK -> Home FAIL"
@@ -746,10 +779,9 @@ jobs:
             record_fail "settings bottom-bar tap failed"
             FAIL_CORE=1
           fi
-          adb shell input keyevent 4 >/dev/null 2>&1 || true
-          sleep 2
+          back_step
           if ensure_home; then
-            record_back "settings-bottombar: BACK -> Home PASS"
+            record_back "settings-bottombar: BACK -> Home PASS (BACK pressed only if not already Home)"
           else
             record_back "settings-bottombar: BACK -> Home FAIL"
             record_fail "settings-bottom back-to-home failed"
@@ -775,7 +807,7 @@ jobs:
           log "== app restart test =="
           adb shell am force-stop com.cutline.app 2>&1 | tee -a progress.txt || true
           sleep 2
-          RPID=$(adb shell pidof com.cutline.app 2>/dev/null | tr -d '\r')
+          RPID=$(adb shell pidof com.cutline.app 2>/dev/null | tr -d '\r' || true)
           if [ -z "$RPID" ]; then
             record_back "restart: process stopped after force-stop PASS"
           else
@@ -936,7 +968,7 @@ jobs:
           for f in shot-*.png ui-*.xml; do
             [ -e "$f" ] && mv -f "$f" "$STAGE"/ || true
           done
-          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log cutline-log.txt analyze_pngs.py; do
+          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log ffmpeg-apt.log cutline-log.txt analyze_pngs.py; do
             if [ -e "$f" ]; then mv -f "$f" "$STAGE"/ || true; fi
           done
           tail_to_stage() {
