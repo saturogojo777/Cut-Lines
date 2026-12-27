@@ -98,6 +98,23 @@ jobs:
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
 
+      # Diagnostics written to an artifact so the run can be inspected even if
+      # the (currently flaky) run-log endpoint is unavailable.
+      - name: Boot environment diagnostics
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "date: $(date -u)"
+            echo "uname: $(uname -a)"
+            echo "nproc: $(nproc)"
+            echo "free -h:"; free -h || true
+            echo "/dev/kvm present: $([ -e /dev/kvm ] && echo yes || echo no)"
+            echo "ANDROID_HOME: ${ANDROID_HOME}"
+            echo "emulator:"; emulator -version 2>/dev/null || echo "no emulator on PATH"
+            echo "adb:"; adb version 2>/dev/null || echo "no adb on PATH"
+          } | tee diag.txt
+
       - name: Boot emulator, install, launch, screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -107,37 +124,50 @@ jobs:
           profile: pixel_4
           disable-animations: true
           force-avd-creation: false
+          # First cold boot (system-image download + AVD creation + boot) can
+          # exceed the 10-min default; give it 30 min headroom.
+          timeout: 30
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -euo pipefail
             APK="app-debug.apk"
-            echo "APK: $APK ($(stat -c%s "$APK" 2>/dev/null || echo ?) bytes)"
+            : > progress.txt
+            log() { echo "$*" | tee -a progress.txt; }
+            log "APK: $APK ($(stat -c%s "$APK" 2>/dev/null || echo ?) bytes)"
+            log "adb devices:"; adb devices | tee -a progress.txt
 
-            adb shell getprop ro.build.version.sdk
-            adb shell wm size || true
+            # Explicit wait for boot completion (action also waits, this is belt-and-braces).
+            for i in $(seq 1 60); do
+              BC=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+              if [ "$BC" = "1" ]; then break; fi
+              sleep 2
+            done
+            log "sys.boot_completed=$(adb shell getprop sys.boot_completed | tr -d '\r')"
+            log "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+            log "abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
             adb shell wm dismiss-keyguard 2>/dev/null || true
 
-            echo "== install =="
-            adb install -r -t "$APK"
-            echo "installed packages:"; adb shell pm list packages | grep -i cutline || true
+            log "== install =="
+            adb install -r -t "$APK" | tee -a progress.txt
+            log "installed packages:"; adb shell pm list packages | grep -i cutline | tee -a progress.txt || true
 
-            echo "== launch MainActivity =="
-            adb shell am start -n com.cutline.app/.MainActivity
+            log "== launch MainActivity =="
+            adb shell am start -n com.cutline.app/.MainActivity | tee -a progress.txt
             sleep 8
             adb shell wm dismiss-keyguard 2>/dev/null || true
 
-            echo "== screenshot: home =="
+            log "== screenshot: home =="
             adb shell screencap -p /sdcard/home.png
             adb pull /sdcard/home.png home.png
-            echo "home.png: $(stat -c%s home.png) bytes"
+            log "home.png: $(stat -c%s home.png) bytes"
 
-            echo "== navigate to Settings (uiautomator) =="
+            log "== navigate to Settings (uiautomator) =="
             sleep 1
             adb shell uiautomator dump /sdcard/ui.xml || true
             adb pull /sdcard/ui.xml ui.xml || true
             SETTINGS_BOUNDS=$(grep -o 'content-desc="Settings"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui.xml | head -1 || true)
             if [ -z "${SETTINGS_BOUNDS:-}" ]; then
-              echo "Settings node not found via uiautomator; using corner fallback"
+              log "Settings node not found via uiautomator; using corner fallback"
               SIZE=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | head -1)
               W=${SIZE%x*}; H=${SIZE#*x}
               CX=$((W - 70)); CY=70
@@ -150,19 +180,19 @@ jobs:
               CX=$(( (X1 + X2) / 2 ))
               CY=$(( (Y1 + Y2) / 2 ))
             fi
-            echo "tap Settings at $CX,$CY"
+            log "tap Settings at $CX,$CY"
             adb shell input tap "$CX" "$CY"
             sleep 4
             adb shell screencap -p /sdcard/settings.png
             adb pull /sdcard/settings.png settings.png
-            echo "settings.png: $(stat -c%s settings.png) bytes"
+            log "settings.png: $(stat -c%s settings.png) bytes"
 
-            echo "== logcat =="
+            log "== logcat =="
             adb logcat -d -t 800 > logcat.txt 2>&1 || true
             adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception" > cutline-log.txt 2>&1 || true
-            echo "logcat.txt lines: $(wc -l < logcat.txt)"
+            log "logcat.txt lines: $(wc -l < logcat.txt)"
 
-      - name: Upload screenshot + log artifacts
+      - name: Upload screenshot + log + diagnostics artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -174,3 +204,5 @@ jobs:
             logcat.txt
             cutline-log.txt
             ui.xml
+            progress.txt
+            diag.txt
