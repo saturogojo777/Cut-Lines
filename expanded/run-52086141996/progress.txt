@@ -1,0 +1,50 @@
+[09:12:28] APK: app-debug.apk (14832384 bytes)
+[09:12:28] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[09:12:28] adb: Android Debug Bridge version 1.0.41
+[09:12:28] == create AVD poc (api 33, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[09:12:29] emulator -list-avds (after create):
+poc
+[09:12:29] emulator -list-avds (final):
+poc
+[09:12:29] == launch emulator (headless, accel on, swiftshader) ==
+[09:12:29] emulator pid: 2868
+[09:12:29] == wait for boot_completed (max ~15 min) ==
+[09:12:59] boot_completed=1 after 40s
+[09:12:59] sdk=33
+[09:12:59] abi=x86_64
+[09:12:59] model=Android SDK built for x86_64
+[09:12:59] == seed test video (5s, 320x240, with silent-tone audio) ==
+[09:12:59] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[09:13:08] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[09:13:08] seed generated via ffmpeg (185260 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 85.1 MB/s (185260 bytes in 0.002s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 297.9 MB/s (185260 bytes in 0.001s)
+[09:13:12] seed mediaquery cutline-test matches: 2 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[09:13:12] == install ==
+Performing Streamed Install
+Success
+[09:13:13] installed packages:
+package:com.cutline.app
+[09:13:13] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1477
+WaitTime: 1478
+Complete
+[09:13:22] == expanded coverage: Home ==
+[09:13:22] shot home: 192603B md5=4a1aa276
+[09:13:24] == picker-diag mode: running diagnostics, then exiting early ==
+[09:13:24] === PICKER DIAG BEGIN ===
+[09:13:28] tap 340,910
+[09:13:49] diag: could not open in-app picker
+[09:13:49] === PICKER DIAG END (open failed) ===
