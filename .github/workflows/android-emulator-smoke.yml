@@ -1503,7 +1503,7 @@ jobs:
             if command -v ffmpeg >/dev/null 2>&1; then log "ffmpeg ready: $(ffmpeg -version 2>/dev/null | head -1)"; else log "ffmpeg install unavailable; screenrecord fallback seed will be used (no audio track)"; fi
           fi
           if command -v ffmpeg >/dev/null 2>&1; then
-            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -b:v 2000k -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
+            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -b:v 4000k -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
               SEED_OK=1
               log "seed generated via ffmpeg ($(stat -c%s cutline-test.mp4) bytes)"
             else
