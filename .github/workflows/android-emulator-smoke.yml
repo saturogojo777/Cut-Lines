@@ -5,16 +5,26 @@
 # installs + launches the app, captures two real screenshots (Home + Settings),
 # and collects logcat + diagnostics.
 #
-# Artifact RETRIEVAL NOTE:
-#   The agent sandbox cannot reach the GitHub Actions *results storage* host
-#   (used by `gh run download` / run logs), so screenshots cannot be pulled as
-#   normal artifacts from here. As a safe alternative, this workflow can OPT-IN
-#   (workflow_dispatch input `commit-artifacts: true`) to commit the
-#   screenshots + logs to a dedicated `poc-emulator-artifacts` branch. Because
-#   `git` to github.com IS reachable from the sandbox, the agent then does
-#   `git fetch` + reads the PNGs to visually inspect them. Nothing is merged to
-#   main and no existing work is overwritten. This step is OFF by default and
-#   only runs with explicit approval.
+# WHY MANUAL EMULATOR MANAGEMENT (no reactivecircus/android-emulator-runner):
+#   Runs 52052288275 / 52053923716 died at the action's default 600s
+#   `emulator-boot-timeout` (that action has NO `timeout` input). Run
+#   52056129180 then cold-booted for >20 min because /dev/kvm was unusable
+#   (pure emulation) and was cancelled. Run 52058225223 (with the KVM udev
+#   fix below) failed fast in 1m32s inside the action, and its real error was
+#   invisible from the sandbox (run logs / artifacts are served from
+#   *.blob.core.windows.net, which this sandbox cannot reach).
+#   So this workflow launches `emulator` directly from bash and tees EVERYTHING
+#   (SDK install, emulator stdout/stderr, boot polling, adb steps) into files
+#   that the opt-in publish step commits to `poc-emulator-artifacts`. That makes
+#   every failure self-diagnosing from the branch alone.
+#
+# ARTIFACT RETRIEVAL:
+#   `gh run download` / run logs are unreachable from the agent sandbox, so
+#   (with explicit approval) this workflow can commit screenshots + logs to a
+#   dedicated `poc-emulator-artifacts` branch via workflow_dispatch input
+#   `commit-artifacts: true`. `git` to github.com IS reachable from the
+#   sandbox, so the agent fetches that branch and visually inspects the PNGs.
+#   Nothing merges to main; the step is OFF by default.
 #
 # This is intentionally SEPARATE from .github/workflows/android.yml so it never
 # interferes with the normal build/lint/test pipeline.
@@ -97,9 +107,13 @@ jobs:
     name: Boot emulator, launch app, screenshot
     needs: build-apk
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     # contents: write is only exercised by the opt-in artifact-publish step.
     permissions:
       contents: write
+    env:
+      API_LEVEL: "30"
+      SYSTEM_IMAGE: "system-images;android-30;default;x86_64"
     steps:
       - name: Checkout (needed so artifacts can be committed to a branch)
         if: ${{ inputs.commit-artifacts == true }}
@@ -123,8 +137,9 @@ jobs:
       # GitHub-hosted ubuntu runners expose /dev/kvm but restrict its
       # permissions; without this udev rule the x86_64 emulator falls back to
       # pure emulation and cold "boot" takes >20 min (observed in run
-      # 52056129180, cancelled). This is the documented KVM-enable recipe for
-      # android-emulator-runner on GitHub-hosted runners.
+      # 52056129180, cancelled). Verified working in run 52058225223 diag.txt:
+      # /dev/kvm became crw-rw-rw- root:kvm. This is the documented KVM-enable
+      # recipe for android-emulator-runner on GitHub-hosted runners.
       - name: Enable KVM
         run: |
           set -euo pipefail
@@ -133,13 +148,36 @@ jobs:
           sudo udevadm trigger --name-match=kvm || true
           ls -l /dev/kvm || echo "/dev/kvm missing after udev rule"
 
-      # Diagnostics written so the run can be inspected even if the (flaky)
-      # run-log endpoint is unavailable. Captures /dev/kvm presence + perms,
-      # which explains emulator boot speed.
+      # NOTE: emulator/adb are NOT on PATH on this image (diag.txt, run
+      # 52058225223). Install them explicitly and expose via $GITHUB_PATH.
+      # All output goes to sdk-install.log so failures are visible via the
+      # artifacts branch.
+      - name: Install emulator, platform-tools, API-30 system image
+        run: |
+          set -euo pipefail
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          "$SDKMANAGER" --install "platform-tools" "emulator" "platforms;android-${API_LEVEL}" "${SYSTEM_IMAGE}" > sdk-install.log 2>&1 || { tail -n 100 sdk-install.log; exit 1; }
+          tail -n 20 sdk-install.log
+          "$SDKMANAGER" --list_installed 2>/dev/null | grep -E "platform-tools|emulator|system-images;android-${API_LEVEL}" | tee -a sdk-install.log || true
+          {
+            echo "${ANDROID_HOME}/platform-tools"
+            echo "${ANDROID_HOME}/emulator"
+            echo "${ANDROID_HOME}/cmdline-tools/latest/bin"
+          } >> "$GITHUB_PATH"
+          "${ANDROID_HOME}/emulator/emulator" -version || true
+          "${ANDROID_HOME}/platform-tools/adb" version || true
+
+      # Diagnostics written so the run can be inspected even though the
+      # run-log endpoint is unavailable from the sandbox.
       - name: Boot environment diagnostics
         if: always()
         run: |
           set -euo pipefail
+          export PATH="${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${ANDROID_HOME}/cmdline-tools/latest/bin:$PATH"
           {
             echo "date: $(date -u)"
             echo "uname: $(uname -a)"
@@ -149,86 +187,122 @@ jobs:
             echo "/dev/kvm present: $([ -e /dev/kvm ] && echo yes || echo no)"
             echo "/dev/kvm perms:"; ls -l /dev/kvm || true
             echo "ANDROID_HOME: ${ANDROID_HOME}"
-            echo "emulator:"; emulator -version 2>/dev/null || echo "no emulator on PATH"
-            echo "adb:"; adb version 2>/dev/null || echo "no adb on PATH"
+            echo "emulator (full path):"; "${ANDROID_HOME}/emulator/emulator" -version 2>&1 || echo "no emulator binary"
+            echo "adb (full path):"; "${ANDROID_HOME}/platform-tools/adb" version 2>&1 || echo "no adb binary"
+            echo "system images dir:"; ls "${ANDROID_HOME}/system-images/android-${API_LEVEL}/default/x86_64" 2>&1 || true
+            echo "accel check:"; "${ANDROID_HOME}/emulator/emulator" -accel-check 2>&1 || true
           } | tee diag.txt
 
-      - name: Boot emulator, install, launch, screenshot
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: default
-          arch: x86_64
-          profile: pixel_4
-          disable-animations: true
-          force-avd-creation: false
-          # Cold boot (system-image download + AVD creation + boot) can take
-          # well over the 600s default. Give it 30 min of headroom.
-          emulator-boot-timeout: 1800
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -euo pipefail
-            APK="app-debug.apk"
-            : > progress.txt
-            log() { echo "$*" | tee -a progress.txt; }
-            log "APK: $APK ($(stat -c%s "$APK" 2>/dev/null || echo ?) bytes)"
-            log "adb devices:"; adb devices | tee -a progress.txt
+      # One single step owns the emulator process: create AVD, launch headless,
+      # poll boot completion (logging emulator.log tail as we go), then run all
+      # adb interaction, then kill the emulator. If the emulator process dies,
+      # the log tail lands in progress.txt and this step fails with evidence.
+      - name: Create AVD, boot emulator, install, launch, screenshot
+        timeout-minutes: 30
+        run: |
+          set -uo pipefail
+          export PATH="${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${ANDROID_HOME}/cmdline-tools/latest/bin:$PATH"
+          : > progress.txt
+          log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a progress.txt; }
+          fail_with_logs() {
+            log "ERROR: $*"
+            log "--- emulator.log (last 120 lines) ---"
+            tail -n 120 emulator.log 2>/dev/null | tee -a progress.txt || true
+            exit 1
+          }
 
-            # Explicit wait for boot completion (belt-and-braces vs the action).
-            for i in $(seq 1 60); do
-              BC=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-              if [ "$BC" = "1" ]; then break; fi
-              sleep 2
-            done
-            log "sys.boot_completed=$(adb shell getprop sys.boot_completed | tr -d '\r')"
-            log "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
-            log "abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
-            adb shell wm dismiss-keyguard 2>/dev/null || true
+          log "APK: app-debug.apk ($(stat -c%s app-debug.apk 2>/dev/null || echo MISSING) bytes)"
+          log "emulator: $(emulator -version 2>/dev/null | head -1)"
+          log "adb: $(adb version | head -1)"
 
-            log "== install =="
-            adb install -r -t "$APK" | tee -a progress.txt
-            log "installed packages:"; adb shell pm list packages | grep -i cutline | tee -a progress.txt || true
+          log "== create AVD poc (api ${API_LEVEL}, pixel_4) =="
+          if ! echo "no" | avdmanager create avd -n poc -k "${SYSTEM_IMAGE}" --device "pixel_4" > avd-create.log 2>&1; then
+            log "pixel_4 create failed, retrying without --device:"
+            tail -n 20 avd-create.log | tee -a progress.txt || true
+            echo "no" | avdmanager create avd -n poc -k "${SYSTEM_IMAGE}" >> avd-create.log 2>&1 || fail_with_logs "avdmanager create failed (see avd-create.log tail in next step artifacts)"
+          fi
+          tail -n 5 avd-create.log | tee -a progress.txt || true
+          adb kill-server >/dev/null 2>&1 || true
 
-            log "== launch MainActivity =="
-            adb shell am start -n com.cutline.app/.MainActivity | tee -a progress.txt
-            sleep 8
-            adb shell wm dismiss-keyguard 2>/dev/null || true
+          log "== launch emulator (headless, accel on, swiftshader) =="
+          # NOTE: keep options to the known-good subset only. (A previous
+          # '-camera-back none' option is a suspect for the fast fail in run
+          # 52058225223 and is deliberately dropped.)
+          nohup emulator -avd poc -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel on > emulator.log 2>&1 &
+          EMU_PID=$!
+          echo "$EMU_PID" > emulator.pid
+          log "emulator pid: $EMU_PID"
 
-            log "== screenshot: home =="
-            adb shell screencap -p /sdcard/home.png
-            adb pull /sdcard/home.png home.png
-            log "home.png: $(stat -c%s home.png) bytes"
-
-            log "== navigate to Settings (uiautomator) =="
-            sleep 1
-            adb shell uiautomator dump /sdcard/ui.xml || true
-            adb pull /sdcard/ui.xml ui.xml || true
-            SETTINGS_BOUNDS=$(grep -o 'content-desc="Settings"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui.xml | head -1 || true)
-            if [ -z "${SETTINGS_BOUNDS:-}" ]; then
-              log "Settings node not found via uiautomator; using corner fallback"
-              SIZE=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | head -1)
-              W=${SIZE%x*}; H=${SIZE#*x}
-              CX=$((W - 70)); CY=70
-            else
-              COORDS=$(echo "$SETTINGS_BOUNDS" | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/')
-              X1=$(echo "$COORDS" | cut -d' ' -f1)
-              Y1=$(echo "$COORDS" | cut -d' ' -f2)
-              X2=$(echo "$COORDS" | cut -d' ' -f3)
-              Y2=$(echo "$COORDS" | cut -d' ' -f4)
-              CX=$(( (X1 + X2) / 2 ))
-              CY=$(( (Y1 + Y2) / 2 ))
+          log "== wait for boot_completed (max ~15 min) =="
+          BOOTED=0
+          for i in $(seq 1 90); do
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then
+              fail_with_logs "emulator process died during boot (iteration $i)"
             fi
-            log "tap Settings at $CX,$CY"
-            adb shell input tap "$CX" "$CY"
-            sleep 4
-            adb shell screencap -p /sdcard/settings.png
-            adb pull /sdcard/settings.png settings.png
-            log "settings.png: $(stat -c%s settings.png) bytes"
+            BC=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [ "$BC" = "1" ]; then BOOTED=1; break; fi
+            if [ $((i % 6)) -eq 0 ]; then
+              log "boot wait ${i}0s elapsed... last emulator.log lines:"
+              tail -n 5 emulator.log 2>/dev/null | tee -a progress.txt || true
+            fi
+            sleep 10
+          done
+          [ "$BOOTED" = "1" ] || fail_with_logs "boot_completed never reached 1 within ~15 min"
+          log "boot_completed=1 after ${i}0s"
+          log "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+          log "abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
+          log "model=$(adb shell getprop ro.product.model | tr -d '\r')"
+          adb shell wm dismiss-keyguard 2>/dev/null || true
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
+          adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
 
-            log "== logcat =="
-            adb logcat -d -t 800 > logcat.txt 2>&1 || true
-            adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception" > cutline-log.txt 2>&1 || true
-            log "logcat.txt lines: $(wc -l < logcat.txt)"
+          log "== install =="
+          adb install -r -t app-debug.apk 2>&1 | tee -a progress.txt
+          log "installed packages:"; adb shell pm list packages | grep -i cutline | tee -a progress.txt || true
+
+          log "== launch MainActivity =="
+          adb shell am start -n com.cutline.app/.MainActivity 2>&1 | tee -a progress.txt
+          sleep 8
+          adb shell wm dismiss-keyguard 2>/dev/null || true
+
+          log "== screenshot: home =="
+          adb shell screencap -p /sdcard/home.png
+          adb pull /sdcard/home.png home.png
+          log "home.png: $(stat -c%s home.png) bytes"
+
+          log "== navigate to Settings (uiautomator) =="
+          sleep 1
+          adb shell uiautomator dump /sdcard/ui.xml || true
+          adb pull /sdcard/ui.xml ui.xml || true
+          SETTINGS_COORDS=$(grep -o 'content-desc="Settings"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui.xml 2>/dev/null | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' || true)
+          if [ -z "${SETTINGS_COORDS:-}" ]; then
+            log "Settings node not found via uiautomator; using corner fallback"
+            SIZE=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | head -1)
+            W=${SIZE%x*}; H=${SIZE#*x}
+            CX=$((W - 70)); CY=70
+          else
+            X1=$(echo "$SETTINGS_COORDS" | cut -d' ' -f1); Y1=$(echo "$SETTINGS_COORDS" | cut -d' ' -f2)
+            X2=$(echo "$SETTINGS_COORDS" | cut -d' ' -f3); Y2=$(echo "$SETTINGS_COORDS" | cut -d' ' -f4)
+            CX=$(( (X1 + X2) / 2 )); CY=$(( (Y1 + Y2) / 2 ))
+          fi
+          log "tap Settings at $CX,$CY"
+          adb shell input tap "$CX" "$CY"
+          sleep 4
+          adb shell screencap -p /sdcard/settings.png
+          adb pull /sdcard/settings.png settings.png
+          log "settings.png: $(stat -c%s settings.png) bytes"
+
+          log "== logcat =="
+          adb logcat -d -t 800 > logcat.txt 2>&1 || true
+          adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception" > cutline-log.txt 2>&1 || true
+          log "logcat.txt lines: $(wc -l < logcat.txt)"
+
+          log "== shutdown emulator =="
+          adb emu kill >/dev/null 2>&1 || true
+          sleep 3
+          kill "$EMU_PID" >/dev/null 2>&1 || true
+          log "DONE_OK"
 
       # Safe alternative retrieval: commit screenshots + logs to a dedicated
       # branch (git to github.com is reachable from the sandbox). OFF unless the
@@ -237,9 +311,13 @@ jobs:
         if: ${{ always() && inputs.commit-artifacts == true }}
         run: |
           set -euo pipefail
+          # Keep the committed branch lean: tails instead of unbounded logs.
+          for f in emulator.log sdk-install.log avd-create.log; do
+            if [ -f "$f" ]; then tail -n 2000 "$f" > "${f%.log}-tail.log" || true; fi
+          done
           git config user.email "actions@github.com"
           git config user.name "github-actions"
-          for f in home.png settings.png logcat.txt cutline-log.txt ui.xml progress.txt diag.txt; do
+          for f in home.png settings.png logcat.txt cutline-log.txt ui.xml progress.txt diag.txt emulator-tail.log sdk-install-tail.log avd-create-tail.log; do
             if [ -f "$f" ]; then git add -f "$f"; fi
           done
           if git diff --cached --quiet; then
