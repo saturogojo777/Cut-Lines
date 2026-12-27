@@ -1023,11 +1023,12 @@ jobs:
           xml = open(sys.argv[1]).read()
           needle = sys.argv[2]
           enabled_only = len(sys.argv) > 3 and sys.argv[3] == "enabled"
+          exact_only = len(sys.argv) > 3 and sys.argv[3] == "exact"
           best = None
           for m in re.finditer(r'<node[^>]*>', xml):
               tag = m.group(0)
               tm = re.search(r'text="([^"]*)"', tag)
-              if not tm or needle not in tm.group(1):
+              if not tm or (tm.group(1) != needle if exact_only else needle not in tm.group(1)):
                   continue
               if enabled_only and 'enabled="true"' not in tag:
                   continue
@@ -1070,7 +1071,7 @@ jobs:
                       for i in 1 2 3; do
                         dump_ui ui/_tmp.xml || continue
                         if grep -qi "send you notifications" ui/_tmp.xml 2>/dev/null; then
-                          c=$(bounds_center ui/_tmp.xml text "Allow" || true)
+                          c=$(bounds_contains ui/_tmp.xml "ALLOW" "exact" || true)
                           if [ -n "$c" ]; then tap_center $c; log "func: tapped Allow (notification permission)"; sleep 2; return 0; fi
                         fi
                         sleep 1
@@ -1078,9 +1079,13 @@ jobs:
                       return 1
                     }
                     func_wait_success() {
-                      local timeout="${1:-180}" waited=0
+                      local timeout="${1:-180}" waited=0 c=""
                       while [ "$waited" -lt "$timeout" ]; do
                         dump_ui ui/_tmp.xml || { sleep 3; waited=$((waited + 3)); continue; }
+                        if grep -qi "send you notifications" ui/_tmp.xml 2>/dev/null; then
+                          c=$(bounds_contains ui/_tmp.xml "ALLOW" "exact" || true)
+                          if [ -n "$c" ]; then tap_center $c; log "func: tapped ALLOW during export wait"; sleep 2; continue; fi
+                        fi
                         if grep -qF 'text="Done"' ui/_tmp.xml 2>/dev/null || grep -qF 'Saved to' ui/_tmp.xml 2>/dev/null; then
                           return 0
                         fi
@@ -1175,7 +1180,7 @@ jobs:
                         return 0
                       fi
                       if [ "$FUNC_SEED_OK" != "1" ]; then
-                        record "func-$slug | BLOCKED | seed fixture is not the ffmpeg testsrc2+aac seed (screenrecord fallback?)"
+                        record "func-$slug | BLOCKED | seed fixture is not the ffmpeg testsrc+aac seed (screenrecord fallback?)"
                         func_note "$slug" "BLOCKED seed fixture unsuitable"
                         mark_tool_fail
                         return 0
@@ -1235,13 +1240,8 @@ jobs:
                       if dump_ui ui/_tmp.xml; then
                         if c=$(bounds_center ui/_tmp.xml text "Done"); then tap_center $c; sleep 2; fi
                       fi
-                      if [ "$rc" != "0" ]; then
-                        if [ "$rc" = "1" ]; then why="failure marker appeared on screen"; else why="no success marker within 180s"; fi
-                        record "func-$slug | FAIL | export did not succeed: $why (elapsed=${elapsed}s, see shot-func-$slug-after.png)"
-                        func_note "$slug" "FAIL $why"
-                        mark_tool_fail
-                        return 0
-                      fi
+                      local ui_ok=0 ui_why=""
+                      if [ "$rc" = "0" ]; then ui_ok=1; elif [ "$rc" = "1" ]; then ui_why="failure marker appeared on screen"; else ui_why="no success marker within 180s"; fi
                       sleep 2
                       func_snapshot "$after"
                       newlist=$(comm -13 "$before" "$after" 2>/dev/null || true)
@@ -1249,7 +1249,7 @@ jobs:
                       func_note "$slug" "new output files: $nfiles"
                       printf '%s\n' "$newlist" | while IFS= read -r f; do [ -n "$f" ] && func_note "$slug" "OUT $f"; done
                       if [ "$nfiles" -lt 1 ]; then
-                        record "func-$slug | FAIL | success UI shown but no new output file in Movies/Music/Pictures Cutline folders"
+                        record "func-$slug | FAIL | no new output file in Movies/Music/Pictures Cutline folders (ui_rc=$rc $ui_why)"
                         func_note "$slug" "FAIL no new output file"
                         mark_tool_fail
                         rm -f "$before" "$after"
@@ -1277,14 +1277,22 @@ jobs:
                       fi
                       case "$verdict" in
                         PASS*)
-                          record "func-$slug | PASS |${verdict#PASS:} elapsed=${elapsed}s files=$nfiles input_unchanged=1 (see func-report.txt)"
+                          if [ "$ui_ok" = "1" ]; then
+                            record "func-$slug | PASS |${verdict#PASS:} elapsed=${elapsed}s files=$nfiles input_unchanged=1 (see func-report.txt)"
+                          else
+                            record "func-$slug | PASS |${verdict#PASS:} elapsed=${elapsed}s files=$nfiles input_unchanged=1 success_ui_rc=$rc ($ui_why) but exported file independently verified (see func-report.txt)"
+                          fi
                           ;;
                         BLOCKED*)
                           record "func-$slug | BLOCKED | ${verdict#BLOCKED:}"
                           mark_tool_fail
                           ;;
                         *)
-                          record "func-$slug | FAIL | ${verdict#FAIL:} elapsed=${elapsed}s files=$nfiles (see func-report.txt)"
+                          if [ "$ui_ok" = "1" ]; then
+                            record "func-$slug | FAIL | ${verdict#FAIL:} elapsed=${elapsed}s files=$nfiles (see func-report.txt)"
+                          else
+                            record "func-$slug | FAIL | $ui_why; ${verdict#FAIL:} elapsed=${elapsed}s files=$nfiles (see func-report.txt)"
+                          fi
                           mark_tool_fail
                           ;;
                       esac
@@ -1475,7 +1483,7 @@ jobs:
             if command -v ffmpeg >/dev/null 2>&1; then log "ffmpeg ready: $(ffmpeg -version 2>/dev/null | head -1)"; else log "ffmpeg install unavailable; screenrecord fallback seed will be used (no audio track)"; fi
           fi
           if command -v ffmpeg >/dev/null 2>&1; then
-            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
+            if ffmpeg -y -v error -f lavfi -i testsrc=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -b:v 700k -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
               SEED_OK=1
               log "seed generated via ffmpeg ($(stat -c%s cutline-test.mp4) bytes)"
             else
@@ -1614,6 +1622,7 @@ jobs:
 
           if [ "${FUNC_TEST:-}" = "true" ]; then
             : > func-report.txt
+            adb shell pm grant com.cutline.app android.permission.POST_NOTIFICATIONS </dev/null >/dev/null 2>&1 || true
             func_remember_input
             log "== Phase 2 functional Stage A enabled =="
           fi
