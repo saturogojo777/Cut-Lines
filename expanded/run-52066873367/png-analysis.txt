@@ -1,0 +1,13 @@
+shot-back-home-projects.png | size=194063 | md5=eb40ca73 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-back-home-settings.png | size=194697 | md5=4edd7470 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-home.png | size=194063 | md5=eb40ca73 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-compressor.png | size=56143 | md5=3bd775e0 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-crop.png | size=55957 | md5=b9d5bdce | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-rotate.png | size=56119 | md5=01d55636 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-speed.png | size=56348 | md5=1dd7b131 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-splitter.png | size=56235 | md5=47f42af2 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-trimmer.png | size=55962 | md5=ca91ab6e | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-projects.png | size=79106 | md5=a20b7e6c | unique_colors=- (size-heuristic) | nodes=18 texts=4 | verdict=OK
+shot-restart-home.png | size=194678 | md5=745f8ca8 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-settings-bottom.png | size=96859 | md5=25eb0a50 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-settings.png | size=96330 | md5=800e84b8 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK

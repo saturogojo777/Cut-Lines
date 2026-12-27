@@ -1,0 +1,296 @@
+[06:10:33] APK: app-debug.apk (14832384 bytes)
+[06:10:33] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[06:10:33] adb: Android Debug Bridge version 1.0.41
+[06:10:33] == create AVD poc (api 30, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[06:10:35] emulator -list-avds (after create):
+poc
+[06:10:35] emulator -list-avds (final):
+poc
+[06:10:35] == launch emulator (headless, accel on, swiftshader) ==
+[06:10:35] emulator pid: 2879
+[06:10:35] == wait for boot_completed (max ~15 min) ==
+[06:11:05] boot_completed=1 after 40s
+[06:11:05] sdk=30
+[06:11:06] abi=x86_64
+[06:11:06] model=Android SDK built for x86_64
+[06:11:07] == seed test video (5s, 320x240, with silent-tone audio) ==
+[06:11:07] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[06:11:19] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[06:11:19] seed generated via ffmpeg (185260 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 3.2 MB/s (185260 bytes in 0.054s)
+[06:11:23] seed mediaquery cutline-test matches: 1 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[06:11:23] == install ==
+Performing Streamed Install
+Success
+[06:11:23] installed packages:
+package:com.cutline.app
+[06:11:23] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 2911
+WaitTime: 2913
+Complete
+[06:11:34] == expanded coverage: Home ==
+[06:11:34] shot home: 194063B md5=eb40ca73
+[06:11:36] == expanded coverage: Projects (bottom bar) ==
+[06:11:38] tap 541,2093
+[06:11:38] tap_current text 'Projects' -> 486 2060 596 2126
+[06:11:42] shot projects: 79106B md5=a20b7e6c
+[06:11:50] shot back-home-projects: 194063B md5=eb40ca73
+[06:11:51] == expanded coverage: Settings via header gear ==
+[06:11:53] tap 970,199
+[06:11:53] tap_current desc 'Settings' -> 937 166 1003 232
+[06:11:57] shot settings: 96330B md5=800e84b8
+[06:12:05] shot back-home-settings: 194697B md5=4edd7470
+[06:12:07] == expanded coverage: Settings via bottom bar ==
+[06:12:09] tap 947,2093
+[06:12:09] tap_current text 'Settings' -> 892 2060 1003 2126
+[06:12:11] shot settings-bottom: 96859B md5=25eb0a50
+[06:12:18] == expanded coverage: 10 tool screens via seeded picker video ==
+[06:12:18] === TOOL Compressor (slug=compressor needle=Compressor extra=0) ===
+[06:12:26] tap 339,927
+[06:12:26] home tap 'Compressor' attempt=1 cy=927 coords=220 894 459 960
+[06:12:29] shot picker-compressor: 56143B md5=3bd775e0
+[06:12:36] tap 182,325
+[06:12:36] picker: tapped first media item coords=22 259 343 391
+[06:12:36] picker[compressor]: strategy 1 tapped an item
+[06:12:41] picker[compressor]: still in picker after strategy 1 (pkg=package="com.android.documentsui")
+[06:12:43] picker[compressor]: strategy 2 - nav drawer -> Videos category
+[06:12:43] tap 99,171
+[06:12:49] tap 182,325
+[06:12:49] picker: tapped first media item coords=22 259 343 391
+[06:12:49] picker[compressor]: strategy 2 tapped an item
+[06:12:54] picker[compressor]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:12:55] picker[compressor]: strategy 3 - nav drawer -> Movies folder
+[06:12:56] tap 99,171
+[06:13:01] tap 182,325
+[06:13:01] picker: tapped first media item coords=22 259 343 391
+[06:13:01] picker[compressor]: strategy 3 tapped an item
+[06:13:06] picker[compressor]: still in picker after strategy 3 (pkg=package="com.android.documentsui")
+[06:13:08] picker[compressor]: strategy 4 - list-view toggle if present
+[06:13:08] tap 948,473
+[06:13:12] tap 182,325
+[06:13:12] picker: tapped first media item coords=22 259 343 391
+[06:13:12] picker[compressor]: strategy 4 tapped an item
+[06:13:17] picker[compressor]: still in picker after strategy 4 (pkg=package="com.android.documentsui")
+[06:13:18] ensure_home(1): not on Home, pressing BACK
+[06:13:23] ensure_home(2): not on Home, pressing BACK
+[06:13:27] === TOOL Splitter (slug=splitter needle=Splitter extra=0) ===
+[06:13:34] tap 142,1306
+[06:13:34] home tap 'Splitter' attempt=1 cy=1306 coords=77 1273 207 1339
+[06:13:37] shot picker-splitter: 56235B md5=47f42af2
+[06:13:45] tap 182,325
+[06:13:45] picker: tapped first media item coords=22 259 343 391
+[06:13:45] picker[splitter]: strategy 1 tapped an item
+[06:13:49] picker[splitter]: still in picker after strategy 1 (pkg=package="com.android.documentsui")
+[06:13:51] picker[splitter]: strategy 2 - nav drawer -> Videos category
+[06:13:51] tap 99,171
+[06:13:57] tap 182,325
+[06:13:57] picker: tapped first media item coords=22 259 343 391
+[06:13:57] picker[splitter]: strategy 2 tapped an item
+[06:14:02] picker[splitter]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:14:03] picker[splitter]: strategy 3 - nav drawer -> Movies folder
+[06:14:04] tap 99,171
+[06:14:10] tap 182,325
+[06:14:10] picker: tapped first media item coords=22 259 343 391
+[06:14:10] picker[splitter]: strategy 3 tapped an item
+[06:14:14] picker[splitter]: still in picker after strategy 3 (pkg=package="com.android.documentsui")
+[06:14:16] picker[splitter]: strategy 4 - list-view toggle if present
+[06:14:16] tap 948,473
+[06:14:20] tap 182,325
+[06:14:20] picker: tapped first media item coords=22 259 343 391
+[06:14:20] picker[splitter]: strategy 4 tapped an item
+[06:14:25] picker[splitter]: still in picker after strategy 4 (pkg=package="com.android.documentsui")
+[06:14:27] ensure_home(1): not on Home, pressing BACK
+[06:14:31] ensure_home(2): not on Home, pressing BACK
+[06:14:35] === TOOL Trimmer (slug=trimmer needle=Trimmer extra=0) ===
+[06:14:42] tap 657,1306
+[06:14:42] home tap 'Trimmer' attempt=1 cy=1306 coords=582 1273 733 1339
+[06:14:46] shot picker-trimmer: 55962B md5=ca91ab6e
+[06:14:53] tap 182,325
+[06:14:53] picker: tapped first media item coords=22 259 343 391
+[06:14:53] picker[trimmer]: strategy 1 tapped an item
+[06:14:57] picker[trimmer]: still in picker after strategy 1 (pkg=package="com.android.documentsui")
+[06:14:59] picker[trimmer]: strategy 2 - nav drawer -> Videos category
+[06:15:00] tap 99,171
+[06:15:05] tap 182,325
+[06:15:05] picker: tapped first media item coords=22 259 343 391
+[06:15:05] picker[trimmer]: strategy 2 tapped an item
+[06:15:10] picker[trimmer]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:15:12] picker[trimmer]: strategy 3 - nav drawer -> Movies folder
+[06:15:12] tap 99,171
+[06:15:18] tap 182,325
+[06:15:18] picker: tapped first media item coords=22 259 343 391
+[06:15:18] picker[trimmer]: strategy 3 tapped an item
+[06:15:22] picker[trimmer]: still in picker after strategy 3 (pkg=package="com.android.documentsui")
+[06:15:24] picker[trimmer]: strategy 4 - list-view toggle if present
+[06:15:25] tap 948,473
+[06:15:29] tap 182,325
+[06:15:29] picker: tapped first media item coords=22 259 343 391
+[06:15:29] picker[trimmer]: strategy 4 tapped an item
+[06:15:33] picker[trimmer]: still in picker after strategy 4 (pkg=package="com.android.documentsui")
+[06:15:35] ensure_home(1): not on Home, pressing BACK
+[06:15:39] ensure_home(2): not on Home, pressing BACK
+[06:15:43] === TOOL Rotate & Flip (slug=rotate needle=Rotate &amp; Flip extra=0) ===
+[06:15:51] tap 191,1705
+[06:15:51] home tap 'Rotate &amp; Flip' attempt=1 cy=1705 coords=77 1672 305 1738
+[06:15:54] shot picker-rotate: 56119B md5=01d55636
+[06:16:01] tap 182,325
+[06:16:01] picker: tapped first media item coords=22 259 343 391
+[06:16:01] picker[rotate]: strategy 1 tapped an item
+[06:16:06] picker[rotate]: still in picker after strategy 1 (pkg=package="com.android.documentsui")
+[06:16:07] picker[rotate]: strategy 2 - nav drawer -> Videos category
+[06:16:08] tap 99,171
+[06:16:14] tap 182,325
+[06:16:14] picker: tapped first media item coords=22 259 343 391
+[06:16:14] picker[rotate]: strategy 2 tapped an item
+[06:16:18] picker[rotate]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:16:20] picker[rotate]: strategy 3 - nav drawer -> Movies folder
+[06:16:20] tap 99,171
+[06:16:26] tap 182,325
+[06:16:26] picker: tapped first media item coords=22 259 343 391
+[06:16:26] picker[rotate]: strategy 3 tapped an item
+[06:16:31] picker[rotate]: still in picker after strategy 3 (pkg=package="com.android.documentsui")
+[06:16:32] picker[rotate]: strategy 4 - list-view toggle if present
+[06:16:33] tap 948,473
+[06:16:37] tap 182,325
+[06:16:37] picker: tapped first media item coords=22 259 343 391
+[06:16:37] picker[rotate]: strategy 4 tapped an item
+[06:16:41] picker[rotate]: still in picker after strategy 4 (pkg=package="com.android.documentsui")
+[06:16:43] ensure_home(1): not on Home, pressing BACK
+[06:16:47] ensure_home(2): not on Home, pressing BACK
+[06:16:51] === TOOL Crop & Resize (slug=crop needle=Crop &amp; Resize extra=0) ===
+[06:16:59] tap 706,1705
+[06:16:59] home tap 'Crop &amp; Resize' attempt=1 cy=1705 coords=582 1672 831 1738
+[06:17:02] shot picker-crop: 55957B md5=b9d5bdce
+[06:17:10] tap 182,325
+[06:17:10] picker: tapped first media item coords=22 259 343 391
+[06:17:10] picker[crop]: strategy 1 tapped an item
+[06:17:14] picker[crop]: still in picker after strategy 1 (pkg=package="com.android.documentsui")
+[06:17:16] picker[crop]: strategy 2 - nav drawer -> Videos category
+[06:17:16] tap 99,171
+[06:17:22] tap 182,325
+[06:17:22] picker: tapped first media item coords=22 259 343 391
+[06:17:22] picker[crop]: strategy 2 tapped an item
+[06:17:27] picker[crop]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:17:28] picker[crop]: strategy 3 - nav drawer -> Movies folder
+[06:17:29] tap 99,171
+[06:17:35] tap 182,325
+[06:17:35] picker: tapped first media item coords=22 259 343 391
+[06:17:35] picker[crop]: strategy 3 tapped an item
+[06:17:39] picker[crop]: still in picker after strategy 3 (pkg=package="com.android.documentsui")
+[06:17:41] picker[crop]: strategy 4 - list-view toggle if present
+[06:17:41] tap 948,473
+[06:17:45] tap 182,325
+[06:17:45] picker: tapped first media item coords=22 259 343 391
+[06:17:45] picker[crop]: strategy 4 tapped an item
+[06:17:50] picker[crop]: still in picker after strategy 4 (pkg=package="com.android.documentsui")
+[06:17:52] ensure_home(1): not on Home, pressing BACK
+[06:17:56] ensure_home(2): not on Home, pressing BACK
+[06:18:00] === TOOL Speed Changer (slug=speed needle=Speed Changer extra=0) ===
+[06:18:11] tap 213,1152
+[06:18:11] home tap 'Speed Changer' attempt=2 cy=1152 coords=77 1119 349 1185
+[06:18:14] shot picker-speed: 56348B md5=1dd7b131
+[06:18:22] tap 182,325
+[06:18:22] picker: tapped first media item coords=22 259 343 391
+[06:18:22] picker[speed]: strategy 1 tapped an item
+[06:18:26] picker[speed]: still in picker after strategy 1 (pkg=package="com.android.documentsui")
+[06:18:28] picker[speed]: strategy 2 - nav drawer -> Videos category
+[06:18:28] tap 99,171
+[06:18:34] tap 182,325
+[06:18:34] picker: tapped first media item coords=22 259 343 391
+[06:18:34] picker[speed]: strategy 2 tapped an item
+[06:18:39] picker[speed]: still in picker after strategy 2 (pkg=package="com.android.documentsui")
+[06:18:40] picker[speed]: strategy 3 - nav drawer -> Movies folder
+[06:18:41] tap 99,171
+[06:18:47] tap 182,325
+[06:18:47] picker: tapped first media item coords=22 259 343 391
+[06:18:47] picker[speed]: strategy 3 tapped an item
+[06:18:51] picker[speed]: still in picker after strategy 3 (pkg=package="com.android.documentsui")
+[06:18:53] picker[speed]: strategy 4 - list-view toggle if present
+[06:18:53] tap 948,473
+[06:18:58] tap 182,325
+[06:18:58] picker: tapped first media item coords=22 259 343 391
+[06:18:58] picker[speed]: strategy 4 tapped an item
+[06:19:02] picker[speed]: still in picker after strategy 4 (pkg=package="com.android.documentsui")
+[06:19:04] ensure_home(1): not on Home, pressing BACK
+[06:19:08] ensure_home(2): not on Home, pressing BACK
+[06:19:12] ensure_home(3): not on Home, pressing BACK
+[06:19:16] ensure_home(4): not on Home, pressing BACK
+[06:19:20] ensure_home(5): not on Home, pressing BACK
+[06:19:24] === TOOL Video to GIF (slug=gif needle=Video to GIF extra=0) ===
+[06:19:26] ensure_home(1): not on Home, pressing BACK
+[06:19:30] ensure_home(2): not on Home, pressing BACK
+[06:19:34] ensure_home(3): not on Home, pressing BACK
+[06:19:38] ensure_home(4): not on Home, pressing BACK
+[06:19:43] ensure_home(5): not on Home, pressing BACK
+[06:19:47] === TOOL Merger (slug=merger needle=Merger extra=0) ===
+[06:19:48] ensure_home(1): not on Home, pressing BACK
+[06:19:52] ensure_home(2): not on Home, pressing BACK
+[06:19:57] ensure_home(3): not on Home, pressing BACK
+[06:20:01] ensure_home(4): not on Home, pressing BACK
+[06:20:05] ensure_home(5): not on Home, pressing BACK
+[06:20:09] === TOOL Audio Extractor (slug=audio needle=Audio Extractor extra=0) ===
+[06:20:11] ensure_home(1): not on Home, pressing BACK
+[06:20:15] ensure_home(2): not on Home, pressing BACK
+[06:20:19] ensure_home(3): not on Home, pressing BACK
+[06:20:23] ensure_home(4): not on Home, pressing BACK
+[06:20:27] ensure_home(5): not on Home, pressing BACK
+[06:20:31] === TOOL Video to Images (slug=images needle=Video to Images extra=0) ===
+[06:20:33] ensure_home(1): not on Home, pressing BACK
+[06:20:37] ensure_home(2): not on Home, pressing BACK
+[06:20:41] ensure_home(3): not on Home, pressing BACK
+[06:20:45] ensure_home(4): not on Home, pressing BACK
+[06:20:49] ensure_home(5): not on Home, pressing BACK
+[06:20:54] == expanded coverage: Compressor WhatsApp preset (extra) ==
+[06:20:54] === TOOL Compressor (WhatsApp preset) (slug=compressor-whatsapp needle=WhatsApp extra=1) ===
+[06:20:55] ensure_home(1): not on Home, pressing BACK
+[06:20:59] ensure_home(2): not on Home, pressing BACK
+[06:21:03] ensure_home(3): not on Home, pressing BACK
+[06:21:08] ensure_home(4): not on Home, pressing BACK
+[06:21:12] ensure_home(5): not on Home, pressing BACK
+[06:21:16] == app restart test ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1043
+WaitTime: 1054
+Complete
+[06:21:27] shot restart-home: 194678B md5=745f8ca8
+[06:21:29] == final logcat + crash/ANR analysis ==
+[06:21:29] logcat-full.txt lines: 8426
+generated_utc: Sun Dec 27 06:21:29 UTC 2026
+logcat_lines: 8426
+fatal_exception_hits: 0
+anr_hits: 0
+process_died_hits: 0
+live_pid_missing_events:
+verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)
+[06:21:29] == screenshot inventory + blank-screen analysis ==
+shot-back-home-projects.png | size=194063 | md5=eb40ca73 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-back-home-settings.png | size=194697 | md5=4edd7470 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-home.png | size=194063 | md5=eb40ca73 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-compressor.png | size=56143 | md5=3bd775e0 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-crop.png | size=55957 | md5=b9d5bdce | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-rotate.png | size=56119 | md5=01d55636 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-speed.png | size=56348 | md5=1dd7b131 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-splitter.png | size=56235 | md5=47f42af2 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-trimmer.png | size=55962 | md5=ca91ab6e | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-projects.png | size=79106 | md5=a20b7e6c | unique_colors=- (size-heuristic) | nodes=18 texts=4 | verdict=OK
+shot-restart-home.png | size=194678 | md5=745f8ca8 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-settings-bottom.png | size=96859 | md5=25eb0a50 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-settings.png | size=96330 | md5=800e84b8 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+[06:21:29] SUMMARY.md written (84 lines)
+[06:21:29] == shutdown emulator ==
+[06:21:32] DONE_WITH_FAILURES core=0 tools=1 crash=0 (evidence complete; see SUMMARY.md)

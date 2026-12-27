@@ -1,0 +1,13 @@
+shot-back-home-projects.png|194063|eb40ca730082b2138d4a3b73be9dd15f
+shot-back-home-settings.png|194697|4edd74700c373f2a83c24d811de71c6f
+shot-home.png|194063|eb40ca730082b2138d4a3b73be9dd15f
+shot-picker-compressor.png|56143|3bd775e04478db31ee93fdaba769373c
+shot-picker-crop.png|55957|b9d5bdce417bfe0afd8ecb9a6f2b2bd7
+shot-picker-rotate.png|56119|01d556367af9e9cd4e7dd84e06c45161
+shot-picker-speed.png|56348|1dd7b131c02b15d9e1252ca183dcc448
+shot-picker-splitter.png|56235|47f42af2b4e4d9784f407cabccc54539
+shot-picker-trimmer.png|55962|ca91ab6ed55efb52d4ce8af47c7aa02b
+shot-projects.png|79106|a20b7e6ce530fb3b34447f269ddb52b4
+shot-restart-home.png|194678|745f8ca8cd939341cfb2fcb15c7e94b9
+shot-settings-bottom.png|96859|25eb0a502b87f423f272483982a14599
+shot-settings.png|96330|800e84b8959ab7023447e05eb512f6ec
