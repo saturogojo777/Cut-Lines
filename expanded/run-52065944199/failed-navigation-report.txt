@@ -1,0 +1,17 @@
+projects bottom-bar tap failed
+projects back-to-home failed
+settings gear tap failed
+settings back-to-home failed
+settings bottom-bar tap failed
+settings-bottom back-to-home failed
+tool-compressor ensure_home before visit failed
+tool-splitter ensure_home before visit failed
+tool-trimmer ensure_home before visit failed
+tool-rotate ensure_home before visit failed
+tool-crop ensure_home before visit failed
+tool-speed ensure_home before visit failed
+tool-gif ensure_home before visit failed
+tool-merger ensure_home before visit failed
+tool-audio ensure_home before visit failed
+tool-images ensure_home before visit failed
+tool-compressor-whatsapp ensure_home before visit failed

@@ -1,0 +1,15 @@
+home | PASS | marker found nodes=56 shot=shot-home.png ui=ui-home.xml
+projects | FAIL-NAV | bottom-bar Projects label not tappable
+settings-gear | FAIL-NAV | header gear (content-desc Settings) not tappable
+settings-bottombar | FAIL-NAV | bottom-bar Settings label not tappable
+tool-compressor | FAIL-NAV | could not return Home before visit
+tool-splitter | FAIL-NAV | could not return Home before visit
+tool-trimmer | FAIL-NAV | could not return Home before visit
+tool-rotate | FAIL-NAV | could not return Home before visit
+tool-crop | FAIL-NAV | could not return Home before visit
+tool-speed | FAIL-NAV | could not return Home before visit
+tool-gif | FAIL-NAV | could not return Home before visit
+tool-merger | FAIL-NAV | could not return Home before visit
+tool-audio | FAIL-NAV | could not return Home before visit
+tool-images | FAIL-NAV | could not return Home before visit
+tool-compressor-whatsapp | FAIL-NAV | could not return Home before visit
