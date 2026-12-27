@@ -148,6 +148,19 @@ jobs:
           sudo udevadm trigger --name-match=kvm || true
           ls -l /dev/kvm || echo "/dev/kvm missing after udev rule"
 
+      # The emulator's qemu binary dynamically links libpulse.so.0, which is
+      # NOT present on this runner image (diag.txt, run 52058570751:
+      # "qemu-system-x86_64: error while loading shared libraries:
+      # libpulse.so.0"). qemu therefore cannot start at all; -noaudio does not
+      # help because the loader resolves libraries before main().
+      - name: Install emulator host libraries (libpulse0)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpulse0 > apt.log 2>&1 || { tail -n 50 apt.log; exit 1; }
+          tail -n 5 apt.log || true
+          ldconfig -p | grep -i pulse || true
+
       # NOTE: emulator/adb are NOT on PATH on this image (diag.txt, run
       # 52058225223). Install them explicitly and expose via $GITHUB_PATH.
       # All output goes to sdk-install.log so failures are visible via the
@@ -202,6 +215,12 @@ jobs:
         run: |
           set -uo pipefail
           export PATH="${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${ANDROID_HOME}/cmdline-tools/latest/bin:$PATH"
+          # Pin AVD location explicitly for BOTH avdmanager and emulator.
+          # Run 52058570751: avdmanager created the AVD somewhere the emulator
+          # does not search ($ANDROID_SDK_HOME layout mismatch) -> "Unknown
+          # AVD name [poc]". ANDROID_AVD_HOME removes the ambiguity.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           : > progress.txt
           log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a progress.txt; }
           fail_with_logs() {
@@ -212,16 +231,35 @@ jobs:
           }
 
           log "APK: app-debug.apk ($(stat -c%s app-debug.apk 2>/dev/null || echo MISSING) bytes)"
-          log "emulator: $(emulator -version 2>/dev/null | head -1)"
+          log "emulator: $(emulator -version 2>&1 | head -1)"
           log "adb: $(adb version | head -1)"
 
-          log "== create AVD poc (api ${API_LEVEL}, pixel_4) =="
-          if ! echo "no" | avdmanager create avd -n poc -k "${SYSTEM_IMAGE}" --device "pixel_4" > avd-create.log 2>&1; then
+          log "== create AVD poc (api ${API_LEVEL}, pixel_4) in $ANDROID_AVD_HOME =="
+          if ! echo "no" | avdmanager create avd -n poc -k "${SYSTEM_IMAGE}" --device "pixel_4" --force > avd-create.log 2>&1; then
             log "pixel_4 create failed, retrying without --device:"
             tail -n 20 avd-create.log | tee -a progress.txt || true
-            echo "no" | avdmanager create avd -n poc -k "${SYSTEM_IMAGE}" >> avd-create.log 2>&1 || fail_with_logs "avdmanager create failed (see avd-create.log tail in next step artifacts)"
+            echo "no" | avdmanager create avd -n poc -k "${SYSTEM_IMAGE}" --force >> avd-create.log 2>&1 || fail_with_logs "avdmanager create failed (see avd-create-tail.log)"
           fi
           tail -n 5 avd-create.log | tee -a progress.txt || true
+
+          # Belt-and-braces: verify the emulator can actually SEE the AVD, and
+          # if avdmanager wrote it to a legacy location, copy it into
+          # $ANDROID_AVD_HOME so `-avd poc` resolves.
+          log "emulator -list-avds (after create):"
+          emulator -list-avds 2>&1 | tee -a progress.txt || true
+          if ! emulator -list-avds 2>/dev/null | grep -qx "poc"; then
+            FOUND_INI=$(find "$HOME/.android" ${ANDROID_SDK_HOME:+"$ANDROID_SDK_HOME"} "$ANDROID_HOME/.android" -name 'poc.ini' 2>/dev/null | head -1 || true)
+            log "poc not listed; found poc.ini at: ${FOUND_INI:-<none>}"
+            if [ -n "${FOUND_INI:-}" ]; then
+              SRC_DIR=$(dirname "$FOUND_INI")
+              cp -a "$SRC_DIR/poc.ini" "$ANDROID_AVD_HOME/" 2>/dev/null || true
+              cp -a "$SRC_DIR/poc.avd" "$ANDROID_AVD_HOME/" 2>/dev/null || true
+              log "copied AVD from $SRC_DIR into $ANDROID_AVD_HOME"
+            fi
+          fi
+          log "emulator -list-avds (final):"
+          emulator -list-avds 2>&1 | tee -a progress.txt || true
+          emulator -list-avds 2>/dev/null | grep -qx "poc" || fail_with_logs "AVD poc still not discoverable after create+copy (ANDROID_AVD_HOME=$ANDROID_AVD_HOME)"
           adb kill-server >/dev/null 2>&1 || true
 
           log "== launch emulator (headless, accel on, swiftshader) =="
@@ -312,12 +350,12 @@ jobs:
         run: |
           set -euo pipefail
           # Keep the committed branch lean: tails instead of unbounded logs.
-          for f in emulator.log sdk-install.log avd-create.log; do
+          for f in emulator.log sdk-install.log avd-create.log apt.log; do
             if [ -f "$f" ]; then tail -n 2000 "$f" > "${f%.log}-tail.log" || true; fi
           done
           git config user.email "actions@github.com"
           git config user.name "github-actions"
-          for f in home.png settings.png logcat.txt cutline-log.txt ui.xml progress.txt diag.txt emulator-tail.log sdk-install-tail.log avd-create-tail.log; do
+          for f in home.png settings.png logcat.txt cutline-log.txt ui.xml progress.txt diag.txt emulator-tail.log sdk-install-tail.log avd-create-tail.log apt-tail.log; do
             if [ -f "$f" ]; then git add -f "$f"; fi
           done
           if git diff --cached --quiet; then
