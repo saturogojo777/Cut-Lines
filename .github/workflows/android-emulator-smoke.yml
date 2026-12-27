@@ -999,6 +999,9 @@ jobs:
                   print('VCODEC='+str(s.get('codec_name','')))
                   print('VWH=%sx%s' % (s.get('width',0), s.get('height',0)))
                   print('NBFRAMES='+str(s.get('nb_frames','')))
+                  for sd in (s.get('side_data_list') or []):
+                      if 'rotation' in sd:
+                          print('ROTATION='+str(sd['rotation']))
               elif ct=='audio':
                   print('ACODEC='+str(s.get('codec_name','')))
           "
@@ -1154,10 +1157,12 @@ jobs:
                   if bad: ok, why = 'FAIL', '%d/%d images invalid or wrong dims' % (len(bad), len(files))
                   else: why = ' 10 images 320x240 valid'
           elif slug == 'rotate':
+              rot = f.get('ROTATION', '')
               if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
-              elif f.get('VWH') != '240x320': ok, why = 'FAIL', 'dims=%s expected 240x320' % f.get('VWH')
               elif not approx(dur(f), 5.0, 0.6): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
-              else: why = ' dims 240x320 dur=%.2f' % dur(f)
+              elif f.get('VWH') == '240x320': why = ' coded dims 240x320 dur=%.2f' % dur(f)
+              elif f.get('VWH') == '320x240' and rot in ('90', '-90', '270', '-270'): why = ' coded 320x240 rotation=%s (displayed 240x320) dur=%.2f' % (rot, dur(f))
+              else: ok, why = 'FAIL', 'dims=%s rotation=%s expected 240x320 coded or 320x240 with 90deg rotation metadata' % (f.get('VWH'), rot)
           elif slug == 'crop':
               if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
               elif f.get('VWH') != '240x240': ok, why = 'FAIL', 'dims=%s expected 240x240' % f.get('VWH')
@@ -1180,7 +1185,7 @@ jobs:
                         return 0
                       fi
                       if [ "$FUNC_SEED_OK" != "1" ]; then
-                        record "func-$slug | BLOCKED | seed fixture is not the ffmpeg testsrc+aac seed (screenrecord fallback?)"
+                        record "func-$slug | BLOCKED | seed fixture is not the ffmpeg testsrc2+aac seed (screenrecord fallback?)"
                         func_note "$slug" "BLOCKED seed fixture unsuitable"
                         mark_tool_fail
                         return 0
@@ -1218,6 +1223,21 @@ jobs:
                       fi
                       sleep 1
                       shot "func-$slug-before" || true
+                      if [ "$slug" = "speed" ]; then
+                        local _rl=0 _ready=0
+                        while [ "$_rl" -lt 20 ]; do
+                          if dump_ui ui/_tmp.xml; then
+                            if ! grep -qF '00:00.00 → 00:00.00' ui/_tmp.xml 2>/dev/null; then _ready=1; break; fi
+                          fi
+                          sleep 3; _rl=$((_rl + 1))
+                        done
+                        if [ "$_ready" != "1" ]; then
+                          record "func-$slug | BLOCKED | speed probe never completed: range stayed 00:00.00 -> 00:00.00 and CTA disabled after 60s (see shot-func-$slug-before.png)"
+                          func_note "$slug" "BLOCKED probe incomplete, CTA disabled"
+                          mark_tool_fail
+                          return 0
+                        fi
+                      fi
                       func_snapshot "$before"
                       if ! func_wait_enabled "$cta_text" "$cta_kind" 30; then
                         record "func-$slug | BLOCKED | CTA '$cta_text' not enabled within 30s"
@@ -1483,7 +1503,7 @@ jobs:
             if command -v ffmpeg >/dev/null 2>&1; then log "ffmpeg ready: $(ffmpeg -version 2>/dev/null | head -1)"; else log "ffmpeg install unavailable; screenrecord fallback seed will be used (no audio track)"; fi
           fi
           if command -v ffmpeg >/dev/null 2>&1; then
-            if ffmpeg -y -v error -f lavfi -i testsrc=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -b:v 700k -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
+            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -b:v 2000k -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
               SEED_OK=1
               log "seed generated via ffmpeg ($(stat -c%s cutline-test.mp4) bytes)"
             else
