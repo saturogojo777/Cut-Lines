@@ -107,7 +107,7 @@ jobs:
     name: Boot emulator, launch app, screenshot
     needs: build-apk
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     # contents: write is only exercised by the opt-in artifact-publish step.
     permissions:
       contents: write
@@ -215,7 +215,7 @@ jobs:
       # hierarchy; results land in coverage-report.txt. If the emulator dies,
       # the log tail lands in progress.txt and this step fails with evidence.
       - name: Create AVD, boot emulator, install, launch, expanded screenshots
-        timeout-minutes: 30
+        timeout-minutes: 40
         run: |
           set -uo pipefail
           # GitHub's default `bash -e` must NOT leak in: with pipefail, a
@@ -443,19 +443,32 @@ jobs:
             return 1
           }
           drawer_tap() {
-            local kind="$1" needle="$2" c=""
+            local needle="$1" c="" bc=""
             dump_ui ui/_tmp.xml || return 1
+            # Exit DocumentsUI search mode first: in search the top-left
+            # button is Back (no drawer) and roots are unreachable
+            # (run 52068346598 was trapped in Recent-scoped search).
+            c=$(bounds_center ui/_tmp.xml desc "Clear query" || true)
+            if [ -n "$c" ]; then
+              bc=$(bounds_center ui/_tmp.xml desc "Back" || true)
+              if [ -n "$bc" ]; then
+                tap_center $bc
+                sleep 2
+                dump_ui ui/_tmp.xml || return 1
+              fi
+            fi
             c=$(bounds_center ui/_tmp.xml desc "Show roots" || true)
             if [ -n "$c" ]; then
               tap_center $c
               sleep 2
               dump_ui ui/_tmp.xml || return 1
             fi
-            c=$(bounds_center ui/_tmp.xml "$kind" "$needle" || true)
+            c=$(bounds_center ui/_tmp.xml text "$needle" || true)
+            if [ -z "$c" ]; then c=$(bounds_center ui/_tmp.xml desc "$needle" || true); fi
             [ -n "$c" ] || return 1
             tap_center $c
             sleep 2
-            log "drawer_tap $kind '$needle' -> $c"
+            log "drawer_tap '$needle' -> $c"
           }
           pick_test_video() {
             local slug="$1" strat="" pkg="" coords="" lab=""
@@ -476,33 +489,32 @@ jobs:
               esac
               case "$strat" in
                 2)
-                  log "picker[$slug]: strategy 2 - DocumentsUI search for cutline-test"
+                  log "picker[$slug]: strategy 2 - drawer -> Downloads folder"
+                  drawer_tap "Downloads" || log "picker[$slug]: Downloads root not tapped"
+                  ;;
+                3)
+                  log "picker[$slug]: strategy 3 - drawer -> Videos category"
+                  drawer_tap "Videos" || log "picker[$slug]: Videos root not tapped"
+                  ;;
+                4)
+                  log "picker[$slug]: strategy 4 - drawer -> internal storage -> Movies folder"
+                  for lab in "Internal storage" "Pixel 4" "Device storage" "sdcard"; do
+                    if drawer_tap "$lab"; then log "picker[$slug]: opened storage root '$lab'"; break; fi
+                  done
+                  sleep 1
+                  if dump_ui ui/_tmp.xml; then
+                    if coords=$(bounds_center ui/_tmp.xml text "Movies"); then tap_center $coords; sleep 2; fi
+                  fi
+                  ;;
+                5)
+                  log "picker[$slug]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)"
                   if coords=$(bounds_center ui/_tmp.xml desc "Search"); then tap_center $coords; sleep 2; fi
                   adb shell input text "cutline-test" >/dev/null 2>&1 || true
                   sleep 3
                   adb shell input keyevent 4 >/dev/null 2>&1 || true
                   sleep 2
                   shot "picker-$slug-search" || true
-                  ;;
-                3)
-                  log "picker[$slug]: strategy 3 - drawer -> Downloads folder"
-                  drawer_tap text "Downloads" || log "picker[$slug]: Downloads root not tapped"
-                  ;;
-                4)
-                  log "picker[$slug]: strategy 4 - drawer -> Videos category"
-                  if drawer_tap text "Videos"; then :;
-                  elif drawer_tap desc "Videos"; then :;
-                  else log "picker[$slug]: Videos root not tapped"; fi
-                  ;;
-                5)
-                  log "picker[$slug]: strategy 5 - drawer -> internal storage -> Movies folder"
-                  for lab in "Internal storage" "Pixel 4" "Device storage" "sdcard"; do
-                    if drawer_tap text "$lab"; then log "picker[$slug]: opened storage root '$lab'"; break; fi
-                  done
-                  sleep 1
-                  if dump_ui ui/_tmp.xml; then
-                    if coords=$(bounds_center ui/_tmp.xml text "Movies"); then tap_center $coords; sleep 2; fi
-                  fi
+                  dump_ui "ui-picker-$slug-search.xml" || true
                   ;;
                 6)
                   log "picker[$slug]: strategy 6 - list-view toggle, then filename"
