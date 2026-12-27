@@ -416,7 +416,7 @@ jobs:
             dump_ui ui/_tmp.xml || return 1
             pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
             case "$pkg" in
-              *com.android.documentsui*) : ;;
+              *documentsui*|*media.module*|*photopicker*) : ;;
               *) log "picker_tap_item: not in DocumentsUI (pkg=$pkg), refusing to tap"; return 1 ;;
             esac
             points=$(python3 - <<'PYEOF'
@@ -439,6 +439,12 @@ jobs:
               if 'cutline-test' in (node.get('text') or ''):
                   target = node
                   break
+          if target is None:
+              for node in root.iter():
+                  d = node.get('content-desc') or ''
+                  if 'cutline-test' in d or d.startswith('Video taken'):
+                      target = node
+                      break
           points = []
           if target is not None:
               item = target
@@ -549,6 +555,8 @@ jobs:
                   fi
                   log "picker: candidate $tries reached app without pick evidence yet"
                   ;;
+                *media.module*|*photopicker*)
+                  : ;; # stay in picker; next candidate may tap
                 *com.android.documentsui*)
                   if ! grep -qF 'content-desc="Show roots"' ui/_tmp.xml 2>/dev/null; then
                     log "picker: candidate $tries opened preview (no Show roots), backing to grid"
@@ -730,7 +738,7 @@ jobs:
               while [ "$attempt" -lt 4 ]; do
                 attempt=$((attempt + 1))
                 dump_ui ui/_tmp.xml || { sleep 1; continue; }
-                if grep -qE "documentsui|photopicker" ui/_tmp.xml 2>/dev/null; then
+                if grep -qE "documentsui|photopicker|media.module" ui/_tmp.xml 2>/dev/null; then
                   log "diag: picker already open (attempt $attempt)"
                   return 0
                 fi
@@ -738,7 +746,7 @@ jobs:
                   tap_center $coords
                   sleep 3
                   dump_ui ui/_tmp.xml || true
-                  if grep -qE "documentsui|photopicker" ui/_tmp.xml 2>/dev/null; then
+                  if grep -qE "documentsui|photopicker|media.module" ui/_tmp.xml 2>/dev/null; then
                     log "diag: in-app picker open (attempt $attempt)"
                     return 0
                   fi
@@ -946,7 +954,10 @@ jobs:
               if open_picker_inapp; then
                 diag_dump "e10-picker-open"
                 dump_ui ui/_tmp.xml || true
-                e10c=$(bounds_center ui/_tmp.xml desc "cutline-test" || true)
+                e10hit=$(grep -o 'content-desc="Video taken[^"]*"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+                e10c=""
+                if [ -n "$e10hit" ]; then e10c=$(echo "$e10hit" | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/'); fi
+                if [ -z "$e10c" ]; then e10c=$(bounds_center ui/_tmp.xml desc "cutline-test" || true); fi
                 if [ -z "$e10c" ]; then e10c=$(bounds_center ui/_tmp.xml text "cutline-test" || true); fi
                 echo "E10 item coords=$e10c" >> diag-report.txt
                 if [ -n "$e10c" ]; then tap_center $e10c; log "diag: E10 tapped picker item $e10c"; fi
@@ -1402,7 +1413,7 @@ jobs:
             echo ""
             echo "- run_id: $GITHUB_RUN_ID"
             echo "- date_utc: $(date -u)"
-            echo "- emulator: Android 11 (API ${API_LEVEL}), x86_64, pixel_4, KVM accelerated"
+            echo "- emulator: Android (API ${API_LEVEL}), x86_64, pixel_4, KVM accelerated"
             echo "- app: com.cutline.app debug APK (built from emulator-smoke-poc)"
             echo "- seed_video: cutline-test.mp4 (5s 320x240 via ffmpeg if present, else screenrecord); mediaquery_matches=$(grep -c 'cutline-test' seed-mediaquery.txt 2>/dev/null || echo 0)"
             echo ""
