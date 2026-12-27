@@ -42,6 +42,10 @@ on:
         description: 'Diag mode: run picker tap diagnostics only, then exit early (evidence diag-* in expanded/run-<id>/).'
         type: boolean
         default: false
+      functional:
+        description: 'Phase 2 Stage A: functional export tests with ffprobe verification for 7 tools.'
+        type: boolean
+        default: false
   push:
     branches: [emulator-smoke-poc]
     paths:
@@ -219,9 +223,10 @@ jobs:
       # hierarchy; results land in coverage-report.txt. If the emulator dies,
       # the log tail lands in progress.txt and this step fails with evidence.
       - name: Create AVD, boot emulator, install, launch, expanded screenshots
-        timeout-minutes: 40
+        timeout-minutes: 60
         env:
           PICKER_DIAG: ${{ inputs.picker-diag }}
+          FUNC_TEST: ${{ inputs.functional }}
         run: |
           set -uo pipefail
           # GitHub's default `bash -e` must NOT leak in: with pipefail, a
@@ -970,6 +975,322 @@ jobs:
             rm -f diag-logcat-raw.txt
             log "=== PICKER DIAG END ==="
           }
+          # ---------- Phase 2 functional export tests (Stage A) ----------
+                    FUNC_INPUT_HASH=""
+                    FUNC_INPUT_SIZE=0
+                    FUNC_SEED_OK=0
+                    func_note() { echo "[$1] $2" >> func-report.txt; log "func[$1]: $2"; }
+                    func_probe() {
+                      ffprobe -v error -show_format -show_streams -of json "$1" 2>/dev/null | python3 -c "
+          import json,sys
+          try:
+              d=json.load(sys.stdin)
+          except Exception:
+              print('PROBE_OK=0'); raise SystemExit
+          f=d.get('format',{})
+          print('PROBE_OK=1')
+          print('FORMAT='+str(f.get('format_name','')))
+          try: print('DURATION=%.3f' % float(f.get('duration',0)))
+          except Exception: print('DURATION=0')
+          print('SIZE='+str(f.get('size',0) or 0))
+          for s in d.get('streams',[]):
+              ct=s.get('codec_type','')
+              if ct=='video':
+                  print('VCODEC='+str(s.get('codec_name','')))
+                  print('VWH=%sx%s' % (s.get('width',0), s.get('height',0)))
+                  print('NBFRAMES='+str(s.get('nb_frames','')))
+              elif ct=='audio':
+                  print('ACODEC='+str(s.get('codec_name','')))
+          "
+                    }
+                    func_remember_input() {
+                      local sp=""
+                      FUNC_INPUT_HASH=$(adb shell "sha256sum /sdcard/Movies/cutline-test.mp4 2>/dev/null" </dev/null 2>/dev/null | awk '{print $1}')
+                      FUNC_INPUT_SIZE=$(stat -c%s cutline-test.mp4 2>/dev/null || echo 0)
+                      export FUNC_INPUT_SIZE
+                      sp=$(func_probe cutline-test.mp4 2>/dev/null || true)
+                      if printf '%s' "$sp" | grep -q "VWH=320x240" && printf '%s' "$sp" | grep -q "ACODEC="; then FUNC_SEED_OK=1; fi
+                      func_note init "input sha256=${FUNC_INPUT_HASH:-none} size=$FUNC_INPUT_SIZE seed_ok=$FUNC_SEED_OK ffprobe=$(command -v ffprobe >/dev/null 2>&1 && echo yes || echo MISSING)"
+                    }
+                    func_input_unchanged() {
+                      local now=""
+                      now=$(adb shell "sha256sum /sdcard/Movies/cutline-test.mp4 2>/dev/null" </dev/null 2>/dev/null | awk '{print $1}')
+                      [ -n "$FUNC_INPUT_HASH" ] && [ "$now" = "$FUNC_INPUT_HASH" ]
+                    }
+                    bounds_contains() {
+                      python3 - "$1" "$2" "${3:-}" <<'PYEOF'
+          import re, sys
+          xml = open(sys.argv[1]).read()
+          needle = sys.argv[2]
+          enabled_only = len(sys.argv) > 3 and sys.argv[3] == "enabled"
+          best = None
+          for m in re.finditer(r'<node[^>]*>', xml):
+              tag = m.group(0)
+              tm = re.search(r'text="([^"]*)"', tag)
+              if not tm or needle not in tm.group(1):
+                  continue
+              if enabled_only and 'enabled="true"' not in tag:
+                  continue
+              bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+              if not bm:
+                  continue
+              x1, y1, x2, y2 = map(int, bm.groups())
+              area = (x2 - x1) * (y2 - y1)
+              if best is None or area < best[0]:
+                  best = (area, '%d %d %d %d' % (x1, y1, x2, y2))
+          if best:
+              print(best[1])
+          PYEOF
+                    }
+                    tap_text_contains() {
+                      local needle="$1" enabled_only="${2:-}" c=""
+                      dump_ui ui/_tmp.xml || return 1
+                      c=$(bounds_contains ui/_tmp.xml "$needle" "$enabled_only" || true)
+                      [ -n "$c" ] || return 1
+                      tap_center $c
+                      log "func: tapped text-containing '$needle' coords=$c"
+                      return 0
+                    }
+                    func_wait_enabled() {
+                      local needle="$1" mode="$2" timeout="${3:-30}" waited=0 c=""
+                      while [ "$waited" -lt "$timeout" ]; do
+                        dump_ui ui/_tmp.xml || { sleep 2; waited=$((waited + 2)); continue; }
+                        if [ "$mode" = "contains" ]; then
+                          c=$(bounds_contains ui/_tmp.xml "$needle" "enabled" || true)
+                        else
+                          if grep -o "<node[^>]*text=\"$needle\"[^>]*enabled=\"true\"" ui/_tmp.xml 2>/dev/null | head -1 | grep -q .; then c="ok"; fi
+                        fi
+                        [ -n "$c" ] && return 0
+                        sleep 3; waited=$((waited + 3))
+                      done
+                      return 1
+                    }
+                    func_allow_notif() {
+                      local i c=""
+                      for i in 1 2 3; do
+                        dump_ui ui/_tmp.xml || continue
+                        if grep -qi "send you notifications" ui/_tmp.xml 2>/dev/null; then
+                          c=$(bounds_center ui/_tmp.xml text "Allow" || true)
+                          if [ -n "$c" ]; then tap_center $c; log "func: tapped Allow (notification permission)"; sleep 2; return 0; fi
+                        fi
+                        sleep 1
+                      done
+                      return 1
+                    }
+                    func_wait_success() {
+                      local timeout="${1:-180}" waited=0
+                      while [ "$waited" -lt "$timeout" ]; do
+                        dump_ui ui/_tmp.xml || { sleep 3; waited=$((waited + 3)); continue; }
+                        if grep -qF 'text="Done"' ui/_tmp.xml 2>/dev/null || grep -qF 'Saved to' ui/_tmp.xml 2>/dev/null; then
+                          return 0
+                        fi
+                        if [ "$waited" -ge 9 ] && grep -qiE 'text="[^"]*failed' ui/_tmp.xml 2>/dev/null; then
+                          return 1
+                        fi
+                        sleep 3; waited=$((waited + 3))
+                      done
+                      return 2
+                    }
+                    func_snapshot() {
+                      adb shell "find /sdcard/Movies/Cutline /sdcard/Music/Cutline /sdcard/Pictures/Cutline -type f 2>/dev/null" </dev/null 2>/dev/null | sort > "$1" || true
+                      [ -f "$1" ] || : > "$1"
+                    }
+                    func_verify() {
+                      python3 - "$1" "$2" <<'PYEOF'
+          import os, sys
+          slug = sys.argv[1]
+          nfiles = int(sys.argv[2])
+          insize = int(os.environ.get('FUNC_INPUT_SIZE', '0') or 0)
+          txt = open('func-probe-%s.txt' % slug).read()
+          files = []
+          cur = None
+          for line in txt.splitlines():
+              if line.startswith('FILE '):
+                  cur = {'path': line[5:]}
+                  files.append(cur)
+              elif cur is not None and '=' in line:
+                  k, v = line.split('=', 1)
+                  cur[k] = v
+          def dur(f):
+              try: return float(f.get('DURATION', '0'))
+              except Exception: return 0.0
+          def approx(a, b, tol): return abs(a - b) <= tol
+          ok, why = 'PASS', ''
+          f = files[0] if files else {}
+          if slug == 'compressor':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif f.get('VCODEC') != 'h264': ok, why = 'FAIL', 'video codec=%s' % f.get('VCODEC')
+              elif f.get('VWH') != '320x240': ok, why = 'FAIL', 'dims=%s' % f.get('VWH')
+              elif not approx(dur(f), 5.0, 0.6): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
+              elif insize and int(f.get('SIZE', '0') or 0) >= insize * 0.8: ok, why = 'FAIL', 'output not smaller than input (size=%s input=%s)' % (f.get('SIZE'), insize)
+              else: why = ' h264 320x240 dur=%.2f size=%s' % (dur(f), f.get('SIZE'))
+          elif slug == 'speed':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif f.get('VCODEC') != 'h264': ok, why = 'FAIL', 'video codec=%s' % f.get('VCODEC')
+              elif f.get('VWH') != '320x240': ok, why = 'FAIL', 'dims=%s' % f.get('VWH')
+              elif not approx(dur(f), 2.5, 0.6): ok, why = 'FAIL', 'duration=%.2f expected ~2.5' % dur(f)
+              else: why = ' h264 320x240 dur=%.2f' % dur(f)
+          elif slug == 'gif':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif 'gif' not in (f.get('FORMAT') or ''): ok, why = 'FAIL', 'format=%s' % f.get('FORMAT')
+              elif not (f.get('VWH') or '').startswith('320x'): ok, why = 'FAIL', 'dims=%s' % f.get('VWH')
+              elif not approx(dur(f), 5.0, 1.5): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
+              else: why = ' gif dims=%s dur=%.2f nb_frames=%s' % (f.get('VWH'), dur(f), f.get('NBFRAMES'))
+          elif slug == 'audio':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif not f.get('ACODEC'): ok, why = 'FAIL', 'no audio stream'
+              elif f.get('VCODEC'): ok, why = 'FAIL', 'unexpected video stream %s' % f.get('VCODEC')
+              elif not approx(dur(f), 5.0, 0.6): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
+              else: why = ' audio-only %s dur=%.2f' % (f.get('ACODEC'), dur(f))
+          elif slug == 'images':
+              if nfiles != 10: ok, why = 'FAIL', 'expected 10 images got %d' % nfiles
+              else:
+                  bad = [x for x in files if x.get('PROBE_OK') != '1' or x.get('VWH') != '320x240']
+                  if bad: ok, why = 'FAIL', '%d/%d images invalid or wrong dims' % (len(bad), len(files))
+                  else: why = ' 10 images 320x240 valid'
+          elif slug == 'rotate':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif f.get('VWH') != '240x320': ok, why = 'FAIL', 'dims=%s expected 240x320' % f.get('VWH')
+              elif not approx(dur(f), 5.0, 0.6): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
+              else: why = ' dims 240x320 dur=%.2f' % dur(f)
+          elif slug == 'crop':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif f.get('VWH') != '240x240': ok, why = 'FAIL', 'dims=%s expected 240x240' % f.get('VWH')
+              elif not approx(dur(f), 5.0, 0.6): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
+              else: why = ' dims 240x240 dur=%.2f' % dur(f)
+          else:
+              ok, why = 'BLOCKED', 'no verifier for slug'
+          print(ok + ':' + why)
+          PYEOF
+                    }
+                    run_func_tool() {
+                      local slug="$1" verdict="" why="" started=0 elapsed=0 rc=0
+                      local before="func-before-$slug.txt" after="func-after-$slug.txt" newlist="" nfiles=0
+                      local setup_ok=1 cta_kind="exact" cta_text="" f="" localf="" c=""
+                      echo "=== func-$slug start $(date -u +%H:%M:%S) ===" >> func-report.txt
+                      if ! command -v ffprobe >/dev/null 2>&1; then
+                        record "func-$slug | BLOCKED | ffprobe unavailable on runner"
+                        func_note "$slug" "BLOCKED ffprobe missing"
+                        mark_tool_fail
+                        return 0
+                      fi
+                      if [ "$FUNC_SEED_OK" != "1" ]; then
+                        record "func-$slug | BLOCKED | seed fixture is not the ffmpeg testsrc2+aac seed (screenrecord fallback?)"
+                        func_note "$slug" "BLOCKED seed fixture unsuitable"
+                        mark_tool_fail
+                        return 0
+                      fi
+                      case "$slug" in
+                        compressor)
+                          tap_current text "Small" || setup_ok=0
+                          cta_text="Compress" ;;
+                        speed)
+                          tap_text_contains "2×" || setup_ok=0
+                          cta_text="Change speed" ;;
+                        gif)
+                          cta_text="Make GIF" ;;
+                        audio)
+                          cta_text="Extract audio" ;;
+                        images)
+                          tap_current text "Equal Count" || setup_ok=0
+                          cta_kind="contains"; cta_text="Extract 10 photos" ;;
+                        rotate)
+                          tap_current text "90°" || setup_ok=0
+                          cta_text="Save corrected copy" ;;
+                        crop)
+                          tap_current text "1:1" || setup_ok=0
+                          cta_text="Save cropped copy" ;;
+                        *)
+                          record "func-$slug | NOT TESTED | slug not in stage A set (interactive/variant tools are stage B)"
+                          func_note "$slug" "NOT TESTED stage-B slug"
+                          return 0 ;;
+                      esac
+                      if [ "$setup_ok" != "1" ]; then
+                        record "func-$slug | BLOCKED | setup control not found/tappable"
+                        func_note "$slug" "BLOCKED setup control missing"
+                        mark_tool_fail
+                        return 0
+                      fi
+                      sleep 1
+                      shot "func-$slug-before" || true
+                      func_snapshot "$before"
+                      if ! func_wait_enabled "$cta_text" "$cta_kind" 30; then
+                        record "func-$slug | BLOCKED | CTA '$cta_text' not enabled within 30s"
+                        func_note "$slug" "BLOCKED CTA not enabled"
+                        mark_tool_fail
+                        return 0
+                      fi
+                      started=$(date +%s)
+                      if [ "$cta_kind" = "contains" ]; then
+                        tap_text_contains "$cta_text" "enabled" || { record "func-$slug | BLOCKED | CTA tap failed"; mark_tool_fail; return 0; }
+                      else
+                        tap_current text "$cta_text" || { record "func-$slug | BLOCKED | CTA tap failed"; mark_tool_fail; return 0; }
+                      fi
+                      func_allow_notif || true
+                      rc=0; func_wait_success 180 || rc=$?
+                      elapsed=$(( $(date +%s) - started ))
+                      func_note "$slug" "export wait rc=$rc elapsed=${elapsed}s"
+                      shot "func-$slug-after" || true
+                      dump_ui "ui-func-$slug-after.xml" || true
+                      if dump_ui ui/_tmp.xml; then
+                        if c=$(bounds_center ui/_tmp.xml text "Done"); then tap_center $c; sleep 2; fi
+                      fi
+                      if [ "$rc" != "0" ]; then
+                        if [ "$rc" = "1" ]; then why="failure marker appeared on screen"; else why="no success marker within 180s"; fi
+                        record "func-$slug | FAIL | export did not succeed: $why (elapsed=${elapsed}s, see shot-func-$slug-after.png)"
+                        func_note "$slug" "FAIL $why"
+                        mark_tool_fail
+                        return 0
+                      fi
+                      sleep 2
+                      func_snapshot "$after"
+                      newlist=$(comm -13 "$before" "$after" 2>/dev/null || true)
+                      nfiles=$(printf '%s' "$newlist" | grep -c . || true)
+                      func_note "$slug" "new output files: $nfiles"
+                      printf '%s\n' "$newlist" | while IFS= read -r f; do [ -n "$f" ] && func_note "$slug" "OUT $f"; done
+                      if [ "$nfiles" -lt 1 ]; then
+                        record "func-$slug | FAIL | success UI shown but no new output file in Movies/Music/Pictures Cutline folders"
+                        func_note "$slug" "FAIL no new output file"
+                        mark_tool_fail
+                        rm -f "$before" "$after"
+                        return 0
+                      fi
+                      : > "func-probe-$slug.txt"
+                      printf '%s\n' "$newlist" | while IFS= read -r f; do
+                        [ -n "$f" ] || continue
+                        localf="func-out-$slug-$(basename "$f")"
+                        if adb pull "$f" "$localf" </dev/null >/dev/null 2>&1; then
+                          ffprobe -v error -show_format -show_streams -of json "$localf" > "$localf.probe.json" 2>/dev/null || true
+                          { echo "FILE $f"; func_probe "$localf"; } >> "func-probe-$slug.txt"
+                          func_note "$slug" "pulled $(basename "$f") size=$(stat -c%s "$localf" 2>/dev/null || echo 0)"
+                        else
+                          func_note "$slug" "PULL FAIL $f"
+                          echo "FILE $f" >> "func-probe-$slug.txt"
+                          echo "PROBE_OK=0" >> "func-probe-$slug.txt"
+                        fi
+                      done
+                      cat "func-probe-$slug.txt" >> func-report.txt 2>/dev/null || true
+                      verdict=$(func_verify "$slug" "$nfiles" || true)
+                      if ! func_input_unchanged; then
+                        verdict="FAIL:input-changed"
+                        func_note "$slug" "FAIL input file changed during export"
+                      fi
+                      case "$verdict" in
+                        PASS*)
+                          record "func-$slug | PASS |${verdict#PASS:} elapsed=${elapsed}s files=$nfiles input_unchanged=1 (see func-report.txt)"
+                          ;;
+                        BLOCKED*)
+                          record "func-$slug | BLOCKED | ${verdict#BLOCKED:}"
+                          mark_tool_fail
+                          ;;
+                        *)
+                          record "func-$slug | FAIL | ${verdict#FAIL:} elapsed=${elapsed}s files=$nfiles (see func-report.txt)"
+                          mark_tool_fail
+                          ;;
+                      esac
+                      rm -f "$before" "$after"
+                      return 0
+                    }
           visit_tool() {
             local slug="$1" needle="$2" marker="$3" title="$4"
             VISIT_EXTRA=0
@@ -1031,7 +1352,7 @@ jobs:
               *com.cutline.app*) : ;;
               *) md_tool="NOT_IN_APP" ;;
             esac
-            local title_ok=0 exp_title=""
+            local title_ok=0 landed_ok=0 exp_title=""
             case "$slug" in
               compressor|compressor-whatsapp) exp_title="Compressor" ;;
               splitter) exp_title="Splitter" ;;
@@ -1046,13 +1367,20 @@ jobs:
             esac
             if [ -n "$exp_title" ] && grep -qF "text=\"$exp_title\"" "ui-tool-$slug.xml" 2>/dev/null; then title_ok=1; fi
             if [ "$nodes" -ge 8 ] && [ -n "$md_tool" ] && [ "$md_tool" != "NOT_IN_APP" ] && [ "$md_tool" != "$md_prev" ] && [ "$marker_ok" = "1" ] && ! is_home_dump "ui-tool-$slug.xml"; then
-              record "tool-$slug | PASS | marker_ok=1 title_ok=$title_ok title='$title' nodes=$nodes landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
+              landed_ok=1; record "tool-$slug | PASS | marker_ok=1 title_ok=$title_ok title='$title' nodes=$nodes landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
             elif [ "$nodes" -ge 8 ] && [ -n "$md_tool" ] && [ "$md_tool" != "NOT_IN_APP" ] && [ "$md_tool" != "$md_prev" ] && [ "$title_ok" = "1" ] && ! is_home_dump "ui-tool-$slug.xml"; then
-              record "tool-$slug | PASS | title_ok=1 marker_ok=$marker_ok title='$title' nodes=$nodes landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
+              landed_ok=1; record "tool-$slug | PASS | title_ok=1 marker_ok=$marker_ok title='$title' nodes=$nodes landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
             else
               record "tool-$slug | FAIL-RENDER | nodes=$nodes marker_ok=$marker_ok title_ok=$title_ok exp_title='$exp_title' md_tool=$md_tool md_prev=$md_prev pkg=$pkg"
               record_fail "tool-$slug structural render check failed"
               mark_tool_fail
+            fi
+            if [ "${FUNC_TEST:-}" = "true" ]; then
+              if [ "$landed_ok" = "1" ]; then
+                run_func_tool "$slug"
+              else
+                record "func-$slug | BLOCKED | tool screen render check failed (export not attempted)"
+              fi
             fi
             back_step
             dump_ui ui/_tmp.xml || true
@@ -1147,7 +1475,7 @@ jobs:
             if command -v ffmpeg >/dev/null 2>&1; then log "ffmpeg ready: $(ffmpeg -version 2>/dev/null | head -1)"; else log "ffmpeg install unavailable; screenrecord fallback seed will be used (no audio track)"; fi
           fi
           if command -v ffmpeg >/dev/null 2>&1; then
-            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
+            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -g 15 -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
               SEED_OK=1
               log "seed generated via ffmpeg ($(stat -c%s cutline-test.mp4) bytes)"
             else
@@ -1284,6 +1612,11 @@ jobs:
           fi
           check_alive core-screens || true
 
+          if [ "${FUNC_TEST:-}" = "true" ]; then
+            : > func-report.txt
+            func_remember_input
+            log "== Phase 2 functional Stage A enabled =="
+          fi
           log "== expanded coverage: 10 tool screens via seeded picker video =="
           visit_tool compressor "Compressor" "Quality" "Compressor"
           visit_tool splitter "Splitter" "Split by marks" "Splitter"
@@ -1460,10 +1793,10 @@ jobs:
           # Move volatile run files OUT of the workspace first: switching to
           # the artifacts branch would otherwise collide with tracked files
           # of the same name from previous runs (home.png etc. at branch root).
-          for f in shot-*.png ui-*.xml; do
+          for f in shot-*.png ui-*.xml func-out-* func-probe-*.txt; do
             [ -e "$f" ] && mv -f "$f" "$STAGE"/ || true
           done
-          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log ffmpeg-apt.log cutline-log.txt diag-report.txt diag-logcat.txt analyze_pngs.py; do
+          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log ffmpeg-apt.log cutline-log.txt diag-report.txt diag-logcat.txt func-report.txt analyze_pngs.py; do
             if [ -e "$f" ]; then mv -f "$f" "$STAGE"/ || true; fi
           done
           tail_to_stage() {
