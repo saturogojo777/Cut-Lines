@@ -862,6 +862,79 @@ jobs:
             else
               echo "E4 FAIL could not reopen in-app picker" >> diag-report.txt
             fi
+            echo "--- E7 standalone OPEN_DOCUMENT keyboard: DPAD_DOWN x6 then ENTER ---" >> diag-report.txt
+              adb shell input keyevent 3 >/dev/null 2>&1 || true
+              sleep 2
+              adb shell "am start -a android.intent.action.OPEN_DOCUMENT -t video/* -c android.intent.category.OPENABLE" >/dev/null 2>&1 || true
+              sleep 3
+              goto_downloads_list
+              for ki in 1 2 3 4 5 6; do adb shell input keyevent 20 </dev/null >/dev/null 2>&1 || true; sleep 0.4; done
+              dump_ui ui-diag-e7-focus.xml || true
+              echo "E7 focused node:" >> diag-report.txt
+              grep -o '<node[^>]*focused="true"[^>]*>' ui-diag-e7-focus.xml 2>/dev/null | head -1 >> diag-report.txt || true
+              adb shell input keyevent 66 </dev/null >/dev/null 2>&1 || true
+              sleep 2
+              diag_dump "e7-keyboard-enter"
+              if grep -q "com.android.documentsui" ui-diag-e7-keyboard-enter.xml 2>/dev/null; then
+                adb shell input keyevent 23 </dev/null >/dev/null 2>&1 || true
+                sleep 2
+                diag_dump "e7-keyboard-center"
+              fi
+              echo "--- E8 standalone OPEN_DOCUMENT raw evdev sendevent tap on thumbnail ---" >> diag-report.txt
+              adb shell input keyevent 3 >/dev/null 2>&1 || true
+              sleep 2
+              adb shell "am start -a android.intent.action.OPEN_DOCUMENT -t video/* -c android.intent.category.OPENABLE" >/dev/null 2>&1 || true
+              sleep 3
+              goto_downloads_list
+              thumb=$(thumb_point || true)
+              echo "E8 thumb_point=$thumb" >> diag-report.txt
+              adb shell getevent -lp > diag-getevent.txt 2>/dev/null || true
+              set -- $(adb shell getevent -lp 2>/dev/null | awk '/^add device/ {dev=$NF; next} /ABS_MT_POSITION_X/ {split($0,a,"max "); split(a[2],b,","); xmax=b[1]; xdev=dev} /ABS_MT_POSITION_Y/ {split($0,a,"max "); split(a[2],b,","); ymax=b[1]; ydev=dev} END {print xdev, xmax, ymax}')
+              DEV="${1:-}"; XMAX="${2:-}"; YMAX="${3:-}"
+              echo "E8 dev=$DEV xmax=$XMAX ymax=$YMAX" >> diag-report.txt
+              if [ -n "$DEV" ] && [ -n "$thumb" ]; then
+                set -- $thumb
+                SX=$(( $1 * XMAX / 1079 ))
+                SY=$(( $2 * YMAX / 2279 ))
+                echo "E8 scaled=$SX,$SY power=${POWER:-} " >> diag-report.txt
+                adb shell sendevent "$DEV" 3 57 100 </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 3 53 "$SX" </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 3 54 "$SY" </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 3 48 10 </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 1 330 1 </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 0 0 0 </dev/null >/dev/null 2>&1 || true
+                sleep 0.2
+                adb shell sendevent "$DEV" 3 57 -1 </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 1 330 0 </dev/null >/dev/null 2>&1 || true
+                adb shell sendevent "$DEV" 0 0 0 </dev/null >/dev/null 2>&1 || true
+                log "diag: E8 sendevent tap dev=$DEV at $SX,$SY"
+              else
+                echo "E8 SKIP no dev/thumb" >> diag-report.txt
+              fi
+              diag_dump "e8-sendevent"
+              echo "--- E9 standalone OPEN_DOCUMENT cmd input + input -d 0 taps ---" >> diag-report.txt
+              adb shell input keyevent 3 >/dev/null 2>&1 || true
+              sleep 2
+              adb shell "am start -a android.intent.action.OPEN_DOCUMENT -t video/* -c android.intent.category.OPENABLE" >/dev/null 2>&1 || true
+              sleep 3
+              goto_downloads_list
+              thumb=$(thumb_point || true)
+              echo "E9 thumb_point=$thumb" >> diag-report.txt
+              if [ -n "$thumb" ]; then
+                set -- $thumb
+                adb shell cmd input touchscreen tap "$1" "$2" </dev/null > diag-cmdinput-out.txt 2>&1; echo "E9 cmd-input exit=$?" >> diag-report.txt
+                log "diag: E9 cmd input tap $thumb"
+              fi
+              diag_dump "e9-cmdinput"
+              if grep -q "com.android.documentsui" ui-diag-e9-cmdinput.xml 2>/dev/null; then
+                thumb=$(thumb_point || true)
+                if [ -n "$thumb" ]; then
+                  set -- $thumb
+                  adb shell input -d 0 tap "$1" "$2" </dev/null >/dev/null 2>&1 || true
+                  log "diag: E9b input -d 0 tap $thumb"
+                fi
+                diag_dump "e9b-input-d0"
+              fi
             adb shell logcat -d > diag-logcat-raw.txt 2>/dev/null || true
             grep -iE "documentsui|ActivityTaskManager|InputDispatcher|AndroidRuntime|cutline|FATAL" diag-logcat-raw.txt 2>/dev/null | tail -n 6000 > diag-logcat.txt || true
             rm -f diag-logcat-raw.txt
