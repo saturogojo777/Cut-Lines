@@ -207,10 +207,14 @@ jobs:
           } | tee diag.txt
 
       # One single step owns the emulator process: create AVD, launch headless,
-      # poll boot completion (logging emulator.log tail as we go), then run all
-      # adb interaction, then kill the emulator. If the emulator process dies,
+      # poll boot completion (logging emulator.log tail as we go), then run the
+      # EXPANDED visual-coverage navigation: Home -> Projects / Settings ->
+      # (seeded test video via system picker) -> Choose (Step 1) -> each of the
+      # 10 tool settings screens (Step 2) -> BACK checks -> WhatsApp compressor
+      # preset -> app restart. Every screen gets a screenshot + uiautomator
+      # hierarchy; results land in coverage-report.txt. If the emulator dies,
       # the log tail lands in progress.txt and this step fails with evidence.
-      - name: Create AVD, boot emulator, install, launch, screenshot
+      - name: Create AVD, boot emulator, install, launch, expanded screenshots
         timeout-minutes: 30
         run: |
           set -uo pipefail
@@ -222,12 +226,334 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           : > progress.txt
+          : > coverage-report.txt
+          : > back-navigation-report.txt
+          : > failed-navigation-report.txt
+          : > crash-live.txt
+          FAIL_CORE=0
+          FAIL_TOOLS=0
+          CRASH_FLAG=0
+          VISIT_EXTRA=0
+          declare -A SHOT_MD5=()
           log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a progress.txt; }
           fail_with_logs() {
             log "ERROR: $*"
             log "--- emulator.log (last 120 lines) ---"
             tail -n 120 emulator.log 2>/dev/null | tee -a progress.txt || true
             exit 1
+          }
+          record() { echo "$*" | tee -a coverage-report.txt; }
+          record_back() { echo "$*" | tee -a back-navigation-report.txt; }
+          record_fail() { echo "$*" | tee -a failed-navigation-report.txt; }
+          mark_tool_fail() { if [ "${VISIT_EXTRA:-0}" != "1" ]; then FAIL_TOOLS=1; fi; }
+          dump_ui() {
+            adb shell uiautomator dump /sdcard/ui-dump.xml >/dev/null 2>&1 || return 1
+            adb pull /sdcard/ui-dump.xml "$1" >/dev/null 2>&1 || return 1
+            [ -s "$1" ]
+          }
+          bounds_center() {
+            local xml="$1" kind="$2" needle="$3" hits=""
+            if [ "$kind" = "desc" ]; then
+              hits=$(grep -o "content-desc=\"$needle\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$xml" 2>/dev/null | head -1 || true)
+            else
+              hits=$(grep -o "text=\"$needle\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$xml" 2>/dev/null | head -1 || true)
+            fi
+            [ -n "$hits" ] || return 1
+            echo "$hits" | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/'
+          }
+          tap_center() {
+            local cx=$(( ($1 + $3) / 2 )) cy=$(( ($2 + $4) / 2 ))
+            adb shell input tap "$cx" "$cy" >/dev/null 2>&1 || true
+            log "tap $cx,$cy"
+          }
+          tap_current() {
+            local kind="$1" needle="$2" coords=""
+            dump_ui ui/_tmp.xml || return 1
+            coords=$(bounds_center ui/_tmp.xml "$kind" "$needle" || true)
+            [ -n "$coords" ] || return 1
+            tap_center $coords
+            log "tap_current $kind '$needle' -> $coords"
+          }
+          node_count() {
+            local n=0
+            n=$(grep -o '<node ' "$1" 2>/dev/null | wc -l | tr -d ' ')
+            echo "${n:-0}"
+          }
+          shot() {
+            local slug="$1" sz="" md=""
+            adb shell screencap -p /sdcard/shot.png >/dev/null 2>&1 || true
+            adb pull /sdcard/shot.png "shot-$slug.png" >/dev/null 2>&1 || { log "SHOT FAIL $slug"; return 1; }
+            sz=$(stat -c%s "shot-$slug.png" 2>/dev/null || echo 0)
+            md=$(md5sum "shot-$slug.png" 2>/dev/null | cut -d' ' -f1)
+            SHOT_MD5["$slug"]="$md"
+            log "shot $slug: ${sz}B md5=${md:0:8}"
+          }
+          capture() {
+            shot "$1" || true
+            dump_ui "ui-$1.xml" || log "dump fail $1"
+          }
+          wait_marker() {
+            local needle="$1" tries="$2" xmlout="$3" i
+            for i in $(seq 1 "$tries"); do
+              if dump_ui "$xmlout"; then
+                if grep -qF -- "$needle" "$xmlout" 2>/dev/null; then return 0; fi
+              fi
+              sleep 2
+            done
+            return 1
+          }
+          check_alive() {
+            local label="$1" pid=""
+            pid=$(adb shell pidof com.cutline.app 2>/dev/null | tr -d '\r')
+            if [ -z "$pid" ]; then
+              log "ALIVE-CHECK FAIL $label: pidof empty (crash-suspect)"
+              echo "alive-fail $label $(date -u +%H:%M:%S)" >> crash-live.txt
+              CRASH_FLAG=1
+              return 1
+            fi
+            return 0
+          }
+          ensure_home() {
+            local i
+            for i in 1 2 3 4; do
+              if dump_ui ui/_tmp.xml; then
+                if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
+              fi
+              log "ensure_home($i): not on Home, pressing BACK"
+              adb shell input keyevent 4 >/dev/null 2>&1 || true
+              sleep 2
+            done
+            if dump_ui ui/_tmp.xml && grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then return 0; fi
+            return 1
+          }
+          home_to_top() {
+            adb shell input swipe 540 700 540 2000 250 >/dev/null 2>&1 || true
+            sleep 1
+            adb shell input swipe 540 700 540 2000 250 >/dev/null 2>&1 || true
+            sleep 1
+          }
+          tap_home_text() {
+            local needle="$1" attempt="" coords="" cy1="" cy2="" cymid=""
+            home_to_top
+            for attempt in 1 2 3 4; do
+              if dump_ui ui/_tmp.xml; then
+                coords=$(bounds_center ui/_tmp.xml text "$needle" || true)
+                if [ -n "$coords" ]; then
+                  cy1=$(echo "$coords" | cut -d' ' -f2)
+                  cy2=$(echo "$coords" | cut -d' ' -f4)
+                  cymid=$(( (cy1 + cy2) / 2 ))
+                  if [ "$cymid" -le 2300 ]; then
+                    tap_center $coords
+                    log "home tap '$needle' attempt=$attempt cy=$cymid coords=$coords"
+                    return 0
+                  fi
+                  log "home: '$needle' only partially visible (cy=$cymid), scrolling more"
+                fi
+              fi
+              adb shell input swipe 540 1900 540 850 300 >/dev/null 2>&1 || true
+              sleep 1
+            done
+            return 1
+          }
+          picker_tap_item() {
+            local hit="" coords=""
+            dump_ui ui/_tmp.xml || return 1
+            hit=$(grep -oE '(text|content-desc)="[^"]*cutline-test[^"]*"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+            if [ -n "$hit" ]; then
+              coords=$(echo "$hit" | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+              if [ -n "$coords" ]; then
+                tap_center $coords
+                log "picker: tapped cutline-test node coords=$coords"
+                return 0
+              fi
+            fi
+            hit=$(python3 - <<'PYEOF'
+          import re
+          try:
+              xml = open('ui/_tmp.xml').read()
+          except Exception:
+              xml = ''
+          best = ''
+          for m in re.finditer(r'<node[^>]*>', xml):
+              tag = m.group(0)
+              if 'clickable="true"' not in tag:
+                  continue
+              b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+              if not b:
+                  continue
+              x1, y1, x2, y2 = map(int, b.groups())
+              w, h = x2 - x1, y2 - y1
+              if y1 < 170:
+                  continue
+              if w < 150 or h < 120:
+                  continue
+              if w > 760 and h > 760:
+                  continue
+              best = '%d %d %d %d' % (x1, y1, x2, y2)
+              break
+          print(best)
+          PYEOF
+          )
+            if [ -n "$hit" ]; then
+              tap_center $hit
+              log "picker: tapped first media item coords=$hit"
+              return 0
+            fi
+            return 1
+          }
+          pick_test_video() {
+            local slug="$1" strat="" pkg="" coords=""
+            sleep 2
+            for strat in 1 2 3 4; do
+              dump_ui ui/_tmp.xml || { sleep 1; continue; }
+              pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+              case "$pkg" in
+                *com.cutline.app*)
+                  if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then
+                    log "picker[$slug]: picker cancelled (back on Home) before strat $strat"
+                    return 1
+                  fi
+                  log "picker[$slug]: already back in app (strat $strat check)"
+                  return 0
+                  ;;
+              esac
+              case "$strat" in
+                2)
+                  log "picker[$slug]: strategy 2 - nav drawer -> Videos category"
+                  if coords=$(bounds_center ui/_tmp.xml desc "Show roots"); then tap_center $coords; sleep 2; fi
+                  if dump_ui ui/_tmp.xml; then
+                    if coords=$(bounds_center ui/_tmp.xml text "Videos"); then tap_center $coords; sleep 2;
+                    elif coords=$(bounds_center ui/_tmp.xml desc "Videos"); then tap_center $coords; sleep 2; fi
+                  fi
+                  ;;
+                3)
+                  log "picker[$slug]: strategy 3 - nav drawer -> Movies folder"
+                  if coords=$(bounds_center ui/_tmp.xml desc "Show roots"); then tap_center $coords; sleep 2; fi
+                  if dump_ui ui/_tmp.xml; then
+                    if coords=$(bounds_center ui/_tmp.xml text "Movies"); then tap_center $coords; sleep 2; fi
+                  fi
+                  ;;
+                4)
+                  log "picker[$slug]: strategy 4 - list-view toggle if present"
+                  for d in "View as list" "List view"; do
+                    if coords=$(bounds_center ui/_tmp.xml desc "$d"); then tap_center $coords; sleep 2; break; fi
+                  done
+                  ;;
+              esac
+              if picker_tap_item; then
+                log "picker[$slug]: strategy $strat tapped an item"
+              else
+                log "picker[$slug]: strategy $strat found nothing tappable"
+                continue
+              fi
+              sleep 3
+              dump_ui ui/_tmp.xml || true
+              pkg=$(grep -o 'package="[^"]*"' ui/_tmp.xml 2>/dev/null | head -1 || true)
+              case "$pkg" in
+                *com.cutline.app*)
+                  if grep -qF 'Video jobs, the easy way.' ui/_tmp.xml 2>/dev/null; then
+                    log "picker[$slug]: returned to Home (pick cancelled) via strategy $strat"
+                    return 1
+                  fi
+                  log "picker[$slug]: returned to app via strategy $strat"
+                  return 0
+                  ;;
+              esac
+              log "picker[$slug]: still in picker after strategy $strat (pkg=$pkg)"
+              if grep -qF 'cutline-test' ui/_tmp.xml 2>/dev/null; then
+                adb shell input keyevent 4 >/dev/null 2>&1 || true
+                sleep 1
+              fi
+            done
+            return 1
+          }
+          visit_tool() {
+            local slug="$1" needle="$2" marker="$3" title="$4"
+            VISIT_EXTRA=0
+            if [ "${5:-}" = "extra" ]; then VISIT_EXTRA=1; fi
+            log "=== TOOL $title (slug=$slug needle=$needle extra=$VISIT_EXTRA) ==="
+            if ! ensure_home; then
+              record "tool-$slug | FAIL-NAV | could not return Home before visit"
+              record_fail "tool-$slug ensure_home before visit failed"
+              mark_tool_fail
+              return
+            fi
+            check_alive "pre-tool-$slug" || true
+            if ! tap_home_text "$needle"; then
+              record "tool-$slug | FAIL-NAV | home card '$title' not tappable after scrolls"
+              record_fail "tool-$slug home card not found/tappable"
+              mark_tool_fail
+              return
+            fi
+            sleep 3
+            capture "picker-$slug"
+            if ! pick_test_video "$slug"; then
+              record "tool-$slug | FAIL-NAV | system picker did not return the seeded video (see shot-picker-$slug.png)"
+              record_fail "tool-$slug picker flow failed (all strategies)"
+              mark_tool_fail
+              ensure_home || true
+              return
+            fi
+            sleep 2
+            dump_ui ui/_tmp.xml || true
+            local landed_choose=0
+            if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null; then landed_choose=1; fi
+            if [ "$landed_choose" = "1" ]; then
+              sleep 2
+              capture "choose-$slug"
+              if ! tap_current text "Continue"; then
+                log "tool-$slug: Continue button not found on Choose screen"
+              fi
+            else
+              log "tool-$slug: landed directly on tool screen (no Choose step)"
+            fi
+            local marker_ok=0
+            if [ -n "$marker" ]; then
+              if wait_marker "$marker" 6 ui/_tmp.xml; then marker_ok=1; else log "tool-$slug: marker '$marker' not seen in 12s (structural check follows)"; fi
+            fi
+            sleep 1
+            capture "tool-$slug"
+            if ! check_alive "tool-$slug"; then
+              record "tool-$slug | CRASH | app pid missing on tool screen"
+              record_fail "tool-$slug crash-suspect (pidof empty on tool screen)"
+              mark_tool_fail
+              return
+            fi
+            local nodes=0 md_tool="" md_prev="" pkg=""
+            nodes=$(node_count "ui-tool-$slug.xml")
+            md_tool="${SHOT_MD5[tool-$slug]:-}"
+            if [ "$landed_choose" = "1" ]; then md_prev="${SHOT_MD5[choose-$slug]:-}"; else md_prev="${SHOT_MD5[picker-$slug]:-}"; fi
+            pkg=$(grep -o 'package="[^"]*"' "ui-tool-$slug.xml" 2>/dev/null | head -1 || true)
+            case "$pkg" in
+              *com.cutline.app*) : ;;
+              *) md_tool="NOT_IN_APP" ;;
+            esac
+            if [ "$nodes" -ge 8 ] && [ -n "$md_tool" ] && [ "$md_tool" != "NOT_IN_APP" ] && [ "$md_tool" != "$md_prev" ]; then
+              record "tool-$slug | PASS | title='$title' nodes=$nodes marker_ok=$marker_ok landed_choose=$landed_choose shot=shot-tool-$slug.png ui=ui-tool-$slug.xml"
+            else
+              record "tool-$slug | FAIL-RENDER | nodes=$nodes marker_ok=$marker_ok md_tool=$md_tool md_prev=$md_prev pkg=$pkg"
+              record_fail "tool-$slug structural render check failed"
+              mark_tool_fail
+            fi
+            adb shell input keyevent 4 >/dev/null 2>&1 || true
+            sleep 2
+            dump_ui ui/_tmp.xml || true
+            if grep -qF 'text="Choose video"' ui/_tmp.xml 2>/dev/null; then
+              capture "back-choose-$slug"
+              record_back "tool-$slug: BACK tool ($title) -> Choose PASS"
+            else
+              capture "back-choose-$slug"
+              record_back "tool-$slug: BACK tool ($title) -> Choose UNEXPECTED (see shot-back-choose-$slug.png)"
+            fi
+            adb shell input keyevent 4 >/dev/null 2>&1 || true
+            sleep 2
+            if ensure_home; then
+              record_back "tool-$slug: BACK Choose -> Home PASS"
+            else
+              record_back "tool-$slug: BACK Choose -> Home FAIL"
+              record_fail "tool-$slug could not return Home after tool visit"
+              mark_tool_fail
+            fi
           }
 
           log "APK: app-debug.apk ($(stat -c%s app-debug.apk 2>/dev/null || echo MISSING) bytes)"
@@ -295,73 +621,355 @@ jobs:
           adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
           adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
 
+          log "== seed test video (5s, 320x240, with silent-tone audio) =="
+          SEED_OK=0
+          if command -v ffmpeg >/dev/null 2>&1; then
+            if ffmpeg -y -v error -f lavfi -i testsrc2=size=320x240:rate=15:duration=5 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest cutline-test.mp4 2>ffmpeg-seed.log; then
+              SEED_OK=1
+              log "seed generated via ffmpeg ($(stat -c%s cutline-test.mp4) bytes)"
+            else
+              log "ffmpeg seed generation failed (see ffmpeg-seed.log tail in artifacts)"
+              tail -n 20 ffmpeg-seed.log 2>/dev/null | tee -a progress.txt || true
+            fi
+          else
+            log "ffmpeg not on runner; falling back to adb screenrecord seed"
+          fi
+          if [ "$SEED_OK" != "1" ]; then
+            adb shell screenrecord --time-limit 4 /sdcard/Movies/cutline-test.mp4 >/dev/null 2>&1 || true
+            sleep 6
+            adb pull /sdcard/Movies/cutline-test.mp4 cutline-test.mp4 >/dev/null 2>&1 || true
+            if [ -s cutline-test.mp4 ]; then SEED_OK=1; log "seed recorded via screenrecord ($(stat -c%s cutline-test.mp4) bytes)"; fi
+          fi
+          if [ "$SEED_OK" = "1" ] && [ -s cutline-test.mp4 ]; then
+            adb push cutline-test.mp4 /sdcard/Movies/cutline-test.mp4 2>&1 | tee -a progress.txt || true
+          fi
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/cutline-test.mp4 >/dev/null 2>&1 || true
+          sleep 3
+          adb shell content query --uri content://media/external/video/media --projection _display_name > seed-mediaquery.txt 2>&1 || true
+          log "seed mediaquery cutline-test matches: $(grep -c 'cutline-test' seed-mediaquery.txt 2>/dev/null || echo 0) (0 = picker must browse the Movies folder; strategies cover both)"
+          if command -v ffprobe >/dev/null 2>&1 && [ -s cutline-test.mp4 ]; then
+            ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,codec_name,width,height -of default=noprint_wrappers=1 cutline-test.mp4 > seed-probe.txt 2>&1 || true
+            cat seed-probe.txt 2>/dev/null | tee -a progress.txt || true
+          fi
+
+          adb logcat -c >/dev/null 2>&1 || true
           log "== install =="
           adb install -r -t app-debug.apk 2>&1 | tee -a progress.txt
           log "installed packages:"; adb shell pm list packages | grep -i cutline | tee -a progress.txt || true
 
           log "== launch MainActivity =="
-          adb shell am start -n com.cutline.app/.MainActivity 2>&1 | tee -a progress.txt
+          adb shell am start -W -n com.cutline.app/.MainActivity 2>&1 | tee -a progress.txt
           sleep 8
           adb shell wm dismiss-keyguard 2>/dev/null || true
 
-          log "== screenshot: home =="
-          adb shell screencap -p /sdcard/home.png
-          adb pull /sdcard/home.png home.png
-          log "home.png: $(stat -c%s home.png) bytes"
-
-          log "== navigate to Settings (uiautomator) =="
-          sleep 1
-          adb shell uiautomator dump /sdcard/ui.xml || true
-          adb pull /sdcard/ui.xml ui.xml || true
-          SETTINGS_COORDS=$(grep -o 'content-desc="Settings"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui.xml 2>/dev/null | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' || true)
-          if [ -z "${SETTINGS_COORDS:-}" ]; then
-            log "Settings node not found via uiautomator; using corner fallback"
-            SIZE=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | head -1)
-            W=${SIZE%x*}; H=${SIZE#*x}
-            CX=$((W - 70)); CY=70
+          log "== expanded coverage: Home =="
+          capture home
+          if grep -qF 'Video jobs, the easy way.' ui-home.xml 2>/dev/null; then
+            record "home | PASS | marker found nodes=$(node_count ui-home.xml) shot=shot-home.png ui=ui-home.xml"
           else
-            X1=$(echo "$SETTINGS_COORDS" | cut -d' ' -f1); Y1=$(echo "$SETTINGS_COORDS" | cut -d' ' -f2)
-            X2=$(echo "$SETTINGS_COORDS" | cut -d' ' -f3); Y2=$(echo "$SETTINGS_COORDS" | cut -d' ' -f4)
-            CX=$(( (X1 + X2) / 2 )); CY=$(( (Y1 + Y2) / 2 ))
+            record "home | FAIL | home marker missing (see shot-home.png)"
+            record_fail "home marker missing on first launch"
+            FAIL_CORE=1
           fi
-          log "tap Settings at $CX,$CY"
-          adb shell input tap "$CX" "$CY"
-          sleep 4
-          adb shell screencap -p /sdcard/settings.png
-          adb pull /sdcard/settings.png settings.png
-          log "settings.png: $(stat -c%s settings.png) bytes"
+          check_alive home || FAIL_CORE=1
 
-          log "== logcat =="
-          adb logcat -d -t 800 > logcat.txt 2>&1 || true
-          adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception" > cutline-log.txt 2>&1 || true
-          log "logcat.txt lines: $(wc -l < logcat.txt)"
+          log "== expanded coverage: Projects (bottom bar) =="
+          if tap_current text "Projects"; then
+            sleep 2
+            wait_marker "No exports yet" 5 ui/_tmp.xml || log "projects: empty-state marker not seen within 10s (structural check follows)"
+            capture projects
+            if grep -qF 'No exports yet' ui-projects.xml 2>/dev/null || grep -qF 'text="Projects"' ui-projects.xml 2>/dev/null; then
+              record "projects | PASS | bottom-bar entry (fresh install: empty state expected) marker_empty=$(grep -qcF 'No exports yet' ui-projects.xml 2>/dev/null; echo $?) shot=shot-projects.png"
+            else
+              record "projects | FAIL-RENDER | neither empty-state nor Projects title marker"
+              record_fail "projects screen marker missing"
+              FAIL_CORE=1
+            fi
+          else
+            record "projects | FAIL-NAV | bottom-bar Projects label not tappable"
+            record_fail "projects bottom-bar tap failed"
+            FAIL_CORE=1
+          fi
+          adb shell input keyevent 4 >/dev/null 2>&1 || true
+          sleep 2
+          if ensure_home; then
+            record_back "projects: BACK -> Home PASS"
+            capture back-home-projects
+          else
+            record_back "projects: BACK -> Home FAIL"
+            record_fail "projects back-to-home failed"
+            FAIL_CORE=1
+          fi
+          check_alive projects-back || true
+
+          log "== expanded coverage: Settings via header gear =="
+          if tap_current desc "Settings"; then
+            sleep 2
+            wait_marker "Change Folder" 5 ui/_tmp.xml || log "settings-gear: marker not seen within 10s"
+            capture settings
+            if grep -qF 'Change Folder' ui-settings.xml 2>/dev/null; then
+              record "settings-gear | PASS | nodes=$(node_count ui-settings.xml) shot=shot-settings.png"
+            else
+              record "settings-gear | FAIL-RENDER | Change Folder marker missing (see shot-settings.png)"
+              record_fail "settings (gear) marker missing"
+              FAIL_CORE=1
+            fi
+          else
+            record "settings-gear | FAIL-NAV | header gear (content-desc Settings) not tappable"
+            record_fail "settings gear tap failed"
+            FAIL_CORE=1
+          fi
+          adb shell input keyevent 4 >/dev/null 2>&1 || true
+          sleep 2
+          if ensure_home; then
+            record_back "settings-gear: BACK -> Home PASS"
+            capture back-home-settings
+          else
+            record_back "settings-gear: BACK -> Home FAIL"
+            record_fail "settings back-to-home failed"
+            FAIL_CORE=1
+          fi
+
+          log "== expanded coverage: Settings via bottom bar =="
+          if tap_current text "Settings"; then
+            sleep 2
+            capture settings-bottom
+            if grep -qF 'Change Folder' ui-settings-bottom.xml 2>/dev/null; then
+              record "settings-bottombar | PASS | nodes=$(node_count ui-settings-bottom.xml) shot=shot-settings-bottom.png"
+            else
+              record "settings-bottombar | FAIL-RENDER | Change Folder marker missing"
+              record_fail "settings (bottom bar) marker missing"
+              FAIL_CORE=1
+            fi
+          else
+            record "settings-bottombar | FAIL-NAV | bottom-bar Settings label not tappable"
+            record_fail "settings bottom-bar tap failed"
+            FAIL_CORE=1
+          fi
+          adb shell input keyevent 4 >/dev/null 2>&1 || true
+          sleep 2
+          if ensure_home; then
+            record_back "settings-bottombar: BACK -> Home PASS"
+          else
+            record_back "settings-bottombar: BACK -> Home FAIL"
+            record_fail "settings-bottom back-to-home failed"
+            FAIL_CORE=1
+          fi
+          check_alive core-screens || true
+
+          log "== expanded coverage: 10 tool screens via seeded picker video =="
+          visit_tool compressor "Compressor" "Quality" "Compressor"
+          visit_tool splitter "Splitter" "Split by marks" "Splitter"
+          visit_tool trimmer "Trimmer" 'text="Trimmer"' "Trimmer"
+          visit_tool rotate "Rotate &amp; Flip" "Flip Horizontal" "Rotate & Flip"
+          visit_tool crop "Crop &amp; Resize" 'text="Crop &amp; Resize"' "Crop & Resize"
+          visit_tool speed "Speed Changer" "Output frame rate capped" "Speed Changer"
+          visit_tool gif "Video to GIF" "Set Start" "Video to GIF"
+          visit_tool merger "Merger" "Add Video" "Merger"
+          visit_tool audio "Audio Extractor" ".m4a" "Audio Extractor"
+          visit_tool images "Video to Images" "Capped at" "Video to Images"
+
+          log "== expanded coverage: Compressor WhatsApp preset (extra) =="
+          visit_tool compressor-whatsapp "WhatsApp" "Quality" "Compressor (WhatsApp preset)" extra
+
+          log "== app restart test =="
+          adb shell am force-stop com.cutline.app 2>&1 | tee -a progress.txt || true
+          sleep 2
+          RPID=$(adb shell pidof com.cutline.app 2>/dev/null | tr -d '\r')
+          if [ -z "$RPID" ]; then
+            record_back "restart: process stopped after force-stop PASS"
+          else
+            record_back "restart: process still alive pid=$RPID after force-stop (unexpected)"
+          fi
+          adb shell am start -W -n com.cutline.app/.MainActivity > restart-launch.txt 2>&1 || true
+          cat restart-launch.txt 2>/dev/null | tee -a progress.txt || true
+          sleep 6
+          adb shell wm dismiss-keyguard 2>/dev/null || true
+          if wait_marker "Video jobs, the easy way." 8 ui/_tmp.xml; then
+            capture restart-home
+            record "restart-home | PASS | relaunch after force-stop $(grep -E 'ThisTime|TotalTime' restart-launch.txt 2>/dev/null | tr '\n' ' ')"
+          else
+            capture restart-home
+            record "restart-home | FAIL | home marker missing after relaunch (see shot-restart-home.png)"
+            record_fail "restart-home marker missing"
+            FAIL_CORE=1
+          fi
+          check_alive restart-home || FAIL_CORE=1
+
+          log "== final logcat + crash/ANR analysis =="
+          adb logcat -d > logcat-full.txt 2>&1 || true
+          adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception|anr" > cutline-log.txt 2>&1 || true
+          log "logcat-full.txt lines: $(wc -l < logcat-full.txt 2>/dev/null || echo 0)"
+          CRASH_HITS=$(grep -c "FATAL EXCEPTION" logcat-full.txt 2>/dev/null || true)
+          ANR_HITS=$(grep -Ec "ANR in com\.cutline|am_anr.*com\.cutline|Input dispatching timed out.*com\.cutline" logcat-full.txt 2>/dev/null || true)
+          DIED_HITS=$(grep -Ec "Process com\.cutline\.app.*has died|Force finishing activity.*com\.cutline" logcat-full.txt 2>/dev/null || true)
+          grep -EA3 -E "FATAL EXCEPTION|ANR in com\.cutline|com\.cutline\.app.*has died" logcat-full.txt > crash-excerpts.txt 2>&1 || true
+          {
+            echo "generated_utc: $(date -u)"
+            echo "logcat_lines: $(wc -l < logcat-full.txt 2>/dev/null || echo 0)"
+            echo "fatal_exception_hits: ${CRASH_HITS:-0}"
+            echo "anr_hits: ${ANR_HITS:-0}"
+            echo "process_died_hits: ${DIED_HITS:-0}"
+            echo "live_pid_missing_events:"
+            cat crash-live.txt 2>/dev/null || echo "(none)"
+            if [ "${CRASH_HITS:-0}" != "0" ] || [ "${ANR_HITS:-0}" != "0" ] || [ "${DIED_HITS:-0}" != "0" ] || [ "$CRASH_FLAG" = "1" ]; then
+              echo "verdict: FAIL (see crash-excerpts.txt; counts are raw grep hits over the full session logcat)"
+            else
+              echo "verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)"
+            fi
+          } > crash-report.txt
+          cat crash-report.txt | tee -a progress.txt || true
+          if [ "${CRASH_HITS:-0}" != "0" ] || [ "${ANR_HITS:-0}" != "0" ] || [ "${DIED_HITS:-0}" != "0" ]; then
+            CRASH_FLAG=1
+          fi
+
+          log "== screenshot inventory + blank-screen analysis =="
+          : > screenshot-inventory.txt
+          for f in shot-*.png; do
+            [ -e "$f" ] || continue
+            echo "$f|$(stat -c%s "$f" 2>/dev/null || echo 0)|$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)" >> screenshot-inventory.txt
+          done
+          cat > analyze_pngs.py <<'PYEOF'
+          import os, glob, re, subprocess, hashlib
+          def unique_colors(path):
+              try:
+                  from PIL import Image
+                  im = Image.open(path)
+                  im.load()
+                  w, h = im.size
+                  if w > 270:
+                      im = im.resize((270, max(1, int(h * 270 / w))))
+                  colors = im.getcolors(maxcolors=10000000)
+                  return (str(len(colors)) if colors else '>max', im.mode)
+              except Exception:
+                  pass
+              try:
+                  out = subprocess.run(['identify', '-format', '%k', path], capture_output=True, text=True, timeout=20)
+                  if out.returncode == 0 and out.stdout.strip().isdigit():
+                      return (out.stdout.strip(), 'imagemagick')
+              except Exception:
+                  pass
+              return ('-', 'size-heuristic')
+          lines = []
+          for path in sorted(glob.glob('shot-*.png')):
+              slug = path[5:-4]
+              size = os.path.getsize(path)
+              md5 = hashlib.md5(open(path, 'rb').read()).hexdigest()
+              uniq, mode = unique_colors(path)
+              nodes = 0
+              texts = 0
+              ui = 'ui-%s.xml' % slug
+              if os.path.exists(ui):
+                  xml = open(ui, errors='ignore').read()
+                  nodes = xml.count('<node ')
+                  texts = len([t for t in re.findall(r'text="([^"]*)"', xml) if t.strip()])
+              if uniq.isdigit() and int(uniq) < 8:
+                  verdict = 'BLANK-SUSPECT'
+              elif size < 12000 and texts < 3:
+                  verdict = 'BLANK-SUSPECT'
+              else:
+                  verdict = 'OK'
+              lines.append('%s | size=%d | md5=%s | unique_colors=%s (%s) | nodes=%d texts=%d | verdict=%s' % (path, size, md5[:8], uniq, mode, nodes, texts, verdict))
+          open('png-analysis.txt', 'w').write('\n'.join(lines) + ('\n' if lines else ''))
+          print('\n'.join(lines))
+          PYEOF
+          python3 analyze_pngs.py >> progress.txt 2>&1 || echo "png analysis error (see progress)" | tee -a progress.txt
+          if grep "BLANK-SUSPECT" png-analysis.txt 2>/dev/null | grep -v "shot-picker-" >/dev/null; then
+            record "blank-screen-scan | FAIL | BLANK-SUSPECT on non-picker screen(s), see png-analysis.txt"
+            FAIL_CORE=1
+          else
+            record "blank-screen-scan | PASS | no BLANK-SUSPECT outside transient picker screens (see png-analysis.txt)"
+          fi
+
+          {
+            echo "# Cutline expanded emulator coverage"
+            echo ""
+            echo "- run_id: $GITHUB_RUN_ID"
+            echo "- date_utc: $(date -u)"
+            echo "- emulator: Android 11 (API ${API_LEVEL}), x86_64, pixel_4, KVM accelerated"
+            echo "- app: com.cutline.app debug APK (built from emulator-smoke-poc)"
+            echo "- seed_video: cutline-test.mp4 (5s 320x240 via ffmpeg if present, else screenrecord); mediaquery_matches=$(grep -c 'cutline-test' seed-mediaquery.txt 2>/dev/null || echo 0)"
+            echo ""
+            echo "## Coverage (screen | status | notes)"
+            cat coverage-report.txt 2>/dev/null || echo "(none)"
+            echo ""
+            echo "## Back navigation + restart"
+            cat back-navigation-report.txt 2>/dev/null || echo "(none)"
+            echo ""
+            echo "## Failed navigation"
+            if [ -s failed-navigation-report.txt ]; then cat failed-navigation-report.txt; else echo "none"; fi
+            echo ""
+            echo "## Crash / ANR / logcat"
+            cat crash-report.txt 2>/dev/null || echo "(none)"
+            echo ""
+            echo "## PNG blank-screen analysis"
+            cat png-analysis.txt 2>/dev/null || echo "(none)"
+            echo ""
+            echo "## Screenshot inventory (file|bytes|md5)"
+            cat screenshot-inventory.txt 2>/dev/null || echo "(none)"
+          } > SUMMARY.md
+          log "SUMMARY.md written ($(wc -l < SUMMARY.md 2>/dev/null || echo 0) lines)"
 
           log "== shutdown emulator =="
           adb emu kill >/dev/null 2>&1 || true
           sleep 3
           kill "$EMU_PID" >/dev/null 2>&1 || true
-          log "DONE_OK"
+          if [ "$CRASH_FLAG" = "1" ] || [ "$FAIL_CORE" = "1" ] || [ "$FAIL_TOOLS" = "1" ]; then
+            log "DONE_WITH_FAILURES core=$FAIL_CORE tools=$FAIL_TOOLS crash=$CRASH_FLAG (evidence complete; see SUMMARY.md)"
+            exit 1
+          fi
+          log "DONE_OK_EXPANDED"
 
-      # Safe alternative retrieval: commit screenshots + logs to a dedicated
-      # branch (git to github.com is reachable from the sandbox). OFF unless the
-      # commit-artifacts input is explicitly enabled (with approval).
-      - name: Publish screenshots/logs to artifacts branch (opt-in)
+      # Safe alternative retrieval, APPEND-ONLY: commit this run's evidence to
+      # expanded/run-<id>/ ON TOP of the existing poc-emulator-artifacts branch
+      # head (never force-push), so earlier runs' evidence is preserved.
+      # OFF unless the commit-artifacts input is explicitly enabled (approved).
+      - name: Publish expanded evidence to artifacts branch (opt-in, append-only)
         if: ${{ always() && inputs.commit-artifacts == true }}
         run: |
-          set -euo pipefail
-          # Keep the committed branch lean: tails instead of unbounded logs.
-          for f in emulator.log sdk-install.log avd-create.log apt.log; do
-            if [ -f "$f" ]; then tail -n 2000 "$f" > "${f%.log}-tail.log" || true; fi
+          set -uo pipefail
+          STAGE=$(mktemp -d)
+          echo "staging dir: $STAGE (run $GITHUB_RUN_ID)"
+          # Move volatile run files OUT of the workspace first: switching to
+          # the artifacts branch would otherwise collide with tracked files
+          # of the same name from previous runs (home.png etc. at branch root).
+          for f in shot-*.png ui-*.xml; do
+            [ -e "$f" ] && mv -f "$f" "$STAGE"/ || true
           done
+          for f in coverage-report.txt back-navigation-report.txt failed-navigation-report.txt crash-report.txt crash-excerpts.txt png-analysis.txt screenshot-inventory.txt SUMMARY.md progress.txt diag.txt restart-launch.txt seed-mediaquery.txt seed-probe.txt ffmpeg-seed.log cutline-log.txt analyze_pngs.py; do
+            if [ -e "$f" ]; then mv -f "$f" "$STAGE"/ || true; fi
+          done
+          tail_to_stage() {
+            if [ -f "$1" ]; then tail -n 3000 "$1" > "$STAGE/$2" || true; fi
+          }
+          tail_to_stage emulator.log emulator-tail.log
+          tail_to_stage sdk-install.log sdk-install-tail.log
+          tail_to_stage avd-create.log avd-create-tail.log
+          tail_to_stage apt.log apt-tail.log
+          tail_to_stage logcat-full.txt logcat-tail.txt
+          if [ ! -f "$STAGE/SUMMARY.md" ]; then
+            printf '%s\n' "# Expanded emulator coverage — run $GITHUB_RUN_ID" "" "SUMMARY.md was not generated (boot/step failure before reporting). See progress.txt / emulator-tail.log in this folder." > "$STAGE/SUMMARY.md" || true
+          fi
           git config user.email "actions@github.com"
           git config user.name "github-actions"
-          for f in home.png settings.png logcat.txt cutline-log.txt ui.xml progress.txt diag.txt emulator-tail.log sdk-install-tail.log avd-create-tail.log apt-tail.log; do
-            if [ -f "$f" ]; then git add -f "$f"; fi
-          done
+          RUN_DIR="expanded/run-${GITHUB_RUN_ID}"
+          if git ls-remote --exit-code --heads origin poc-emulator-artifacts >/dev/null 2>&1; then
+            git fetch origin '+refs/heads/poc-emulator-artifacts:refs/remotes/origin/poc-emulator-artifacts'
+            git checkout -B poc-publish refs/remotes/origin/poc-emulator-artifacts
+            echo "publishing on top of existing poc-emulator-artifacts ($(git rev-parse --short HEAD)); previous evidence preserved"
+          else
+            git checkout --orphan poc-publish
+            git rm -rf . >/dev/null 2>&1 || true
+            echo "poc-emulator-artifacts did not exist; creating it (orphan)"
+          fi
+          mkdir -p "$RUN_DIR"
+          cp -f "$STAGE"/* "$RUN_DIR"/ 2>/dev/null || true
+          ls -la "$RUN_DIR" | head -n 80 || true
+          git add -f "$RUN_DIR"
           if git diff --cached --quiet; then
-            echo "No artifact files to commit."
+            echo "No evidence files to publish."
             exit 0
           fi
-          git commit -m "Emulator POC artifacts — run ${{ github.run_id }}"
-          git push --force origin "HEAD:refs/heads/poc-emulator-artifacts"
-          echo "Pushed artifacts to poc-emulator-artifacts branch."
+          git commit -m "Expanded emulator coverage evidence — run ${GITHUB_RUN_ID}"
+          git push origin "HEAD:refs/heads/poc-emulator-artifacts"
+          echo "Published append-only evidence to poc-emulator-artifacts:$RUN_DIR"
