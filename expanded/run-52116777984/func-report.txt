@@ -1,0 +1,30 @@
+[init] input sha256=f161a4a541998f725f55f34d05f22216f7a0a46838c99bd2ed5d3d418eef7585 size=200400 seed_ok=1 ffprobe=yes
+=== func-compressor start 13:43:00 ===
+[compressor] export wait rc=2 elapsed=309s
+[compressor] FAIL no success marker within 180s
+=== func-splitter start 13:49:21 ===
+[splitter] NOT TESTED stage-B slug
+=== func-trimmer start 13:50:21 ===
+[trimmer] NOT TESTED stage-B slug
+=== func-rotate start 13:51:20 ===
+[rotate] export wait rc=2 elapsed=307s
+[rotate] FAIL no success marker within 180s
+=== func-crop start 13:57:41 ===
+[crop] export wait rc=2 elapsed=308s
+[crop] FAIL no success marker within 180s
+=== func-speed start 14:04:06 ===
+[speed] export wait rc=2 elapsed=316s
+[speed] FAIL no success marker within 180s
+=== func-gif start 14:10:36 ===
+[gif] export wait rc=2 elapsed=308s
+[gif] FAIL no success marker within 180s
+=== func-merger start 14:16:52 ===
+[merger] NOT TESTED stage-B slug
+=== func-audio start 14:17:55 ===
+[audio] export wait rc=2 elapsed=308s
+[audio] FAIL no success marker within 180s
+=== func-images start 14:24:39 ===
+[images] export wait rc=2 elapsed=308s
+[images] FAIL no success marker within 180s
+=== func-compressor-whatsapp start 14:31:00 ===
+[compressor-whatsapp] NOT TESTED stage-B slug

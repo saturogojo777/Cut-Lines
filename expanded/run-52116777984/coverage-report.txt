@@ -1,0 +1,28 @@
+home | PASS | marker found nodes=56 shot=shot-home.png ui=ui-home.xml
+projects | PASS | bottom-bar entry (fresh install: empty state expected) marker_empty=0 shot=shot-projects.png
+settings-gear | PASS | nodes=23 shot=shot-settings.png
+settings-bottombar | PASS | nodes=23 shot=shot-settings-bottom.png
+tool-compressor | PASS | marker_ok=1 title_ok=1 title='Compressor' nodes=46 landed_choose=1 shot=shot-tool-compressor.png ui=ui-tool-compressor.xml
+func-compressor | FAIL | export did not succeed: no success marker within 180s (elapsed=309s, see shot-func-compressor-after.png)
+tool-splitter | PASS | marker_ok=1 title_ok=0 title='Splitter' nodes=61 landed_choose=1 shot=shot-tool-splitter.png ui=ui-tool-splitter.xml
+func-splitter | NOT TESTED | slug not in stage A set (interactive/variant tools are stage B)
+tool-trimmer | PASS | marker_ok=1 title_ok=1 title='Trimmer' nodes=64 landed_choose=1 shot=shot-tool-trimmer.png ui=ui-tool-trimmer.xml
+func-trimmer | NOT TESTED | slug not in stage A set (interactive/variant tools are stage B)
+tool-rotate | PASS | marker_ok=1 title_ok=1 title='Rotate & Flip' nodes=52 landed_choose=1 shot=shot-tool-rotate.png ui=ui-tool-rotate.xml
+func-rotate | FAIL | export did not succeed: no success marker within 180s (elapsed=307s, see shot-func-rotate-after.png)
+tool-crop | PASS | marker_ok=1 title_ok=1 title='Crop & Resize' nodes=46 landed_choose=1 shot=shot-tool-crop.png ui=ui-tool-crop.xml
+func-crop | FAIL | export did not succeed: no success marker within 180s (elapsed=308s, see shot-func-crop-after.png)
+tool-speed | PASS | marker_ok=1 title_ok=1 title='Speed Changer' nodes=53 landed_choose=1 shot=shot-tool-speed.png ui=ui-tool-speed.xml
+func-speed | FAIL | export did not succeed: no success marker within 180s (elapsed=316s, see shot-func-speed-after.png)
+tool-gif | PASS | marker_ok=1 title_ok=1 title='Video to GIF' nodes=51 landed_choose=1 shot=shot-tool-gif.png ui=ui-tool-gif.xml
+func-gif | FAIL | export did not succeed: no success marker within 180s (elapsed=308s, see shot-func-gif-after.png)
+tool-merger | PASS | marker_ok=1 title_ok=1 title='Merger' nodes=48 landed_choose=0 shot=shot-tool-merger.png ui=ui-tool-merger.xml
+func-merger | NOT TESTED | slug not in stage A set (interactive/variant tools are stage B)
+tool-audio | PASS | marker_ok=1 title_ok=1 title='Audio Extractor' nodes=51 landed_choose=1 shot=shot-tool-audio.png ui=ui-tool-audio.xml
+func-audio | FAIL | export did not succeed: no success marker within 180s (elapsed=308s, see shot-func-audio-after.png)
+tool-images | PASS | title_ok=1 marker_ok=0 title='Video to Images' nodes=49 landed_choose=1 shot=shot-tool-images.png ui=ui-tool-images.xml
+func-images | FAIL | export did not succeed: no success marker within 180s (elapsed=308s, see shot-func-images-after.png)
+tool-compressor-whatsapp | PASS | marker_ok=1 title_ok=1 title='Compressor (WhatsApp preset)' nodes=38 landed_choose=1 shot=shot-tool-compressor-whatsapp.png ui=ui-tool-compressor-whatsapp.xml
+func-compressor-whatsapp | NOT TESTED | slug not in stage A set (interactive/variant tools are stage B)
+restart-home | PASS | relaunch after force-stop TotalTime: 1507 
+blank-screen-scan | PASS | no BLANK-SUSPECT outside transient picker screens (see png-analysis.txt)
