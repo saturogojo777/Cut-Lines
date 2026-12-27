@@ -1,0 +1,179 @@
+12-27 04:51:20.594   279   279 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-27 04:51:20.647   279   279 I AndroidRuntime: Using default boot image
+12-27 04:51:20.647   279   279 I AndroidRuntime: Leaving lock profiling enabled
+12-27 04:51:20.700   280   280 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-27 04:51:20.742   280   280 I AndroidRuntime: Using default boot image
+12-27 04:51:20.742   280   280 I AndroidRuntime: Leaving lock profiling enabled
+12-27 04:51:22.760   510   510 W FileUtils: Failed to chmod(/data/system/packages.list): android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-27 04:51:25.021   510   510 I SettingsState: java.lang.Exception
+12-27 04:51:25.028   510   510 I SettingsState: java.lang.Exception
+12-27 04:51:25.042   510   510 I SettingsState: java.lang.Exception
+12-27 04:51:25.093   510   510 I SettingsState: java.lang.Exception
+12-27 04:51:25.093   510   510 I SettingsState: java.lang.Exception
+12-27 04:51:25.161   510   510 E IorapForwardingService: android.os.ServiceManager$ServiceNotFoundException: No service published for: iorapd
+12-27 04:51:26.162   510   543 E IorapForwardingService: android.os.ServiceManager$ServiceNotFoundException: No service published for: iorapd
+12-27 04:51:26.209   510   548 I UsbDeviceManager: java.util.NoSuchElementException
+12-27 04:51:26.283   510   510 E AppIdleHistory: java.io.FileNotFoundException: /data/system/users/0/app_idle_stats.xml: open failed: ENOENT (No such file or directory)
+12-27 04:51:26.283   510   510 E AppIdleHistory: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 04:51:26.312   510   650 W FileUtils: android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-27 04:51:26.334   510   510 E DisplayPowerController: failed to set up display white-balance: java.lang.IllegalStateException: cannot find sensor com.google.sensor.color
+12-27 04:51:26.657   510   510 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.682   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.714   510   646 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.759   510   646 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.760   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.761   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.769   842   842 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 04:51:26.809   852   852 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 04:51:26.916   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.941   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.944   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.944   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.944   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.971   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.972   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.972   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.972   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.991   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:26.993   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.002   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.002   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.014   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.016   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.016   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.021   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.035   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.035   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.035   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.037   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.055   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.058   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.058   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.156  1042  1042 E CarrierIdProvider: read carrier list from ota pb failure: java.io.FileNotFoundException: /data/misc/carrierid/carrier_list.pb: open failed: ENOENT (No such file or directory)
+12-27 04:51:27.570   510   539 E WindowManager: java.lang.IllegalArgumentException: Requested window null does not exist
+12-27 04:51:27.571   510   539 W Binder  : Caught a RuntimeException from the binder stub implementation.
+12-27 04:51:27.571   510   539 W Binder  : java.lang.IllegalArgumentException: Requested window null does not exist
+12-27 04:51:27.867   715   715 W Resources: java.lang.RuntimeException
+12-27 04:51:27.978   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.979   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.986   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:27.986   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.073   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.074   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.203   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.203   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.276   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.278   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.283   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.283   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.297   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.308   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.309   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.311   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.312   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.313   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.317   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.320   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.437   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.439   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.726   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.740   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.759   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.761   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.771   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.780   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.791   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.838   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.845   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.872   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.879   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.899   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.925   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.977   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:28.982   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.014   510   549 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.016   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.018   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.019   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.021   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.022   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.234   510   650 W FileUtils: android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-27 04:51:29.237   510   650 W FileUtils: android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+12-27 04:51:29.477   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.481   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:29.867  1497  1497 E ContextImpl: java.lang.IllegalAccessException: Tried to access visual service LayoutInflater from a non-visual Context:com.android.documentsui.DocumentsApplication@dfa4c2d
+12-27 04:51:29.872  1497  1497 E ViewConfiguration: java.lang.IllegalArgumentException: Tried to access UI constants from a non-visual Context:com.android.documentsui.DocumentsApplication@dfa4c2d
+12-27 04:51:29.872  1497  1497 E ContextImpl: java.lang.IllegalAccessException: Tried to access visual service WindowManager from a non-visual Context:com.android.documentsui.DocumentsApplication@dfa4c2d
+12-27 04:51:29.874  1497  1497 E ViewConfiguration: java.lang.IllegalArgumentException: Tried to access UI constants from a non-visual Context:com.android.documentsui.DocumentsApplication@dfa4c2d
+12-27 04:51:29.874  1497  1497 E ViewConfiguration: java.lang.IllegalArgumentException: Tried to access UI constants from a non-visual Context:com.android.documentsui.DocumentsApplication@dfa4c2d
+12-27 04:51:30.057  1497  1497 E ViewConfiguration: java.lang.IllegalArgumentException: Tried to access UI constants from a non-visual Context:com.android.documentsui.DocumentsApplication@dfa4c2d
+12-27 04:51:30.587   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:30.606   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.018   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.022   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.347  1042  1042 E PhoneInterfaceManager: [PhoneIntfMgr] setPreferredNetworkType: CommandException: com.android.internal.telephony.CommandException: MODE_NOT_SUPPORTED
+12-27 04:51:31.378   510   510 W AppWidgetServiceImpl: Failed to read state: java.io.FileNotFoundException: /data/system/users/0/appwidgets.xml: open failed: ENOENT (No such file or directory)
+12-27 04:51:31.607   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.644   898   898 E ContextImpl: java.lang.IllegalAccessException: Tried to access visual service WallpaperManager from a non-visual Context:android.app.Application@6aa0344
+12-27 04:51:31.717   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.717   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.796   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.859   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.871   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.883   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.886   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.889   510   646 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.929   958  1859 W UnsafeUtil: platform method missing - proto runtime falling back to safer methods: java.lang.NoSuchMethodException: sun.misc.Unsafe.copyMemory [class java.lang.Object, long, class java.lang.Object, long, long]
+12-27 04:51:31.941   510   646 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.942   510   654 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:31.949   510   647 W BestClock: java.time.DateTimeException: Missing NTP fix
+12-27 04:51:32.373   510   650 W UnsafeUtil: platform method missing - proto runtime falling back to safer methods: java.lang.NoSuchMethodException: sun.misc.Unsafe.copyMemory [class java.lang.Object, long, class java.lang.Object, long, long]
+12-27 04:51:32.389   898   898 W UnsafeUtil: platform method missing - proto runtime falling back to safer methods: java.lang.NoSuchMethodException: sun.misc.Unsafe.copyMemory [class java.lang.Object, long, class java.lang.Object, long, long]
+12-27 04:51:32.674  1627  1887 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-27 04:51:32.685   510   654 E ConnectivityService: Exception adding interface: java.lang.IllegalStateException: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-27 04:51:32.706  1627  1887 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-27 04:51:32.747   510   654 E ConnectivityService: Exception in networkAddRouteParcel for non-gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-27 04:51:32.748   510   654 E ConnectivityService: Exception in networkAddRouteParcel for gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-27 04:51:34.298   898   957 D ModelWriter: java.lang.Exception
+12-27 04:51:34.734  1627  1887 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=12800, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1683213431, writer=null, composer=null, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=112000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/UrsaMinor.ogg, _size=185005, album=ringtones, genre=null, is_alarm=0, title=UrsaMinor, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-27 04:51:34.734  1627  1887 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 04:51:35.669   510   567 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.cutline.app token=1 restoreSet=0
+12-27 04:51:35.673   749  2289 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-27 04:51:35.673   749  2289 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 04:51:35.697   510   550 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.cutline.app flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+12-27 04:51:35.697   510   550 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.cutline.app flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-27 04:51:35.703  1627  1627 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.cutline.app. Reason: package android.intent.action.PACKAGE_ADDED
+12-27 04:51:35.709   696   696 D AvrcpMediaPlayerList: Name of package changed: com.cutline.app
+12-27 04:51:35.796   510  1968 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cutline.app/.MainActivity} from uid 2000
+12-27 04:51:35.817   510   551 I ActivityManager: Start proc 2305:com.cutline.app/u0a130 for pre-top-activity {com.cutline.app/com.cutline.app.MainActivity}
+12-27 04:51:35.878  2305  2305 I com.cutline.ap: Late-enabling -Xcheck:jni
+12-27 04:51:35.915  2305  2305 I com.cutline.ap: Unquickening 12 vdex files!
+12-27 04:51:35.926  2305  2305 W com.cutline.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-27 04:51:36.261  1627  2164 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-27 04:51:36.261  1627  2164 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-27 04:51:36.269  1627  1887 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-27 04:51:36.270  1627  1887 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-27 04:51:36.526  2305  2305 I TetheringManager: registerTetheringEventCallback:com.cutline.app
+12-27 04:51:36.600   510   567 I AppsFilter: interaction: PackageSetting{66126d0 com.cutline.app/10130} -> PackageSetting{61116c9 com.android.camera2/10112} BLOCKED
+12-27 04:51:36.600   510   567 I AppsFilter: interaction: PackageSetting{66126d0 com.cutline.app/10130} -> PackageSetting{2ae21ce com.android.calendar/10109} BLOCKED
+12-27 04:51:36.600   510   567 I AppsFilter: interaction: PackageSetting{66126d0 com.cutline.app/10130} -> PackageSetting{5c558ef com.android.gallery3d/10111} BLOCKED
+12-27 04:51:36.600   510   567 I AppsFilter: interaction: PackageSetting{66126d0 com.cutline.app/10130} -> PackageSetting{df9dffc com.android.inputmethod.latin/10108} BLOCKED
+12-27 04:51:36.600   510   567 I AppsFilter: interaction: PackageSetting{66126d0 com.cutline.app/10130} -> PackageSetting{e8b5685 com.android.cellbroadcastreceiver.module/10123} BLOCKED
+12-27 04:51:36.815   696   696 D AvrcpMediaPlayerList: Name of package changed: com.cutline.app
+12-27 04:51:38.134  2305  2317 I com.cutline.ap: Background young concurrent copying GC freed 37081(3057KB) AllocSpace objects, 0(0B) LOS objects, 83% free, 4698KB/28MB, paused 33us total 206.678ms
+12-27 04:51:38.286   510   549 D ArtManagerInternalImpl: /data/misc/iorapd/com.cutline.app/9/com.cutline.app.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-27 04:51:38.289   510   549 I ActivityTaskManager: Displayed com.cutline.app/.MainActivity: +2s148ms
+12-27 04:51:38.426   898   957 D ModelWriter: java.lang.Exception
+12-27 04:51:42.393  2305  2406 D ProfileInstaller: Installing profile for com.cutline.app
+12-27 04:51:44.216  1627  1887 W ModernMediaScanner: Failed to visit /sdcard/home.png: java.nio.file.AccessDeniedException: /sdcard/home.png
+12-27 04:51:45.293  2420  2420 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 04:51:45.299  2420  2420 I AndroidRuntime: Using default boot image
+12-27 04:51:45.299  2420  2420 I AndroidRuntime: Leaving lock profiling enabled
+12-27 04:51:45.431  2420  2420 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 04:51:46.509  2420  2420 D AndroidRuntime: Shutting down VM
+12-27 04:51:46.995  2437  2437 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 04:51:46.997  2437  2437 I AndroidRuntime: Using default boot image
+12-27 04:51:46.997  2437  2437 I AndroidRuntime: Leaving lock profiling enabled
+12-27 04:51:47.049  2437  2437 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 04:51:47.064  2437  2437 D AndroidRuntime: Shutting down VM
+12-27 04:51:51.684  1627  1887 W ModernMediaScanner: Failed to visit /sdcard/settings.png: java.nio.file.AccessDeniedException: /sdcard/settings.png

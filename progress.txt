@@ -1,0 +1,32 @@
+[04:51:05] APK: app-debug.apk (14832384 bytes)
+[04:51:05] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[04:51:05] adb: Android Debug Bridge version 1.0.41
+[04:51:05] == create AVD poc (api 30, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[04:51:06] emulator -list-avds (after create):
+poc
+[04:51:06] emulator -list-avds (final):
+poc
+[04:51:06] == launch emulator (headless, accel on, swiftshader) ==
+[04:51:06] emulator pid: 3057
+[04:51:06] == wait for boot_completed (max ~15 min) ==
+[04:51:36] boot_completed=1 after 40s
+[04:51:36] sdk=30
+[04:51:36] abi=x86_64
+[04:51:36] model=Android SDK built for x86_64
+[04:51:36] == install ==
+Performing Streamed Install
+Success
+[04:51:37] installed packages:
+package:com.cutline.app
+[04:51:37] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+[04:51:45] == screenshot: home ==
+[04:51:45] home.png: 194281 bytes
+[04:51:45] == navigate to Settings (uiautomator) ==
+[04:51:48] tap Settings at 970,199
+[04:51:53] settings.png: 96575 bytes
+[04:51:53] == logcat ==
+[04:51:53] logcat.txt lines: 917
+[04:51:53] == shutdown emulator ==
+[04:51:56] DONE_OK
