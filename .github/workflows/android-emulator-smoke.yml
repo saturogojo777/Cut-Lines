@@ -220,6 +220,8 @@ jobs:
       # the log tail lands in progress.txt and this step fails with evidence.
       - name: Create AVD, boot emulator, install, launch, expanded screenshots
         timeout-minutes: 40
+        env:
+          PICKER_DIAG: ${{ inputs.picker-diag }}
         run: |
           set -uo pipefail
           # GitHub's default `bash -e` must NOT leak in: with pipefail, a
@@ -1092,7 +1094,7 @@ jobs:
             FAIL_CORE=1
           fi
           check_alive home || FAIL_CORE=1
-          if [ "${{ inputs.picker-diag }}" = "true" ]; then
+          if [ "$PICKER_DIAG" = "true" ]; then
             log "== picker-diag mode: running diagnostics, then exiting early =="
             run_picker_diag || true
             exit 0
