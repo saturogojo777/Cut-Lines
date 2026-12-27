@@ -1,0 +1,2 @@
+12-27 09:17:25.742   548  2377 I ActivityTaskManager: START u0 {act=android.provider.action.PICK_IMAGES typ=video/* cmp=com.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerActivity} from uid 10126
+12-27 09:17:26.582   548   565 I ActivityTaskManager: Displayed com.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerActivity: +838ms
