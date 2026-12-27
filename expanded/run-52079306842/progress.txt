@@ -1,0 +1,697 @@
+[08:10:11] APK: app-debug.apk (14832384 bytes)
+[08:10:11] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[08:10:11] adb: Android Debug Bridge version 1.0.41
+[08:10:11] == create AVD poc (api 30, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[08:10:12] emulator -list-avds (after create):
+poc
+[08:10:12] emulator -list-avds (final):
+poc
+[08:10:12] == launch emulator (headless, accel on, swiftshader) ==
+[08:10:12] emulator pid: 2971
+[08:10:12] == wait for boot_completed (max ~15 min) ==
+[08:10:42] boot_completed=1 after 40s
+[08:10:42] sdk=30
+[08:10:42] abi=x86_64
+[08:10:42] model=Android SDK built for x86_64
+[08:10:43] == seed test video (5s, 320x240, with silent-tone audio) ==
+[08:10:43] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[08:10:53] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[08:10:53] seed generated via ffmpeg (185260 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 3.4 MB/s (185260 bytes in 0.052s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 262.7 MB/s (185260 bytes in 0.001s)
+[08:10:57] seed mediaquery cutline-test matches: 2 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[08:10:57] == install ==
+Performing Streamed Install
+Success
+[08:10:57] installed packages:
+package:com.cutline.app
+[08:10:57] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 2284
+WaitTime: 2287
+Complete
+[08:11:07] == expanded coverage: Home ==
+[08:11:08] shot home: 194163B md5=16cfa778
+[08:11:09] == expanded coverage: Projects (bottom bar) ==
+[08:11:11] tap 541,2093
+[08:11:11] tap_current text 'Projects' -> 486 2060 596 2126
+[08:11:15] shot projects: 79237B md5=f44c6ca2
+[08:11:23] shot back-home-projects: 194163B md5=16cfa778
+[08:11:24] == expanded coverage: Settings via header gear ==
+[08:11:26] tap 970,199
+[08:11:26] tap_current desc 'Settings' -> 937 166 1003 232
+[08:11:30] shot settings: 96405B md5=9f963010
+[08:11:38] shot back-home-settings: 194163B md5=16cfa778
+[08:11:39] == expanded coverage: Settings via bottom bar ==
+[08:11:41] tap 947,2093
+[08:11:41] tap_current text 'Settings' -> 892 2060 1003 2126
+[08:11:44] shot settings-bottom: 96405B md5=9f963010
+[08:11:51] == expanded coverage: 10 tool screens via seeded picker video ==
+[08:11:51] === TOOL Compressor (slug=compressor needle=Compressor extra=0) ===
+[08:11:58] tap 339,927
+[08:11:58] home tap 'Compressor' attempt=1 cy=927 coords=220 894 459 960
+[08:12:02] shot picker-compressor: 56205B md5=54e815b4
+[08:12:10] picker_tap_item: no candidate tap points
+[08:12:10] picker[compressor]: strategy 1 found nothing tappable
+[08:12:13] picker[compressor]: strategy 2 - drawer -> Downloads folder
+[08:12:15] tap 99,171
+[08:12:19] tap 462,467
+[08:12:21] drawer_tap 'Downloads' -> 176 441 748 494
+[08:12:24] tap 948,605
+[08:12:24] picker[compressor]: switched Downloads to list view
+[08:12:28] tap 99,787
+[08:12:28] picker: tapped candidate 1 coords=94 782 104 792
+[08:12:33] tap 356,764
+[08:12:33] picker: tapped candidate 2 coords=351 759 361 769
+[08:12:39] tap 540,787
+[08:12:39] picker: tapped candidate 3 coords=535 782 545 792
+[08:12:44] tap 540,754
+[08:12:44] picker: tapped candidate 4 coords=535 749 545 759
+[08:12:49] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:12:53] picker[compressor]: strategy 2 tapped an item
+[08:13:07] picker[compressor]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:13:07] shot picker-compressor-post2: 77789B md5=6a5d6e97
+[08:13:12] picker[compressor]: strategy 3 - drawer -> Videos category
+[08:13:14] tap 99,171
+[08:13:18] picker[compressor]: Videos root not tapped
+[08:13:20] tap 99,787
+[08:13:20] picker: tapped candidate 1 coords=94 782 104 792
+[08:13:25] tap 356,764
+[08:13:25] picker: tapped candidate 2 coords=351 759 361 769
+[08:13:30] tap 540,787
+[08:13:30] picker: tapped candidate 3 coords=535 782 545 792
+[08:13:35] tap 540,754
+[08:13:35] picker: tapped candidate 4 coords=535 749 545 759
+[08:13:40] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:13:45] picker[compressor]: strategy 3 tapped an item
+[08:13:59] picker[compressor]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:13:59] shot picker-compressor-post3: 141308B md5=8f948280
+[08:14:04] picker[compressor]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:14:06] tap 99,171
+[08:14:12] tap 99,171
+[08:14:17] tap 99,171
+[08:14:23] tap 99,171
+[08:14:30] tap 259,1237
+[08:14:34] picker_tap_item: no candidate tap points
+[08:14:34] picker[compressor]: strategy 4 found nothing tappable
+[08:14:37] picker[compressor]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:14:37] tap 860,171
+[08:14:46] shot picker-compressor-search: 196451B md5=47110654
+[08:14:49] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:14:49] picker[compressor]: strategy 5 found nothing tappable
+[08:14:52] picker[compressor]: picker cancelled (back on Home) before strat 6
+[08:14:53] === TOOL Splitter (slug=splitter needle=Splitter extra=0) ===
+[08:15:01] tap 142,1306
+[08:15:01] home tap 'Splitter' attempt=1 cy=1306 coords=77 1273 207 1339
+[08:15:04] shot picker-splitter: 56277B md5=1473d49e
+[08:15:12] picker_tap_item: no candidate tap points
+[08:15:12] picker[splitter]: strategy 1 found nothing tappable
+[08:15:15] picker[splitter]: strategy 2 - drawer -> Downloads folder
+[08:15:18] tap 99,171
+[08:15:22] tap 462,467
+[08:15:24] drawer_tap 'Downloads' -> 176 441 748 494
+[08:15:28] tap 99,787
+[08:15:28] picker: tapped candidate 1 coords=94 782 104 792
+[08:15:33] tap 356,764
+[08:15:33] picker: tapped candidate 2 coords=351 759 361 769
+[08:15:39] tap 540,787
+[08:15:39] picker: tapped candidate 3 coords=535 782 545 792
+[08:15:44] tap 540,754
+[08:15:44] picker: tapped candidate 4 coords=535 749 545 759
+[08:15:49] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:15:53] picker[splitter]: strategy 2 tapped an item
+[08:16:07] picker[splitter]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:16:07] shot picker-splitter-post2: 77570B md5=9a712747
+[08:16:12] picker[splitter]: strategy 3 - drawer -> Videos category
+[08:16:14] tap 99,171
+[08:16:18] picker[splitter]: Videos root not tapped
+[08:16:20] tap 99,787
+[08:16:20] picker: tapped candidate 1 coords=94 782 104 792
+[08:16:25] tap 356,764
+[08:16:25] picker: tapped candidate 2 coords=351 759 361 769
+[08:16:30] tap 540,787
+[08:16:30] picker: tapped candidate 3 coords=535 782 545 792
+[08:16:35] tap 540,754
+[08:16:35] picker: tapped candidate 4 coords=535 749 545 759
+[08:16:41] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:16:45] picker[splitter]: strategy 3 tapped an item
+[08:16:59] picker[splitter]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:16:59] shot picker-splitter-post3: 141374B md5=f24d277d
+[08:17:04] picker[splitter]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:17:06] tap 99,171
+[08:17:12] tap 99,171
+[08:17:18] tap 99,171
+[08:17:24] tap 99,171
+[08:17:30] tap 259,1237
+[08:17:34] picker_tap_item: no candidate tap points
+[08:17:34] picker[splitter]: strategy 4 found nothing tappable
+[08:17:37] picker[splitter]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:17:38] tap 860,171
+[08:17:46] shot picker-splitter-search: 196451B md5=4bbc42d0
+[08:17:49] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:17:49] picker[splitter]: strategy 5 found nothing tappable
+[08:17:52] picker[splitter]: picker cancelled (back on Home) before strat 6
+[08:17:54] === TOOL Trimmer (slug=trimmer needle=Trimmer extra=0) ===
+[08:18:01] tap 657,1306
+[08:18:01] home tap 'Trimmer' attempt=1 cy=1306 coords=582 1273 733 1339
+[08:18:05] shot picker-trimmer: 55754B md5=c675a418
+[08:18:13] picker_tap_item: no candidate tap points
+[08:18:13] picker[trimmer]: strategy 1 found nothing tappable
+[08:18:16] picker[trimmer]: strategy 2 - drawer -> Downloads folder
+[08:18:18] tap 99,171
+[08:18:22] tap 462,467
+[08:18:24] drawer_tap 'Downloads' -> 176 441 748 494
+[08:18:29] tap 99,787
+[08:18:29] picker: tapped candidate 1 coords=94 782 104 792
+[08:18:34] tap 356,764
+[08:18:34] picker: tapped candidate 2 coords=351 759 361 769
+[08:18:39] tap 540,787
+[08:18:39] picker: tapped candidate 3 coords=535 782 545 792
+[08:18:44] tap 540,754
+[08:18:44] picker: tapped candidate 4 coords=535 749 545 759
+[08:18:49] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:18:54] picker[trimmer]: strategy 2 tapped an item
+[08:19:08] picker[trimmer]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:19:08] shot picker-trimmer-post2: 77553B md5=0912a5a5
+[08:19:13] picker[trimmer]: strategy 3 - drawer -> Videos category
+[08:19:15] tap 99,171
+[08:19:18] picker[trimmer]: Videos root not tapped
+[08:19:20] tap 99,787
+[08:19:20] picker: tapped candidate 1 coords=94 782 104 792
+[08:19:26] tap 356,764
+[08:19:26] picker: tapped candidate 2 coords=351 759 361 769
+[08:19:31] tap 540,787
+[08:19:31] picker: tapped candidate 3 coords=535 782 545 792
+[08:19:36] tap 540,754
+[08:19:36] picker: tapped candidate 4 coords=535 749 545 759
+[08:19:41] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:19:46] picker[trimmer]: strategy 3 tapped an item
+[08:20:00] picker[trimmer]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:20:00] shot picker-trimmer-post3: 141591B md5=79a9186a
+[08:20:05] picker[trimmer]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:20:07] tap 99,171
+[08:20:13] tap 99,171
+[08:20:18] tap 99,171
+[08:20:24] tap 99,171
+[08:20:31] tap 259,1237
+[08:20:34] picker_tap_item: no candidate tap points
+[08:20:34] picker[trimmer]: strategy 4 found nothing tappable
+[08:20:38] picker[trimmer]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:20:38] tap 860,171
+[08:20:46] shot picker-trimmer-search: 197191B md5=ab3466eb
+[08:20:50] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:20:50] picker[trimmer]: strategy 5 found nothing tappable
+[08:20:53] picker[trimmer]: picker cancelled (back on Home) before strat 6
+[08:20:54] === TOOL Rotate & Flip (slug=rotate needle=Rotate &amp; Flip extra=0) ===
+[08:21:02] tap 191,1705
+[08:21:02] home tap 'Rotate &amp; Flip' attempt=1 cy=1705 coords=77 1672 305 1738
+[08:21:05] shot picker-rotate: 56176B md5=cbe78e68
+[08:21:13] picker_tap_item: no candidate tap points
+[08:21:13] picker[rotate]: strategy 1 found nothing tappable
+[08:21:16] picker[rotate]: strategy 2 - drawer -> Downloads folder
+[08:21:19] tap 99,171
+[08:21:23] tap 462,467
+[08:21:25] drawer_tap 'Downloads' -> 176 441 748 494
+[08:21:29] tap 99,787
+[08:21:29] picker: tapped candidate 1 coords=94 782 104 792
+[08:21:35] tap 356,764
+[08:21:35] picker: tapped candidate 2 coords=351 759 361 769
+[08:21:40] tap 540,787
+[08:21:40] picker: tapped candidate 3 coords=535 782 545 792
+[08:21:45] tap 540,754
+[08:21:45] picker: tapped candidate 4 coords=535 749 545 759
+[08:21:50] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:21:54] picker[rotate]: strategy 2 tapped an item
+[08:22:08] picker[rotate]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:22:08] shot picker-rotate-post2: 77290B md5=2f56142c
+[08:22:13] picker[rotate]: strategy 3 - drawer -> Videos category
+[08:22:15] tap 99,171
+[08:22:19] picker[rotate]: Videos root not tapped
+[08:22:21] tap 99,787
+[08:22:21] picker: tapped candidate 1 coords=94 782 104 792
+[08:22:26] tap 356,764
+[08:22:26] picker: tapped candidate 2 coords=351 759 361 769
+[08:22:31] tap 540,787
+[08:22:31] picker: tapped candidate 3 coords=535 782 545 792
+[08:22:36] tap 540,754
+[08:22:36] picker: tapped candidate 4 coords=535 749 545 759
+[08:22:42] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:22:46] picker[rotate]: strategy 3 tapped an item
+[08:23:00] picker[rotate]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:23:00] shot picker-rotate-post3: 141751B md5=83828242
+[08:23:05] picker[rotate]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:23:07] tap 99,171
+[08:23:13] tap 99,171
+[08:23:19] tap 99,171
+[08:23:24] tap 99,171
+[08:23:31] tap 259,1237
+[08:23:35] picker_tap_item: no candidate tap points
+[08:23:35] picker[rotate]: strategy 4 found nothing tappable
+[08:23:38] picker[rotate]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:23:39] tap 860,171
+[08:23:47] shot picker-rotate-search: 197300B md5=58e7eac0
+[08:23:50] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:23:50] picker[rotate]: strategy 5 found nothing tappable
+[08:23:53] picker[rotate]: picker cancelled (back on Home) before strat 6
+[08:23:55] === TOOL Crop & Resize (slug=crop needle=Crop &amp; Resize extra=0) ===
+[08:24:02] tap 706,1705
+[08:24:02] home tap 'Crop &amp; Resize' attempt=1 cy=1705 coords=582 1672 831 1738
+[08:24:06] shot picker-crop: 56424B md5=86295f3a
+[08:24:14] picker_tap_item: no candidate tap points
+[08:24:14] picker[crop]: strategy 1 found nothing tappable
+[08:24:17] picker[crop]: strategy 2 - drawer -> Downloads folder
+[08:24:19] tap 99,171
+[08:24:23] tap 462,467
+[08:24:25] drawer_tap 'Downloads' -> 176 441 748 494
+[08:24:30] tap 99,787
+[08:24:30] picker: tapped candidate 1 coords=94 782 104 792
+[08:24:35] tap 356,764
+[08:24:35] picker: tapped candidate 2 coords=351 759 361 769
+[08:24:40] tap 540,787
+[08:24:40] picker: tapped candidate 3 coords=535 782 545 792
+[08:24:45] tap 540,754
+[08:24:45] picker: tapped candidate 4 coords=535 749 545 759
+[08:24:50] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:24:55] picker[crop]: strategy 2 tapped an item
+[08:25:09] picker[crop]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:25:09] shot picker-crop-post2: 77964B md5=fce06774
+[08:25:14] picker[crop]: strategy 3 - drawer -> Videos category
+[08:25:16] tap 99,171
+[08:25:19] picker[crop]: Videos root not tapped
+[08:25:21] tap 99,787
+[08:25:21] picker: tapped candidate 1 coords=94 782 104 792
+[08:25:26] tap 356,764
+[08:25:26] picker: tapped candidate 2 coords=351 759 361 769
+[08:25:32] tap 540,787
+[08:25:32] picker: tapped candidate 3 coords=535 782 545 792
+[08:25:37] tap 540,754
+[08:25:37] picker: tapped candidate 4 coords=535 749 545 759
+[08:25:42] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:25:47] picker[crop]: strategy 3 tapped an item
+[08:26:00] picker[crop]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:26:01] shot picker-crop-post3: 141962B md5=1f591590
+[08:26:06] picker[crop]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:26:08] tap 99,171
+[08:26:13] tap 99,171
+[08:26:19] tap 99,171
+[08:26:25] tap 99,171
+[08:26:32] tap 259,1237
+[08:26:35] picker_tap_item: no candidate tap points
+[08:26:35] picker[crop]: strategy 4 found nothing tappable
+[08:26:38] picker[crop]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:26:39] tap 860,171
+[08:26:47] shot picker-crop-search: 197302B md5=bc9ef3c4
+[08:26:50] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:26:50] picker[crop]: strategy 5 found nothing tappable
+[08:26:54] picker[crop]: picker cancelled (back on Home) before strat 6
+[08:26:55] === TOOL Speed Changer (slug=speed needle=Speed Changer extra=0) ===
+[08:27:06] tap 213,1152
+[08:27:06] home tap 'Speed Changer' attempt=2 cy=1152 coords=77 1119 349 1185
+[08:27:09] shot picker-speed: 56419B md5=de074c2d
+[08:27:18] picker_tap_item: no candidate tap points
+[08:27:18] picker[speed]: strategy 1 found nothing tappable
+[08:27:21] picker[speed]: strategy 2 - drawer -> Downloads folder
+[08:27:23] tap 99,171
+[08:27:27] tap 462,467
+[08:27:29] drawer_tap 'Downloads' -> 176 441 748 494
+[08:27:34] tap 99,787
+[08:27:34] picker: tapped candidate 1 coords=94 782 104 792
+[08:27:39] tap 356,764
+[08:27:39] picker: tapped candidate 2 coords=351 759 361 769
+[08:27:44] tap 540,787
+[08:27:44] picker: tapped candidate 3 coords=535 782 545 792
+[08:27:49] tap 540,754
+[08:27:49] picker: tapped candidate 4 coords=535 749 545 759
+[08:27:54] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:27:59] picker[speed]: strategy 2 tapped an item
+[08:28:12] picker[speed]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:28:13] shot picker-speed-post2: 77332B md5=bba3937d
+[08:28:17] picker[speed]: strategy 3 - drawer -> Videos category
+[08:28:19] tap 99,171
+[08:28:23] picker[speed]: Videos root not tapped
+[08:28:25] tap 99,787
+[08:28:25] picker: tapped candidate 1 coords=94 782 104 792
+[08:28:30] tap 356,764
+[08:28:30] picker: tapped candidate 2 coords=351 759 361 769
+[08:28:35] tap 540,787
+[08:28:35] picker: tapped candidate 3 coords=535 782 545 792
+[08:28:40] tap 540,754
+[08:28:40] picker: tapped candidate 4 coords=535 749 545 759
+[08:28:46] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:28:50] picker[speed]: strategy 3 tapped an item
+[08:29:04] picker[speed]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:29:04] shot picker-speed-post3: 141934B md5=61ad1c01
+[08:29:09] picker[speed]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:29:11] tap 99,171
+[08:29:17] tap 99,171
+[08:29:23] tap 99,171
+[08:29:28] tap 99,171
+[08:29:35] tap 259,1237
+[08:29:39] picker_tap_item: no candidate tap points
+[08:29:39] picker[speed]: strategy 4 found nothing tappable
+[08:29:42] picker[speed]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:29:43] tap 860,171
+[08:29:51] shot picker-speed-search: 182781B md5=6eb04617
+[08:29:54] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:29:54] picker[speed]: strategy 5 found nothing tappable
+[08:29:57] picker[speed]: picker cancelled (back on Home) before strat 6
+[08:29:59] === TOOL Video to GIF (slug=gif needle=Video to GIF extra=0) ===
+[08:30:10] tap 691,1152
+[08:30:10] home tap 'Video to GIF' attempt=2 cy=1152 coords=582 1119 800 1185
+[08:30:13] shot picker-gif: 56747B md5=dd66c2ca
+[08:30:21] picker_tap_item: no candidate tap points
+[08:30:21] picker[gif]: strategy 1 found nothing tappable
+[08:30:24] picker[gif]: strategy 2 - drawer -> Downloads folder
+[08:30:27] tap 99,171
+[08:30:31] tap 462,467
+[08:30:33] drawer_tap 'Downloads' -> 176 441 748 494
+[08:30:37] tap 99,787
+[08:30:37] picker: tapped candidate 1 coords=94 782 104 792
+[08:30:42] tap 356,764
+[08:30:42] picker: tapped candidate 2 coords=351 759 361 769
+[08:30:48] tap 540,787
+[08:30:48] picker: tapped candidate 3 coords=535 782 545 792
+[08:30:53] tap 540,754
+[08:30:53] picker: tapped candidate 4 coords=535 749 545 759
+[08:30:58] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:31:02] picker[gif]: strategy 2 tapped an item
+[08:31:16] picker[gif]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:31:16] shot picker-gif-post2: 77522B md5=21c384db
+[08:31:21] picker[gif]: strategy 3 - drawer -> Videos category
+[08:31:23] tap 99,171
+[08:31:27] picker[gif]: Videos root not tapped
+[08:31:29] tap 99,787
+[08:31:29] picker: tapped candidate 1 coords=94 782 104 792
+[08:31:34] tap 356,764
+[08:31:34] picker: tapped candidate 2 coords=351 759 361 769
+[08:31:39] tap 540,787
+[08:31:39] picker: tapped candidate 3 coords=535 782 545 792
+[08:31:44] tap 540,754
+[08:31:44] picker: tapped candidate 4 coords=535 749 545 759
+[08:31:50] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:31:54] picker[gif]: strategy 3 tapped an item
+[08:32:08] picker[gif]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:32:08] shot picker-gif-post3: 141831B md5=7ec209c3
+[08:32:13] picker[gif]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:32:15] tap 99,171
+[08:32:21] tap 99,171
+[08:32:27] tap 99,171
+[08:32:32] tap 99,171
+[08:32:39] tap 259,1237
+[08:32:43] picker_tap_item: no candidate tap points
+[08:32:43] picker[gif]: strategy 4 found nothing tappable
+[08:32:46] picker[gif]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:32:46] tap 860,171
+[08:32:55] shot picker-gif-search: 182774B md5=931b6e6c
+[08:32:58] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:32:58] picker[gif]: strategy 5 found nothing tappable
+[08:33:01] picker[gif]: picker cancelled (back on Home) before strat 6
+[08:33:03] === TOOL Merger (slug=merger needle=Merger extra=0) ===
+[08:33:14] tap 141,1551
+[08:33:14] home tap 'Merger' attempt=2 cy=1551 coords=77 1518 205 1584
+[08:33:17] shot picker-merger: 56285B md5=ee0866a3
+[08:33:25] picker_tap_item: no candidate tap points
+[08:33:25] picker[merger]: strategy 1 found nothing tappable
+[08:33:28] picker[merger]: strategy 2 - drawer -> Downloads folder
+[08:33:30] tap 99,171
+[08:33:35] tap 462,467
+[08:33:37] drawer_tap 'Downloads' -> 176 441 748 494
+[08:33:41] tap 99,787
+[08:33:41] picker: tapped candidate 1 coords=94 782 104 792
+[08:33:46] tap 356,764
+[08:33:46] picker: tapped candidate 2 coords=351 759 361 769
+[08:33:51] tap 540,787
+[08:33:51] picker: tapped candidate 3 coords=535 782 545 792
+[08:33:56] tap 540,754
+[08:33:56] picker: tapped candidate 4 coords=535 749 545 759
+[08:34:02] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:34:06] picker[merger]: strategy 2 tapped an item
+[08:34:20] picker[merger]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:34:20] shot picker-merger-post2: 77825B md5=81c09fae
+[08:34:25] picker[merger]: strategy 3 - drawer -> Videos category
+[08:34:27] tap 99,171
+[08:34:31] picker[merger]: Videos root not tapped
+[08:34:33] tap 99,787
+[08:34:33] picker: tapped candidate 1 coords=94 782 104 792
+[08:34:38] tap 356,764
+[08:34:38] picker: tapped candidate 2 coords=351 759 361 769
+[08:34:43] tap 540,787
+[08:34:43] picker: tapped candidate 3 coords=535 782 545 792
+[08:34:48] tap 540,754
+[08:34:48] picker: tapped candidate 4 coords=535 749 545 759
+[08:34:53] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:34:58] picker[merger]: strategy 3 tapped an item
+[08:35:12] picker[merger]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:35:12] shot picker-merger-post3: 142047B md5=d3462a20
+[08:35:17] picker[merger]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:35:19] tap 99,171
+[08:35:25] tap 99,171
+[08:35:30] tap 99,171
+[08:35:36] tap 99,171
+[08:35:43] tap 259,1237
+[08:35:46] picker_tap_item: no candidate tap points
+[08:35:46] picker[merger]: strategy 4 found nothing tappable
+[08:35:50] picker[merger]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:35:50] tap 860,171
+[08:35:59] shot picker-merger-search: 182844B md5=a057ad27
+[08:36:02] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:36:02] picker[merger]: strategy 5 found nothing tappable
+[08:36:05] picker[merger]: picker cancelled (back on Home) before strat 6
+[08:36:06] === TOOL Audio Extractor (slug=audio needle=Audio Extractor extra=0) ===
+[08:36:18] tap 720,1551
+[08:36:18] home tap 'Audio Extractor' attempt=2 cy=1551 coords=582 1518 859 1584
+[08:36:21] shot picker-audio: 56863B md5=93e028db
+[08:36:29] picker_tap_item: no candidate tap points
+[08:36:29] picker[audio]: strategy 1 found nothing tappable
+[08:36:32] picker[audio]: strategy 2 - drawer -> Downloads folder
+[08:36:34] tap 99,171
+[08:36:38] tap 462,467
+[08:36:40] drawer_tap 'Downloads' -> 176 441 748 494
+[08:36:45] tap 99,787
+[08:36:45] picker: tapped candidate 1 coords=94 782 104 792
+[08:36:50] tap 356,764
+[08:36:50] picker: tapped candidate 2 coords=351 759 361 769
+[08:36:55] tap 540,787
+[08:36:55] picker: tapped candidate 3 coords=535 782 545 792
+[08:37:00] tap 540,754
+[08:37:00] picker: tapped candidate 4 coords=535 749 545 759
+[08:37:06] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:37:10] picker[audio]: strategy 2 tapped an item
+[08:37:24] picker[audio]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:37:24] shot picker-audio-post2: 77793B md5=f06a0c9e
+[08:37:29] picker[audio]: strategy 3 - drawer -> Videos category
+[08:37:31] tap 99,171
+[08:37:34] picker[audio]: Videos root not tapped
+[08:37:37] tap 99,787
+[08:37:37] picker: tapped candidate 1 coords=94 782 104 792
+[08:37:42] tap 356,764
+[08:37:42] picker: tapped candidate 2 coords=351 759 361 769
+[08:37:47] tap 540,787
+[08:37:47] picker: tapped candidate 3 coords=535 782 545 792
+[08:37:52] tap 540,754
+[08:37:52] picker: tapped candidate 4 coords=535 749 545 759
+[08:37:57] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:38:02] picker[audio]: strategy 3 tapped an item
+[08:38:16] picker[audio]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:38:16] shot picker-audio-post3: 141366B md5=cc00149d
+[08:38:21] picker[audio]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:38:23] tap 99,171
+[08:38:29] tap 99,171
+[08:38:34] tap 99,171
+[08:38:40] tap 99,171
+[08:38:47] tap 259,1237
+[08:38:50] picker_tap_item: no candidate tap points
+[08:38:50] picker[audio]: strategy 4 found nothing tappable
+[08:38:54] picker[audio]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:38:54] tap 860,171
+[08:39:03] shot picker-audio-search: 182952B md5=a04ff222
+[08:39:06] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:39:06] picker[audio]: strategy 5 found nothing tappable
+[08:39:09] picker[audio]: picker cancelled (back on Home) before strat 6
+[08:39:10] === TOOL Video to Images (slug=images needle=Video to Images extra=0) ===
+[08:39:21] tap 310,1768
+[08:39:21] home tap 'Video to Images' attempt=2 cy=1768 coords=165 1735 455 1801
+[08:39:25] shot picker-images: 56903B md5=2a1b82e4
+[08:39:33] picker_tap_item: no candidate tap points
+[08:39:33] picker[images]: strategy 1 found nothing tappable
+[08:39:36] picker[images]: strategy 2 - drawer -> Downloads folder
+[08:39:38] tap 99,171
+[08:39:42] tap 462,467
+[08:39:44] drawer_tap 'Downloads' -> 176 441 748 494
+[08:39:49] tap 99,787
+[08:39:49] picker: tapped candidate 1 coords=94 782 104 792
+[08:39:54] tap 356,764
+[08:39:54] picker: tapped candidate 2 coords=351 759 361 769
+[08:39:59] tap 540,787
+[08:39:59] picker: tapped candidate 3 coords=535 782 545 792
+[08:40:04] tap 540,754
+[08:40:04] picker: tapped candidate 4 coords=535 749 545 759
+[08:40:09] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:40:14] picker[images]: strategy 2 tapped an item
+[08:40:28] picker[images]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:40:28] shot picker-images-post2: 77649B md5=0112705f
+[08:40:33] picker[images]: strategy 3 - drawer -> Videos category
+[08:40:35] tap 99,171
+[08:40:38] picker[images]: Videos root not tapped
+[08:40:40] tap 99,787
+[08:40:40] picker: tapped candidate 1 coords=94 782 104 792
+[08:40:45] tap 356,764
+[08:40:45] picker: tapped candidate 2 coords=351 759 361 769
+[08:40:51] tap 540,787
+[08:40:51] picker: tapped candidate 3 coords=535 782 545 792
+[08:40:56] tap 540,754
+[08:40:56] picker: tapped candidate 4 coords=535 749 545 759
+[08:41:01] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:41:06] picker[images]: strategy 3 tapped an item
+[08:41:19] picker[images]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:41:20] shot picker-images-post3: 141065B md5=cdcf3ca7
+[08:41:25] picker[images]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:41:27] tap 99,171
+[08:41:32] tap 99,171
+[08:41:38] tap 99,171
+[08:41:44] tap 99,171
+[08:41:51] tap 259,1237
+[08:41:54] picker_tap_item: no candidate tap points
+[08:41:54] picker[images]: strategy 4 found nothing tappable
+[08:41:57] picker[images]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:41:58] tap 860,171
+[08:42:06] shot picker-images-search: 182388B md5=9ea07c8d
+[08:42:09] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:42:09] picker[images]: strategy 5 found nothing tappable
+[08:42:13] picker[images]: picker cancelled (back on Home) before strat 6
+[08:42:14] == expanded coverage: Compressor WhatsApp preset (extra) ==
+[08:42:14] === TOOL Compressor (WhatsApp preset) (slug=compressor-whatsapp needle=WhatsApp extra=1) ===
+[08:42:22] tap 154,715
+[08:42:22] home tap 'WhatsApp' attempt=1 cy=715 coords=72 682 237 748
+[08:42:25] shot picker-compressor-whatsapp: 56444B md5=eabda445
+[08:42:33] picker_tap_item: no candidate tap points
+[08:42:33] picker[compressor-whatsapp]: strategy 1 found nothing tappable
+[08:42:36] picker[compressor-whatsapp]: strategy 2 - drawer -> Downloads folder
+[08:42:38] tap 99,171
+[08:42:43] tap 462,467
+[08:42:45] drawer_tap 'Downloads' -> 176 441 748 494
+[08:42:49] tap 99,787
+[08:42:49] picker: tapped candidate 1 coords=94 782 104 792
+[08:42:54] tap 356,764
+[08:42:54] picker: tapped candidate 2 coords=351 759 361 769
+[08:42:59] tap 540,787
+[08:42:59] picker: tapped candidate 3 coords=535 782 545 792
+[08:43:04] tap 540,754
+[08:43:04] picker: tapped candidate 4 coords=535 749 545 759
+[08:43:10] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:43:14] picker[compressor-whatsapp]: strategy 2 tapped an item
+[08:43:28] picker[compressor-whatsapp]: still in picker after strategy 2 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:43:28] shot picker-compressor-whatsapp-post2: 77842B md5=0d05d49c
+[08:43:33] picker[compressor-whatsapp]: strategy 3 - drawer -> Videos category
+[08:43:35] tap 99,171
+[08:43:38] picker[compressor-whatsapp]: Videos root not tapped
+[08:43:41] tap 99,787
+[08:43:41] picker: tapped candidate 1 coords=94 782 104 792
+[08:43:46] tap 356,764
+[08:43:46] picker: tapped candidate 2 coords=351 759 361 769
+[08:43:51] tap 540,787
+[08:43:51] picker: tapped candidate 3 coords=535 782 545 792
+[08:43:56] tap 540,754
+[08:43:56] picker: tapped candidate 4 coords=535 749 545 759
+[08:44:01] picker: tapped candidate 5 coords=S 94 782 104 792
+[08:44:06] picker[compressor-whatsapp]: strategy 3 tapped an item
+[08:44:20] picker[compressor-whatsapp]: still in picker after strategy 3 (evidence saved; staying in picker for next strategies - backing out cancels it)
+[08:44:20] shot picker-compressor-whatsapp-post3: 140902B md5=56d5f418
+[08:44:25] picker[compressor-whatsapp]: strategy 4 - drawer -> internal storage -> Movies folder
+[08:44:27] tap 99,171
+[08:44:33] tap 99,171
+[08:44:38] tap 99,171
+[08:44:44] tap 99,171
+[08:44:51] tap 259,1237
+[08:44:54] picker_tap_item: no candidate tap points
+[08:44:54] picker[compressor-whatsapp]: strategy 4 found nothing tappable
+[08:44:57] picker[compressor-whatsapp]: strategy 5 - DocumentsUI search for cutline-test (scoped to current root)
+[08:44:58] tap 860,171
+[08:45:06] shot picker-compressor-whatsapp-search: 196986B md5=f7de7972
+[08:45:10] picker_tap_item: not in DocumentsUI (pkg=package="com.cutline.app"), refusing to tap
+[08:45:10] picker[compressor-whatsapp]: strategy 5 found nothing tappable
+[08:45:13] picker[compressor-whatsapp]: picker cancelled (back on Home) before strat 6
+[08:45:14] == app restart test ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 989
+WaitTime: 996
+Complete
+[08:45:25] shot restart-home: 196986B md5=f7de7972
+[08:45:27] == final logcat + crash/ANR analysis ==
+[08:45:27] logcat-full.txt lines: 12817
+generated_utc: Sun Dec 27 08:45:27 UTC 2026
+logcat_lines: 12817
+fatal_exception_hits: 0
+anr_hits: 0
+process_died_hits: 0
+live_pid_missing_events:
+verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)
+[08:45:27] == screenshot inventory + blank-screen analysis ==
+shot-back-home-projects.png | size=194163 | md5=16cfa778 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-back-home-settings.png | size=194163 | md5=16cfa778 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-home.png | size=194163 | md5=16cfa778 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-audio-post2.png | size=77793 | md5=f06a0c9e | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-audio-post3.png | size=141366 | md5=cc00149d | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-audio-search.png | size=182952 | md5=a04ff222 | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-picker-audio.png | size=56863 | md5=93e028db | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-compressor-post2.png | size=77789 | md5=6a5d6e97 | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-compressor-post3.png | size=141308 | md5=8f948280 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-compressor-search.png | size=196451 | md5=47110654 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-compressor-whatsapp-post2.png | size=77842 | md5=0d05d49c | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-compressor-whatsapp-post3.png | size=140902 | md5=56d5f418 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-compressor-whatsapp-search.png | size=196986 | md5=f7de7972 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-compressor-whatsapp.png | size=56444 | md5=eabda445 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-compressor.png | size=56205 | md5=54e815b4 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-crop-post2.png | size=77964 | md5=fce06774 | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-crop-post3.png | size=141962 | md5=1f591590 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-crop-search.png | size=197302 | md5=bc9ef3c4 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-crop.png | size=56424 | md5=86295f3a | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-gif-post2.png | size=77522 | md5=21c384db | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-gif-post3.png | size=141831 | md5=7ec209c3 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-gif-search.png | size=182774 | md5=931b6e6c | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-picker-gif.png | size=56747 | md5=dd66c2ca | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-images-post2.png | size=77649 | md5=0112705f | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-images-post3.png | size=141065 | md5=cdcf3ca7 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-images-search.png | size=182388 | md5=9ea07c8d | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-picker-images.png | size=56903 | md5=2a1b82e4 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-merger-post2.png | size=77825 | md5=81c09fae | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-merger-post3.png | size=142047 | md5=d3462a20 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-merger-search.png | size=182844 | md5=a057ad27 | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-picker-merger.png | size=56285 | md5=ee0866a3 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-rotate-post2.png | size=77290 | md5=2f56142c | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-rotate-post3.png | size=141751 | md5=83828242 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-rotate-search.png | size=197300 | md5=58e7eac0 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-rotate.png | size=56176 | md5=cbe78e68 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-speed-post2.png | size=77332 | md5=bba3937d | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-speed-post3.png | size=141934 | md5=61ad1c01 | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-speed-search.png | size=182781 | md5=6eb04617 | unique_colors=- (size-heuristic) | nodes=53 texts=27 | verdict=OK
+shot-picker-speed.png | size=56419 | md5=de074c2d | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-splitter-post2.png | size=77570 | md5=9a712747 | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-splitter-post3.png | size=141374 | md5=f24d277d | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-splitter-search.png | size=196451 | md5=4bbc42d0 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-splitter.png | size=56277 | md5=1473d49e | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-picker-trimmer-post2.png | size=77553 | md5=0912a5a5 | unique_colors=- (size-heuristic) | nodes=55 texts=9 | verdict=OK
+shot-picker-trimmer-post3.png | size=141591 | md5=79a9186a | unique_colors=- (size-heuristic) | nodes=167 texts=23 | verdict=OK
+shot-picker-trimmer-search.png | size=197191 | md5=ab3466eb | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-trimmer.png | size=55754 | md5=c675a418 | unique_colors=- (size-heuristic) | nodes=42 texts=5 | verdict=OK
+shot-projects.png | size=79237 | md5=f44c6ca2 | unique_colors=- (size-heuristic) | nodes=18 texts=4 | verdict=OK
+shot-restart-home.png | size=196986 | md5=f7de7972 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-settings-bottom.png | size=96405 | md5=9f963010 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-settings.png | size=96405 | md5=9f963010 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+[08:45:28] SUMMARY.md written (160 lines)
+[08:45:28] == shutdown emulator ==
+[08:45:31] DONE_WITH_FAILURES core=0 tools=1 crash=0 (evidence complete; see SUMMARY.md)
