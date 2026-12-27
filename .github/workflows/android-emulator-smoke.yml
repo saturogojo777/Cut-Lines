@@ -1,0 +1,176 @@
+# Minimal Android emulator visual-testing proof of concept (FileBound/Cutline).
+#
+# Builds the debug APK, boots a headless Android emulator on GitHub-hosted
+# runners (public repo -> free Linux minutes, no paid service, no secrets),
+# installs + launches the app, captures two real screenshots (Home + Settings),
+# and collects logcat. Screenshots/logs are uploaded as GitHub Actions
+# artifacts ONLY (never committed to a branch) for later visual inspection.
+#
+# This is intentionally SEPARATE from .github/workflows/android.yml so it
+# never interferes with the normal build/lint/test pipeline.
+
+name: Android Emulator Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [emulator-smoke-poc]
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/wrapper/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - '.github/workflows/android-emulator-smoke.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle (dependency + wrapper + build caching)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Hosted Android SDK (platform 36 + build-tools)
+        run: |
+          set -euo pipefail
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Guardrail — no INTERNET permission in manifests
+        run: |
+          set -euo pipefail
+          if grep -RIn --include='AndroidManifest.xml' 'android.permission.INTERNET' app/src core/src; then
+            echo "::error title=INTERNET permission forbidden::Cutline must never request INTERNET."
+            exit 1
+          fi
+          echo "No INTERNET permission in source manifests — OK"
+
+      - name: Assemble debug APK
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --console=plain assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cutline-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  emulator-smoke:
+    name: Boot emulator, launch app, screenshot
+    needs: build-apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cutline-debug-apk
+          path: .
+
+      - name: Accept Android SDK licenses (best-effort, idempotent)
+        run: |
+          set -euo pipefail
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+
+      - name: Boot emulator, install, launch, screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -euo pipefail
+            APK="app-debug.apk"
+            echo "APK: $APK ($(stat -c%s "$APK" 2>/dev/null || echo ?) bytes)"
+
+            adb shell getprop ro.build.version.sdk
+            adb shell wm size || true
+            adb shell wm dismiss-keyguard 2>/dev/null || true
+
+            echo "== install =="
+            adb install -r -t "$APK"
+            echo "installed packages:"; adb shell pm list packages | grep -i cutline || true
+
+            echo "== launch MainActivity =="
+            adb shell am start -n com.cutline.app/.MainActivity
+            sleep 8
+            adb shell wm dismiss-keyguard 2>/dev/null || true
+
+            echo "== screenshot: home =="
+            adb shell screencap -p /sdcard/home.png
+            adb pull /sdcard/home.png home.png
+            echo "home.png: $(stat -c%s home.png) bytes"
+
+            echo "== navigate to Settings (uiautomator) =="
+            sleep 1
+            adb shell uiautomator dump /sdcard/ui.xml || true
+            adb pull /sdcard/ui.xml ui.xml || true
+            SETTINGS_BOUNDS=$(grep -o 'content-desc="Settings"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui.xml | head -1 || true)
+            if [ -z "${SETTINGS_BOUNDS:-}" ]; then
+              echo "Settings node not found via uiautomator; using corner fallback"
+              SIZE=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | head -1)
+              W=${SIZE%x*}; H=${SIZE#*x}
+              CX=$((W - 70)); CY=70
+            else
+              COORDS=$(echo "$SETTINGS_BOUNDS" | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/')
+              X1=$(echo "$COORDS" | cut -d' ' -f1)
+              Y1=$(echo "$COORDS" | cut -d' ' -f2)
+              X2=$(echo "$COORDS" | cut -d' ' -f3)
+              Y2=$(echo "$COORDS" | cut -d' ' -f4)
+              CX=$(( (X1 + X2) / 2 ))
+              CY=$(( (Y1 + Y2) / 2 ))
+            fi
+            echo "tap Settings at $CX,$CY"
+            adb shell input tap "$CX" "$CY"
+            sleep 4
+            adb shell screencap -p /sdcard/settings.png
+            adb pull /sdcard/settings.png settings.png
+            echo "settings.png: $(stat -c%s settings.png) bytes"
+
+            echo "== logcat =="
+            adb logcat -d -t 800 > logcat.txt 2>&1 || true
+            adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception" > cutline-log.txt 2>&1 || true
+            echo "logcat.txt lines: $(wc -l < logcat.txt)"
+
+      - name: Upload screenshot + log artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-screenshots
+          if-no-files-found: warn
+          path: |
+            home.png
+            settings.png
+            logcat.txt
+            cutline-log.txt
+            ui.xml
