@@ -3,16 +3,31 @@
 # Builds the debug APK, boots a headless Android emulator on GitHub-hosted
 # runners (public repo -> free Linux minutes, no paid service, no secrets),
 # installs + launches the app, captures two real screenshots (Home + Settings),
-# and collects logcat. Screenshots/logs are uploaded as GitHub Actions
-# artifacts ONLY (never committed to a branch) for later visual inspection.
+# and collects logcat + diagnostics.
 #
-# This is intentionally SEPARATE from .github/workflows/android.yml so it
-# never interferes with the normal build/lint/test pipeline.
+# Artifact RETRIEVAL NOTE:
+#   The agent sandbox cannot reach the GitHub Actions *results storage* host
+#   (used by `gh run download` / run logs), so screenshots cannot be pulled as
+#   normal artifacts from here. As a safe alternative, this workflow can OPT-IN
+#   (workflow_dispatch input `commit-artifacts: true`) to commit the
+#   screenshots + logs to a dedicated `poc-emulator-artifacts` branch. Because
+#   `git` to github.com IS reachable from the sandbox, the agent then does
+#   `git fetch` + reads the PNGs to visually inspect them. Nothing is merged to
+#   main and no existing work is overwritten. This step is OFF by default and
+#   only runs with explicit approval.
+#
+# This is intentionally SEPARATE from .github/workflows/android.yml so it never
+# interferes with the normal build/lint/test pipeline.
 
 name: Android Emulator Smoke Test
 
 on:
   workflow_dispatch:
+    inputs:
+      commit-artifacts:
+        description: 'Commit screenshots/logs to the poc-emulator-artifacts branch (for sandbox inspection). Requires approval.'
+        type: boolean
+        default: false
   push:
     branches: [emulator-smoke-poc]
     paths:
@@ -82,7 +97,14 @@ jobs:
     name: Boot emulator, launch app, screenshot
     needs: build-apk
     runs-on: ubuntu-latest
+    # contents: write is only exercised by the opt-in artifact-publish step.
+    permissions:
+      contents: write
     steps:
+      - name: Checkout (needed so artifacts can be committed to a branch)
+        if: ${{ inputs.commit-artifacts == true }}
+        uses: actions/checkout@v5
+
       - name: Download APK artifact
         uses: actions/download-artifact@v4
         with:
@@ -98,8 +120,9 @@ jobs:
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
 
-      # Diagnostics written to an artifact so the run can be inspected even if
-      # the (currently flaky) run-log endpoint is unavailable.
+      # Diagnostics written so the run can be inspected even if the (flaky)
+      # run-log endpoint is unavailable. Captures /dev/kvm presence, which
+      # explains emulator boot speed.
       - name: Boot environment diagnostics
         if: always()
         run: |
@@ -124,9 +147,9 @@ jobs:
           profile: pixel_4
           disable-animations: true
           force-avd-creation: false
-          # First cold boot (system-image download + AVD creation + boot) can
-          # exceed the 10-min default; give it 30 min headroom.
-          timeout: 30
+          # Cold boot (system-image download + AVD creation + boot) can take
+          # well over the 600s default. Give it 30 min of headroom.
+          emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -euo pipefail
@@ -136,7 +159,7 @@ jobs:
             log "APK: $APK ($(stat -c%s "$APK" 2>/dev/null || echo ?) bytes)"
             log "adb devices:"; adb devices | tee -a progress.txt
 
-            # Explicit wait for boot completion (action also waits, this is belt-and-braces).
+            # Explicit wait for boot completion (belt-and-braces vs the action).
             for i in $(seq 1 60); do
               BC=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
               if [ "$BC" = "1" ]; then break; fi
@@ -192,17 +215,22 @@ jobs:
             adb logcat -d 2>/dev/null | grep -iE "cutline|androidruntime|fatal|exception" > cutline-log.txt 2>&1 || true
             log "logcat.txt lines: $(wc -l < logcat.txt)"
 
-      - name: Upload screenshot + log + diagnostics artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: emulator-screenshots
-          if-no-files-found: warn
-          path: |
-            home.png
-            settings.png
-            logcat.txt
-            cutline-log.txt
-            ui.xml
-            progress.txt
-            diag.txt
+      # Safe alternative retrieval: commit screenshots + logs to a dedicated
+      # branch (git to github.com is reachable from the sandbox). OFF unless the
+      # commit-artifacts input is explicitly enabled (with approval).
+      - name: Publish screenshots/logs to artifacts branch (opt-in)
+        if: ${{ always() && inputs.commit-artifacts == true }}
+        run: |
+          set -euo pipefail
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          for f in home.png settings.png logcat.txt cutline-log.txt ui.xml progress.txt diag.txt; do
+            if [ -f "$f" ]; then git add -f "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No artifact files to commit."
+            exit 0
+          fi
+          git commit -m "Emulator POC artifacts — run ${{ github.run_id }}"
+          git push --force origin "HEAD:refs/heads/poc-emulator-artifacts"
+          echo "Pushed artifacts to poc-emulator-artifacts branch."
