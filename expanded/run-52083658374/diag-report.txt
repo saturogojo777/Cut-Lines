@@ -1,0 +1,32 @@
+--- E0 baseline: open in-app picker, Downloads list ---
+[e0-baseline] pkg=package="com.android.documentsui"
+[e0-baseline]     mResumedActivity: ActivityRecord{9b86ce0 u0 com.android.documentsui/.picker.PickActivity t9}
+--- E1 tap Large files chip (touch sanity in list header area) ---
+[e1-chip] pkg=package="com.android.documentsui"
+[e1-chip]     mResumedActivity: ActivityRecord{9b86ce0 u0 com.android.documentsui/.picker.PickActivity t9}
+--- E2 standalone OPEN_DOCUMENT: tap thumbnail, picker should finish ---
+[e2-open-start] pkg=package="com.android.documentsui"
+[e2-open-start]     mResumedActivity: ActivityRecord{11201e1 u0 com.android.documentsui/.picker.PickActivity t10}
+E2 thumb_point=-59 758
+[e2-open-after-tap] pkg=package="com.android.documentsui"
+[e2-open-after-tap]     mResumedActivity: ActivityRecord{11201e1 u0 com.android.documentsui/.picker.PickActivity t10}
+--- E3 standalone GET_CONTENT: tap thumbnail, picker should finish ---
+[e3-getcontent-start] pkg=package="com.android.documentsui"
+[e3-getcontent-start]     mResumedActivity: ActivityRecord{342f97a u0 com.android.documentsui/.picker.PickActivity t10}
+E3 thumb_point=-59 758
+[e3-getcontent-after-tap] pkg=package="com.android.documentsui"
+[e3-getcontent-after-tap]     mResumedActivity: ActivityRecord{342f97a u0 com.android.documentsui/.picker.PickActivity t10}
+--- E4 in-app: single tap thumbnail, hunt for Open/confirm affordance ---
+[e4-before-tap] pkg=package="com.android.documentsui"
+[e4-before-tap]     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+E4 thumb_point=-59 758
+[e4-after-tap] pkg=package="com.android.documentsui"
+[e4-after-tap]     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+E4 no Open affordance in dump
+--- E5 in-app: manual motionevent DOWN/UP on thumbnail ---
+[e5-after-motionevent] pkg=package="com.android.documentsui"
+[e5-after-motionevent]     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+--- E6 in-app: long-press (700ms) thumbnail, hunt selection/Open ---
+[e6-after-longpress] pkg=package="com.android.documentsui"
+[e6-after-longpress]     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+E6 no Open affordance after long-press

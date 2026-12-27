@@ -1,0 +1,1 @@
+home | PASS | marker found nodes=56 shot=shot-home.png ui=ui-home.xml

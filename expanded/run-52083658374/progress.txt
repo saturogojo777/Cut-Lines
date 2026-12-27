@@ -1,0 +1,97 @@
+[08:50:00] APK: app-debug.apk (14832384 bytes)
+[08:50:00] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[08:50:00] adb: Android Debug Bridge version 1.0.41
+[08:50:00] == create AVD poc (api 30, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[08:50:01] emulator -list-avds (after create):
+poc
+[08:50:01] emulator -list-avds (final):
+poc
+[08:50:01] == launch emulator (headless, accel on, swiftshader) ==
+[08:50:01] emulator pid: 3095
+[08:50:01] == wait for boot_completed (max ~15 min) ==
+[08:50:32] boot_completed=1 after 40s
+[08:50:32] sdk=30
+[08:50:32] abi=x86_64
+[08:50:32] model=Android SDK built for x86_64
+[08:50:34] == seed test video (5s, 320x240, with silent-tone audio) ==
+[08:50:34] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[08:50:45] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[08:50:45] seed generated via ffmpeg (185325 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 3.2 MB/s (185325 bytes in 0.056s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 216.3 MB/s (185325 bytes in 0.001s)
+[08:50:49] seed mediaquery cutline-test matches: 2 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[08:50:49] == install ==
+Performing Streamed Install
+Success
+[08:50:49] installed packages:
+package:com.cutline.app
+[08:50:49] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 2861
+WaitTime: 2868
+Complete
+[08:51:00] == expanded coverage: Home ==
+[08:51:00] shot home: 194848B md5=baa4054a
+[08:51:02] == picker-diag mode: running diagnostics, then exiting early ==
+[08:51:02] === PICKER DIAG BEGIN ===
+[08:51:06] tap 339,927
+[08:51:10] diag: in-app picker open (attempt 1)
+[08:51:12] tap 99,171
+[08:51:16] tap 462,467
+[08:51:18] drawer_tap 'Downloads' -> 176 441 748 494
+[08:51:21] tap 948,605
+[08:51:21] diag: list view on
+[08:51:26] shot diag-e0-baseline: 78001B md5=b92a4866
+[08:51:27] diag[e0-baseline]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{9b86ce0 u0 com.android.documentsui/.picker.PickActivity t9}
+[08:51:29] tap 182,457
+[08:51:29] diag: tapped Large files chip coords=22 391 343 523
+[08:51:32] shot diag-e1-chip: 74463B md5=c1bbd173
+[08:51:33] diag[e1-chip]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{9b86ce0 u0 com.android.documentsui/.picker.PickActivity t9}
+[08:51:35] tap 182,457
+[08:51:35] diag: tapped Large files chip again (toggle off) coords=22 391 343 523
+[08:51:44] shot diag-e2-open-start: 56264B md5=32449976
+[08:51:46] diag[e2-open-start]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{11201e1 u0 com.android.documentsui/.picker.PickActivity t10}
+[08:51:48] tap 99,171
+[08:51:52] tap 462,467
+[08:51:54] drawer_tap 'Downloads' -> 176 441 748 494
+[08:51:58] diag: E2 tapped standalone thumbnail -59 758
+[08:52:01] shot diag-e2-open-after-tap: 78454B md5=89dac4d6
+[08:52:02] diag[e2-open-after-tap]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{11201e1 u0 com.android.documentsui/.picker.PickActivity t10}
+[08:52:10] shot diag-e3-getcontent-start: 72267B md5=1d386231
+[08:52:12] diag[e3-getcontent-start]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{342f97a u0 com.android.documentsui/.picker.PickActivity t10}
+[08:52:14] tap 99,171
+[08:52:18] tap 462,467
+[08:52:20] drawer_tap 'Downloads' -> 176 441 748 494
+[08:52:25] diag: E3 tapped standalone thumbnail -59 758
+[08:52:27] shot diag-e3-getcontent-after-tap: 78454B md5=89dac4d6
+[08:52:28] diag[e3-getcontent-after-tap]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{342f97a u0 com.android.documentsui/.picker.PickActivity t10}
+[08:52:32] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[08:52:37] ensure_home(2): not on Home (pkg=package="com.android.documentsui"), pressing BACK
+[08:52:43] tap 339,927
+[08:52:48] diag: in-app picker open (attempt 1)
+[08:52:50] tap 99,171
+[08:52:54] tap 462,467
+[08:52:56] drawer_tap 'Downloads' -> 176 441 748 494
+[08:53:01] shot diag-e4-before-tap: 78549B md5=ab46c7a6
+[08:53:02] diag[e4-before-tap]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+[08:53:04] diag: E4 tapped thumbnail -59 758
+[08:53:07] shot diag-e4-after-tap: 78549B md5=ab46c7a6
+[08:53:08] diag[e4-after-tap]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+[08:53:11] diag: E5 motionevent -59 758
+[08:53:13] shot diag-e5-after-motionevent: 78549B md5=ab46c7a6
+[08:53:15] diag[e5-after-motionevent]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+[08:53:18] diag: E6 long-press -59 758
+[08:53:20] shot diag-e6-after-longpress: 78549B md5=ab46c7a6
+[08:53:21] diag[e6-after-longpress]: pkg=package="com.android.documentsui" |     mResumedActivity: ActivityRecord{3c73a82 u0 com.android.documentsui/.picker.PickActivity t9}
+[08:53:21] === PICKER DIAG END ===
