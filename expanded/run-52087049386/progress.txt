@@ -1,0 +1,126 @@
+[09:20:39] APK: app-debug.apk (14832384 bytes)
+[09:20:39] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[09:20:39] adb: Android Debug Bridge version 1.0.41
+[09:20:39] == create AVD poc (api 33, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[09:20:40] emulator -list-avds (after create):
+poc
+[09:20:40] emulator -list-avds (final):
+poc
+[09:20:40] == launch emulator (headless, accel on, swiftshader) ==
+[09:20:40] emulator pid: 3077
+[09:20:40] == wait for boot_completed (max ~15 min) ==
+[09:21:21] boot_completed=1 after 50s
+[09:21:21] sdk=33
+[09:21:21] abi=x86_64
+[09:21:21] model=Android SDK built for x86_64
+[09:21:21] == seed test video (5s, 320x240, with silent-tone audio) ==
+[09:21:21] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[09:21:27] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[09:21:28] seed generated via ffmpeg (185260 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 52.0 MB/s (185260 bytes in 0.003s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 270.9 MB/s (185260 bytes in 0.001s)
+[09:21:32] seed mediaquery cutline-test matches: 2 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[09:21:32] == install ==
+Performing Streamed Install
+Success
+[09:21:32] installed packages:
+package:com.cutline.app
+[09:21:32] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1741
+WaitTime: 1743
+Complete
+[09:21:42] == expanded coverage: Home ==
+[09:21:42] shot home: 192471B md5=0212f14d
+[09:21:44] == picker-diag mode: running diagnostics, then exiting early ==
+[09:21:44] === PICKER DIAG BEGIN ===
+[09:21:48] tap 340,910
+[09:21:53] diag: in-app picker open (attempt 1)
+[09:21:55] diag: Downloads drawer tap failed
+[09:22:00] shot diag-e0-baseline: 251578B md5=faf7cc2e
+[09:22:02] diag[e0-baseline]: pkg=package="com.android.providers.media.module" | 
+[09:22:07] shot diag-e1-chip: 251609B md5=8ea8e506
+[09:22:08] diag[e1-chip]: pkg=package="com.android.providers.media.module" | 
+[09:22:18] shot diag-e2-open-start: 187737B md5=4bd4657c
+[09:22:20] diag[e2-open-start]: pkg=package="com.android.documentsui" | 
+[09:22:22] tap 77,132
+[09:22:26] tap 462,604
+[09:22:28] drawer_tap 'Downloads' -> 176 578 748 631
+[09:22:31] tap 948,544
+[09:22:31] diag: list view on
+[09:22:35] diag: E2 tapped standalone thumbnail 99 721
+[09:22:38] shot diag-e2-open-after-tap: 73288B md5=746de7da
+[09:22:40] diag[e2-open-after-tap]: pkg=package="com.android.documentsui" | 
+[09:22:47] shot diag-e3-getcontent-start: 206099B md5=2e021fe2
+[09:22:49] diag[e3-getcontent-start]: pkg=package="com.android.documentsui" | 
+[09:22:51] tap 77,132
+[09:22:55] tap 462,604
+[09:22:57] drawer_tap 'Downloads' -> 176 578 748 631
+[09:23:02] diag: E3 tapped standalone thumbnail 99 721
+[09:23:05] shot diag-e3-getcontent-after-tap: 82431B md5=e3cf0de9
+[09:23:07] diag[e3-getcontent-after-tap]: pkg=package="com.android.documentsui" | 
+[09:23:10] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[09:23:16] ensure_home(2): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:23:22] ensure_home(3): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:23:28] ensure_home(4): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:23:34] ensure_home(5): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:23:40] ensure_home(6): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:23:48] diag: picker already open (attempt 1)
+[09:23:50] diag: Downloads drawer tap failed
+[09:23:55] shot diag-e4-before-tap: 252344B md5=73158c16
+[09:23:57] diag[e4-before-tap]: pkg=package="com.android.providers.media.module" | 
+[09:24:01] shot diag-e4-after-tap: 251946B md5=773c6989
+[09:24:03] diag[e4-after-tap]: pkg=package="com.android.providers.media.module" | 
+[09:24:07] shot diag-e5-after-motionevent: 251946B md5=773c6989
+[09:24:09] diag[e5-after-motionevent]: pkg=package="com.android.providers.media.module" | 
+[09:24:14] shot diag-e6-after-longpress: 251978B md5=d6c54d9b
+[09:24:16] diag[e6-after-longpress]: pkg=package="com.android.providers.media.module" | 
+[09:24:23] tap 77,132
+[09:24:27] tap 151,264
+[09:24:29] drawer_tap 'Downloads' -> 0 198 303 330
+[09:24:40] shot diag-e7-keyboard-enter: 82232B md5=7fcd7e45
+[09:24:42] diag[e7-keyboard-enter]: pkg=package="com.android.documentsui" | 
+[09:24:47] shot diag-e7-keyboard-center: 81234B md5=291c96a4
+[09:24:49] diag[e7-keyboard-center]: pkg=package="com.android.documentsui" | 
+[09:24:56] tap 77,132
+[09:25:00] tap 151,264
+[09:25:02] drawer_tap 'Downloads' -> 0 198 303 330
+[09:25:08] diag: E8 sendevent tap dev=/dev/input/event2 at 3006,10366
+[09:25:10] shot diag-e8-sendevent: 80765B md5=15a5f5b2
+[09:25:12] diag[e8-sendevent]: pkg=package="com.android.documentsui" | 
+[09:25:19] tap 77,132
+[09:25:23] tap 151,264
+[09:25:25] drawer_tap 'Downloads' -> 0 198 303 330
+[09:25:28] tap 948,412
+[09:25:28] diag: list view on
+[09:25:33] diag: E9 cmd input tap 99 589
+[09:25:35] shot diag-e9-cmdinput: 94290B md5=c4b22b97
+[09:25:37] diag[e9-cmdinput]: pkg=package="com.android.documentsui" | 
+[09:25:39] diag: E9b input -d 0 tap 99 589
+[09:25:41] shot diag-e9b-input-d0: 110777B md5=7e6246b4
+[09:25:43] diag[e9b-input-d0]: pkg=package="com.android.documentsui" | 
+[09:25:46] ensure_home(1): stranded outside app (pkg=package="com.android.launcher3"), relaunching Cutline
+[09:25:52] ensure_home(2): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:25:58] ensure_home(3): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:26:04] ensure_home(4): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:26:10] ensure_home(5): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:26:16] ensure_home(6): stranded outside app (pkg=package="com.android.providers.media.module"), relaunching Cutline
+[09:26:24] diag: picker already open (attempt 1)
+[09:26:27] shot diag-e10-picker-open: 252315B md5=0af4edac
+[09:26:29] diag[e10-picker-open]: pkg=package="com.android.providers.media.module" | 
+[09:26:31] tap 177,1493
+[09:26:31] diag: E10 tapped picker item 0 1316 354 1671
+[09:26:33] shot diag-e10-after-tap: 191547B md5=fac10be1
+[09:26:35] diag[e10-after-tap]: pkg=package="com.cutline.app" | 
+[09:26:35] === PICKER DIAG END ===

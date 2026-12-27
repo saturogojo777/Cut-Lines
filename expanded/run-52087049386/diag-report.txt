@@ -1,0 +1,58 @@
+--- E0 baseline: open in-app picker, Downloads list ---
+[e0-baseline] pkg=package="com.android.providers.media.module"
+[e0-baseline] 
+--- E1 tap Large files chip (touch sanity in list header area) ---
+[e1-chip] pkg=package="com.android.providers.media.module"
+[e1-chip] 
+--- E2 standalone OPEN_DOCUMENT: tap thumbnail, picker should finish ---
+[e2-open-start] pkg=package="com.android.documentsui"
+[e2-open-start] 
+E2 thumb_point=99 721
+[e2-open-after-tap] pkg=package="com.android.documentsui"
+[e2-open-after-tap] 
+--- E3 standalone GET_CONTENT: tap thumbnail, picker should finish ---
+[e3-getcontent-start] pkg=package="com.android.documentsui"
+[e3-getcontent-start] 
+E3 thumb_point=99 721
+[e3-getcontent-after-tap] pkg=package="com.android.documentsui"
+[e3-getcontent-after-tap] 
+--- E4 in-app: single tap thumbnail, hunt for Open/confirm affordance ---
+[e4-before-tap] pkg=package="com.android.providers.media.module"
+[e4-before-tap] 
+E4 thumb_point=
+[e4-after-tap] pkg=package="com.android.providers.media.module"
+[e4-after-tap] 
+E4 no Open affordance in dump
+--- E5 in-app: manual motionevent DOWN/UP on thumbnail ---
+[e5-after-motionevent] pkg=package="com.android.providers.media.module"
+[e5-after-motionevent] 
+--- E6 in-app: long-press (700ms) thumbnail, hunt selection/Open ---
+[e6-after-longpress] pkg=package="com.android.providers.media.module"
+[e6-after-longpress] 
+E6 no Open affordance after long-press
+--- E7 standalone OPEN_DOCUMENT keyboard: DPAD_DOWN x6 then ENTER ---
+E7 focused node:
+<node index="0" text="" resource-id="com.android.documentsui:id/item_root" class="android.widget.LinearLayout" package="com.android.documentsui" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="true" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,627][1080,828]">
+[e7-keyboard-enter] pkg=package="com.android.documentsui"
+[e7-keyboard-enter] 
+[e7-keyboard-center] pkg=package="com.android.documentsui"
+[e7-keyboard-center] 
+--- E8 standalone OPEN_DOCUMENT raw evdev sendevent tap on thumbnail ---
+E8 thumb_point=99 721
+E8 dev=/dev/input/event2 xmax=32767 ymax=32767
+E8 scaled=3006,10366 power= 
+[e8-sendevent] pkg=package="com.android.documentsui"
+[e8-sendevent] 
+--- E9 standalone OPEN_DOCUMENT cmd input + input -d 0 taps ---
+E9 thumb_point=99 589
+E9 cmd-input exit=0
+[e9-cmdinput] pkg=package="com.android.documentsui"
+[e9-cmdinput] 
+[e9b-input-d0] pkg=package="com.android.documentsui"
+[e9b-input-d0] 
+--- E10 photopicker (API33+) tap item containing cutline-test ---
+[e10-picker-open] pkg=package="com.android.providers.media.module"
+[e10-picker-open] 
+E10 item coords=0 1316 354 1671
+[e10-after-tap] pkg=package="com.cutline.app"
+[e10-after-tap] 
