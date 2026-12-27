@@ -730,6 +730,10 @@ jobs:
               while [ "$attempt" -lt 4 ]; do
                 attempt=$((attempt + 1))
                 dump_ui ui/_tmp.xml || { sleep 1; continue; }
+                if grep -qE "documentsui|photopicker" ui/_tmp.xml 2>/dev/null; then
+                  log "diag: picker already open (attempt $attempt)"
+                  return 0
+                fi
                 if coords=$(bounds_center ui/_tmp.xml text "Compressor"); then
                   tap_center $coords
                   sleep 3
@@ -767,6 +771,7 @@ jobs:
             echo "--- E0 baseline: open in-app picker, Downloads list ---" >> diag-report.txt
             if ! open_picker_inapp; then
               echo "E0 FAIL could not open picker" >> diag-report.txt
+              diag_dump "e0-fail"
               adb shell logcat -d > diag-logcat-raw.txt 2>/dev/null || true
               grep -iE "documentsui|ActivityTaskManager|InputDispatcher|cutline" diag-logcat-raw.txt 2>/dev/null | tail -n 4000 > diag-logcat.txt || true
               rm -f diag-logcat-raw.txt
