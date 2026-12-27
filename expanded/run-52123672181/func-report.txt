@@ -1,0 +1,172 @@
+[init] input sha256=59db49fa7919681ece1b42f14b0477803c6c5a9fbcb00f35cc0097fe9a32f8fc size=137964 seed_ok=1 ffprobe=yes
+=== func-compressor start 14:40:22 ===
+[compressor] export wait rc=2 elapsed=314s
+[compressor] new output files: 0
+[compressor] FAIL no new output file
+=== func-splitter start 14:46:48 ===
+[splitter] NOT TESTED stage-B slug
+=== func-trimmer start 14:47:50 ===
+[trimmer] NOT TESTED stage-B slug
+=== func-rotate start 14:48:51 ===
+[rotate] export wait rc=0 elapsed=13s
+[rotate] new output files: 1
+[rotate] OUT /sdcard/Movies/Cutline/Cutline_20261227_144824/Cutline_20261227_144824_rotated.mp4
+[rotate] pulled Cutline_20261227_144824_rotated.mp4 size=533954
+FILE /sdcard/Movies/Cutline/Cutline_20261227_144824/Cutline_20261227_144824_rotated.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=5.016
+SIZE=533954
+VCODEC=h264
+VWH=320x240
+NBFRAMES=75
+ACODEC=aac
+=== func-crop start 14:50:21 ===
+[crop] export wait rc=0 elapsed=15s
+[crop] new output files: 1
+[crop] OUT /sdcard/Movies/Cutline/Cutline_20261227_144954/Cutline_20261227_144954_cropped.mp4
+[crop] pulled Cutline_20261227_144954_cropped.mp4 size=528878
+FILE /sdcard/Movies/Cutline/Cutline_20261227_144954/Cutline_20261227_144954_cropped.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=5.016
+SIZE=528878
+ACODEC=aac
+VCODEC=h264
+VWH=240x240
+NBFRAMES=75
+=== func-speed start 14:51:55 ===
+[speed] export wait rc=2 elapsed=330s
+[speed] new output files: 0
+[speed] FAIL no new output file
+=== func-gif start 14:58:45 ===
+[gif] export wait rc=0 elapsed=14s
+[gif] new output files: 1
+[gif] OUT /sdcard/Pictures/Cutline/Cutline_20261227_145818/Cutline_20261227_145818.gif
+[gif] pulled Cutline_20261227_145818.gif size=291124
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_145818/Cutline_20261227_145818.gif
+PROBE_OK=1
+FORMAT=gif
+DURATION=5.000
+SIZE=291124
+VCODEC=gif
+VWH=240x240
+NBFRAMES=50
+=== func-merger start 15:00:08 ===
+[merger] NOT TESTED stage-B slug
+=== func-audio start 15:01:13 ===
+[audio] export wait rc=0 elapsed=14s
+[audio] new output files: 1
+[audio] OUT /sdcard/Music/Cutline/Cutline_20261227_150046/Cutline_20261227_150046_audio.m4a
+[audio] pulled Cutline_20261227_150046_audio.m4a size=46528
+FILE /sdcard/Music/Cutline/Cutline_20261227_150046/Cutline_20261227_150046_audio.m4a
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=5.016
+SIZE=46528
+ACODEC=aac
+=== func-images start 15:03:05 ===
+[images] export wait rc=0 elapsed=13s
+[images] new output files: 10
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_001.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_002.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_003.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_004.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_005.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_006.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_007.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_008.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_009.jpg
+[images] OUT /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_010.jpg
+[images] pulled Cutline_20261227_150216_frame_001.jpg size=6881
+[images] pulled Cutline_20261227_150216_frame_002.jpg size=6675
+[images] pulled Cutline_20261227_150216_frame_003.jpg size=6284
+[images] pulled Cutline_20261227_150216_frame_004.jpg size=6167
+[images] pulled Cutline_20261227_150216_frame_005.jpg size=6619
+[images] pulled Cutline_20261227_150216_frame_006.jpg size=6654
+[images] pulled Cutline_20261227_150216_frame_007.jpg size=6635
+[images] pulled Cutline_20261227_150216_frame_008.jpg size=6585
+[images] pulled Cutline_20261227_150216_frame_009.jpg size=6329
+[images] pulled Cutline_20261227_150216_frame_010.jpg size=6446
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_001.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6881
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_002.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6675
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_003.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6284
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_004.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6167
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_005.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6619
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_006.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6654
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_007.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6635
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_008.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6585
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_009.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6329
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+FILE /sdcard/Pictures/Cutline/Cutline_20261227_150216/Cutline_20261227_150216_frame_010.jpg
+PROBE_OK=1
+FORMAT=image2
+DURATION=0.040
+SIZE=6446
+VCODEC=mjpeg
+VWH=240x240
+NBFRAMES=
+=== func-compressor-whatsapp start 15:04:35 ===
+[compressor-whatsapp] NOT TESTED stage-B slug
