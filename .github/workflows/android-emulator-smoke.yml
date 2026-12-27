@@ -1092,7 +1092,7 @@ jobs:
             FAIL_CORE=1
           fi
           check_alive home || FAIL_CORE=1
-          if [ "${{ inputs['picker-diag'] }}" = "true" ]; then
+          if [ "${{ inputs.picker-diag }}" = "true" ]; then
             log "== picker-diag mode: running diagnostics, then exiting early =="
             run_picker_diag || true
             exit 0
