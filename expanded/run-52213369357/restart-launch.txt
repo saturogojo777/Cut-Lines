@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 2020
+WaitTime: 2026
+Complete
