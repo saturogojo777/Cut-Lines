@@ -1,0 +1,89 @@
+[init] input sha256=102d01768e0cbcfc632606ba78e145b15d3951d43d154bff8e7d0aa8e243112a size=569870 seed_ok=1 ffprobe=yes
+=== func-compressor start 02:07:36 ===
+[compressor] export wait rc=2 elapsed=307s
+[compressor] new output files: 0
+[compressor] FAIL no new output file
+=== func-splitter start 02:13:54 ===
+[splitter] export wait rc=0 elapsed=13s
+[splitter] new output files: 3
+[splitter] OUT /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_1of4.mp4
+[splitter] OUT /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_2of4.mp4
+[splitter] OUT /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_3of4.mp4
+[splitter] pulled Cutline_20261228_021328_part_1of4.mp4 size=12818
+[splitter] pulled Cutline_20261228_021328_part_2of4.mp4 size=12156
+[splitter] pulled Cutline_20261228_021328_part_3of4.mp4 size=12049
+FILE /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_1of4.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=1.022
+SIZE=12818
+VCODEC=h264
+VWH=320x240
+NBFRAMES=15
+ACODEC=aac
+FILE /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_2of4.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=1.020
+SIZE=12156
+VCODEC=h264
+VWH=320x240
+NBFRAMES=15
+ACODEC=aac
+FILE /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_3of4.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=1.019
+SIZE=12049
+VCODEC=h264
+VWH=320x240
+NBFRAMES=15
+ACODEC=aac
+=== func-trimmer start 02:15:24 ===
+[trimmer] BLOCKED setup control missing
+=== func-rotate start 02:17:13 ===
+[rotate] export wait rc=0 elapsed=13s
+[rotate] new output files: 1
+[rotate] OUT /sdcard/Movies/Cutline/Cutline_20261228_021647/Cutline_20261228_021647_rotated.mp4
+[rotate] pulled Cutline_20261228_021647_rotated.mp4 size=408869
+FILE /sdcard/Movies/Cutline/Cutline_20261228_021647/Cutline_20261228_021647_rotated.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=1.019
+SIZE=408869
+VCODEC=h264
+VWH=320x240
+NBFRAMES=15
+ROTATION=-90
+ACODEC=aac
+=== func-crop start 02:18:39 ===
+[crop] export wait rc=0 elapsed=13s
+[crop] new output files: 1
+[crop] OUT /sdcard/Movies/Cutline/Cutline_20261228_021813/Cutline_20261228_021813_cropped.mp4
+[crop] pulled Cutline_20261228_021813_cropped.mp4 size=408810
+FILE /sdcard/Movies/Cutline/Cutline_20261228_021813/Cutline_20261228_021813_cropped.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=1.067
+SIZE=408810
+ACODEC=aac
+VCODEC=h264
+VWH=240x240
+NBFRAMES=5
+=== func-speed start 02:20:08 ===
+[speed] BLOCKED probe incomplete, CTA disabled
+=== func-gif start 02:22:54 ===
+[gif] export wait rc=0 elapsed=13s
+[gif] new output files: 1
+[gif] OUT /sdcard/Pictures/Cutline/Cutline_20261228_022227/Cutline_20261228_022227.gif
+[gif] pulled Cutline_20261228_022227.gif size=3905
+FILE /sdcard/Pictures/Cutline/Cutline_20261228_022227/Cutline_20261228_022227.gif
+PROBE_OK=1
+FORMAT=gif
+DURATION=1.100
+SIZE=3905
+VCODEC=gif
+VWH=240x240
+NBFRAMES=11
+=== func-merger start 02:24:14 ===
+[merger] first clip class= (empty=s1 assumed), picker target=duration 00:03

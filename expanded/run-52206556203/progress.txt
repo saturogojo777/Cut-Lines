@@ -1,0 +1,238 @@
+[02:05:04] APK: app-debug.apk (14832384 bytes)
+[02:05:04] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[02:05:04] adb: Android Debug Bridge version 1.0.41
+[02:05:04] == create AVD poc (api 33, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[02:05:05] emulator -list-avds (after create):
+poc
+[02:05:05] emulator -list-avds (final):
+poc
+[02:05:05] == launch emulator (headless, accel on, swiftshader) ==
+[02:05:05] emulator pid: 2883
+[02:05:05] == wait for boot_completed (max ~15 min) ==
+[02:05:35] boot_completed=1 after 40s
+[02:05:35] sdk=33
+[02:05:35] abi=x86_64
+[02:05:35] model=Android SDK built for x86_64
+[02:05:36] == seed test video (5s, 320x240, with silent-tone audio) ==
+[02:05:36] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[02:05:49] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[02:05:49] seed generated via ffmpeg (569870 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 5.2 MB/s (569870 bytes in 0.104s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 396.2 MB/s (569870 bytes in 0.001s)
+cutline-test2.mp4: 1 file pushed, 0 skipped. 310.0 MB/s (30569 bytes in 0.000s)
+[02:05:50] seed2 generated+pushed (30569 bytes)
+[02:05:54] seed mediaquery cutline-test matches: 3 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[02:05:54] == install ==
+Performing Streamed Install
+Success
+[02:05:54] installed packages:
+package:com.cutline.app
+[02:05:54] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1637
+WaitTime: 1641
+Complete
+[02:06:04] == expanded coverage: Home ==
+[02:06:04] shot home: 192947B md5=597d21fa
+[02:06:06] == expanded coverage: Projects (bottom bar) ==
+[02:06:08] tap 541,2093
+[02:06:08] tap_current text 'Projects' -> 486 2060 596 2126
+[02:06:12] shot projects: 80286B md5=b5004d57
+[02:06:20] shot back-home-projects: 192947B md5=597d21fa
+[02:06:22] == expanded coverage: Settings via header gear ==
+[02:06:24] tap 970,182
+[02:06:24] tap_current desc 'Settings' -> 937 149 1003 215
+[02:06:28] shot settings: 97407B md5=46793440
+[02:06:36] shot back-home-settings: 193026B md5=29b998ca
+[02:06:38] == expanded coverage: Settings via bottom bar ==
+[02:06:40] tap 947,2093
+[02:06:40] tap_current text 'Settings' -> 892 2060 1003 2126
+[02:06:43] shot settings-bottom: 97407B md5=46793440
+[02:06:51] func[init]: input sha256=102d01768e0cbcfc632606ba78e145b15d3951d43d154bff8e7d0aa8e243112a size=569870 seed_ok=1 ffprobe=yes
+[02:06:51] == Phase 2 functional Stage A enabled ==
+[02:06:51] == expanded coverage: 10 tool screens via seeded picker video ==
+[02:06:51] === TOOL Compressor (slug=compressor needle=Compressor extra=0) ===
+[02:06:57] tap 340,910
+[02:06:57] home tap 'Compressor' attempt=1 cy=910 coords=220 877 461 943
+[02:07:00] shot picker-compressor: 196956B md5=f02c6c6d
+[02:07:10] tap 177,1493
+[02:07:10] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:07:15] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:07:15] picker[compressor]: strategy 1 tapped an item
+[02:07:20] picker[compressor]: pick succeeded via strategy 1
+[02:07:26] shot choose-compressor: 106704B md5=c828f9ff
+[02:07:30] tap 506,1962
+[02:07:30] tap_current text 'Continue' -> 415 1935 598 1990
+[02:07:34] shot tool-compressor: 132285B md5=b31daed2
+[02:07:38] tap 209,1712
+[02:07:38] tap_current text 'Small' -> 161 1679 258 1745
+[02:07:39] shot func-compressor-before: 132125B md5=1991f502
+[02:07:43] tap 540,2073
+[02:07:43] tap_current text 'Compress' -> 437 2046 643 2101
+[02:12:48] func[compressor]: export wait rc=2 elapsed=307s
+[02:12:49] shot func-compressor-after: 131488B md5=aa36587a
+[02:12:55] func[compressor]: new output files: 0
+[02:12:55] func[compressor]: FAIL no new output file
+[02:13:01] shot back-choose-compressor: 106656B md5=85183fd5
+[02:13:09] === TOOL Splitter (slug=splitter needle=Splitter extra=0) ===
+[02:13:15] tap 143,1289
+[02:13:15] home tap 'Splitter' attempt=1 cy=1289 coords=77 1256 210 1322
+[02:13:18] shot picker-splitter: 196915B md5=a8fdd990
+[02:13:28] tap 177,1493
+[02:13:28] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:13:33] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:13:33] picker[splitter]: strategy 1 tapped an item
+[02:13:38] picker[splitter]: pick succeeded via strategy 1
+[02:13:44] shot choose-splitter: 105641B md5=dc4be95f
+[02:13:48] tap 506,1962
+[02:13:48] tap_current text 'Continue' -> 415 1935 598 1990
+[02:13:52] shot tool-splitter: 147200B md5=870a101f
+[02:13:56] tap 1005,1965
+[02:13:56] tap_current text 'Equal Parts…' -> 986 1932 1025 1998
+[02:14:00] tap 834,1324
+[02:14:00] tap_current text 'Split' -> 794 1297 874 1352
+[02:14:01] shot func-splitter-before: 154983B md5=cdc3f239
+[02:14:05] tap 540,2073
+[02:14:05] func: tapped text-containing '4 parts' coords=469 2046 612 2101
+[02:14:16] func[splitter]: export wait rc=0 elapsed=13s
+[02:14:16] shot func-splitter-after: 139941B md5=962eea24
+[02:14:20] tap 870,1928
+[02:14:24] func[splitter]: new output files: 3
+[02:14:24] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_1of4.mp4
+[02:14:24] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_2of4.mp4
+[02:14:24] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_021328/Cutline_20261228_021328_part_3of4.mp4
+[02:14:24] func[splitter]: pulled Cutline_20261228_021328_part_1of4.mp4 size=12818
+[02:14:24] func[splitter]: pulled Cutline_20261228_021328_part_2of4.mp4 size=12156
+[02:14:24] func[splitter]: pulled Cutline_20261228_021328_part_3of4.mp4 size=12049
+[02:14:31] shot back-choose-splitter: 118117B md5=f3bb8c58
+[02:14:38] === TOOL Trimmer (slug=trimmer needle=Trimmer extra=0) ===
+[02:14:45] tap 658,1289
+[02:14:45] home tap 'Trimmer' attempt=1 cy=1289 coords=582 1256 735 1322
+[02:14:48] shot picker-trimmer: 204420B md5=7022701e
+[02:14:58] tap 177,1493
+[02:14:58] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:15:03] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:15:03] picker[trimmer]: strategy 1 tapped an item
+[02:15:08] picker[trimmer]: pick succeeded via strategy 1
+[02:15:15] shot choose-trimmer: 118288B md5=75023028
+[02:15:19] tap 506,1962
+[02:15:19] tap_current text 'Continue' -> 415 1935 598 1990
+[02:15:22] shot tool-trimmer: 122618B md5=6b0ca7c0
+[02:16:14] func[trimmer]: BLOCKED setup control missing
+[02:16:20] shot back-choose-trimmer: 118264B md5=7e7b9d13
+[02:16:28] === TOOL Rotate & Flip (slug=rotate needle=Rotate &amp; Flip extra=0) ===
+[02:16:34] tap 192,1688
+[02:16:34] home tap 'Rotate &amp; Flip' attempt=1 cy=1688 coords=77 1655 308 1721
+[02:16:38] shot picker-rotate: 204634B md5=663b3fbf
+[02:16:47] tap 177,1493
+[02:16:47] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:16:52] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:16:52] picker[rotate]: strategy 1 tapped an item
+[02:16:57] picker[rotate]: pick succeeded via strategy 1
+[02:17:03] shot choose-rotate: 119116B md5=003c11af
+[02:17:07] tap 506,1962
+[02:17:07] tap_current text 'Continue' -> 415 1935 598 1990
+[02:17:11] shot tool-rotate: 139873B md5=e34010e8
+[02:17:15] tap 416,1335
+[02:17:15] tap_current text '90°' -> 387 1302 446 1368
+[02:17:16] shot func-rotate-before: 86468B md5=1a225e99
+[02:17:20] tap 540,2076
+[02:17:20] tap_current text 'Save corrected copy' -> 335 2049 745 2104
+[02:17:31] func[rotate]: export wait rc=0 elapsed=13s
+[02:17:31] shot func-rotate-after: 84869B md5=85174889
+[02:17:35] tap 788,2043
+[02:17:39] func[rotate]: new output files: 1
+[02:17:39] func[rotate]: OUT /sdcard/Movies/Cutline/Cutline_20261228_021647/Cutline_20261228_021647_rotated.mp4
+[02:17:39] func[rotate]: pulled Cutline_20261228_021647_rotated.mp4 size=408869
+[02:17:46] shot back-choose-rotate: 124081B md5=0434a05a
+[02:17:53] === TOOL Crop & Resize (slug=crop needle=Crop &amp; Resize extra=0) ===
+[02:18:00] tap 708,1688
+[02:18:00] home tap 'Crop &amp; Resize' attempt=1 cy=1688 coords=582 1655 834 1721
+[02:18:03] shot picker-crop: 234459B md5=5b25c729
+[02:18:13] tap 177,1493
+[02:18:13] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:18:18] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:18:18] picker[crop]: strategy 1 tapped an item
+[02:18:23] picker[crop]: pick succeeded via strategy 1
+[02:18:29] shot choose-crop: 125049B md5=f52b5c1a
+[02:18:33] tap 506,1962
+[02:18:33] tap_current text 'Continue' -> 415 1935 598 1990
+[02:18:37] shot tool-crop: 87761B md5=37151fe6
+[02:18:41] tap 739,1977
+[02:18:41] tap_current text '1:1' -> 712 1950 766 2005
+[02:18:42] shot func-crop-before: 78958B md5=c6699170
+[02:18:46] tap 540,2076
+[02:18:46] tap_current text 'Save cropped copy' -> 349 2049 731 2104
+[02:18:57] func[crop]: export wait rc=0 elapsed=13s
+[02:18:57] shot func-crop-after: 102358B md5=76ad7caa
+[02:19:01] tap 788,2043
+[02:19:05] func[crop]: new output files: 1
+[02:19:05] func[crop]: OUT /sdcard/Movies/Cutline/Cutline_20261228_021813/Cutline_20261228_021813_cropped.mp4
+[02:19:05] func[crop]: pulled Cutline_20261228_021813_cropped.mp4 size=408810
+[02:19:11] shot back-choose-crop: 125664B md5=485cc686
+[02:19:19] === TOOL Speed Changer (slug=speed needle=Speed Changer extra=0) ===
+[02:19:29] tap 213,1152
+[02:19:29] home tap 'Speed Changer' attempt=2 cy=1152 coords=77 1119 350 1185
+[02:19:32] shot picker-speed: 173131B md5=7750a025
+[02:19:42] tap 177,1493
+[02:19:42] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:19:47] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:19:47] picker[speed]: strategy 1 tapped an item
+[02:19:52] picker[speed]: pick succeeded via strategy 1
+[02:19:58] shot choose-speed: 125942B md5=ad7bec4e
+[02:20:02] tap 506,1962
+[02:20:02] tap_current text 'Continue' -> 415 1935 598 1990
+[02:20:06] shot tool-speed: 100690B md5=e32495a9
+[02:20:10] tap 1055,1571
+[02:20:10] func: tapped text-containing '2×' coords=1034 1538 1077 1604
+[02:20:11] shot func-speed-before: 100690B md5=e32495a9
+[02:21:51] func[speed]: BLOCKED probe incomplete, CTA disabled
+[02:21:57] shot back-choose-speed: 125313B md5=d392dab3
+[02:22:05] === TOOL Video to GIF (slug=gif needle=Video to GIF extra=0) ===
+[02:22:15] tap 692,1152
+[02:22:15] home tap 'Video to GIF' attempt=2 cy=1152 coords=582 1119 802 1185
+[02:22:18] shot picker-gif: 171937B md5=af779559
+[02:22:28] tap 177,1493
+[02:22:28] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:22:33] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:22:33] picker[gif]: strategy 1 tapped an item
+[02:22:38] picker[gif]: pick succeeded via strategy 1
+[02:22:44] shot choose-gif: 121946B md5=981864b3
+[02:22:48] tap 506,1962
+[02:22:48] tap_current text 'Continue' -> 415 1935 598 1990
+[02:22:52] shot tool-gif: 86221B md5=8396095b
+[02:22:55] shot func-gif-before: 86221B md5=8396095b
+[02:22:59] tap 540,2073
+[02:22:59] tap_current text 'Make GIF' -> 445 2046 636 2101
+[02:23:10] func[gif]: export wait rc=0 elapsed=13s
+[02:23:10] shot func-gif-after: 95246B md5=94915cc6
+[02:23:14] tap 788,1952
+[02:23:18] func[gif]: new output files: 1
+[02:23:18] func[gif]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_022227/Cutline_20261228_022227.gif
+[02:23:18] func[gif]: pulled Cutline_20261228_022227.gif size=3905
+[02:23:24] shot back-choose-gif: 122972B md5=3d94fc9c
+[02:23:32] === TOOL Merger (slug=merger needle=Merger extra=0) ===
+[02:23:42] tap 141,1551
+[02:23:42] home tap 'Merger' attempt=2 cy=1551 coords=77 1518 205 1584
+[02:23:45] shot picker-merger: 172926B md5=58fe4507
+[02:23:55] tap 177,1493
+[02:23:55] picker: tapped candidate 1 coords=172 1488 182 1498
+[02:24:00] picker: candidate 1 delivered pick (Choose/tool evidence)
+[02:24:00] picker[merger]: strategy 1 tapped an item
+[02:24:05] picker[merger]: pick succeeded via strategy 1
+[02:24:09] tool-merger: landed directly on tool screen (no Choose step)
+[02:24:12] shot tool-merger: 158597B md5=cb36f709
+[02:24:53] func[merger]: first clip class= (empty=s1 assumed), picker target=duration 00:03
+[02:24:55] tap 571,1015
+[02:24:55] tap_current text 'Add Video' -> 482 988 660 1043
