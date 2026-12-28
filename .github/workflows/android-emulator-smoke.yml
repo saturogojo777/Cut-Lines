@@ -445,11 +445,30 @@ jobs:
                   target = node
                   break
           if target is None:
+              import datetime
+              cands = []
               for node in root.iter():
                   d = node.get('content-desc') or ''
-                  if 'cutline-test' in d or d.startswith('Video taken'):
-                      target = node
-                      break
+                  if d.startswith('Video taken') and 'duration 00:05' in d:
+                      m = re.search(r'Video taken on (.+?) with duration', d)
+                      ts = None
+                      if m:
+                          try:
+                              ts = datetime.datetime.strptime(m.group(1), '%b %d, %Y, %I:%M:%S %p')
+                          except Exception:
+                              ts = None
+                      bb = parse_bounds(node.get('bounds'))
+                      order = bb[1] * 100000 + bb[0] if bb else 0
+                      cands.append((ts is None, ts, order, node))
+              if cands:
+                  cands.sort(key=lambda t: (t[0], t[1] or datetime.datetime.min, t[2]))
+                  target = cands[0][3]
+              else:
+                  for node in root.iter():
+                      d = node.get('content-desc') or ''
+                      if 'cutline-test' in d or d.startswith('Video taken'):
+                          target = node
+                          break
           points = []
           if target is not None:
               item = target
@@ -1377,10 +1396,22 @@ jobs:
               if not bm:
                   continue
               x1, y1, x2, y2 = map(int, bm.groups())
-              cells.append((y1, x1, (x1 + x2) // 2, (y1 + y2) // 2))
+              cells.append((y1, x1, x1, y1, x2, y2, dm.group(1)))
           if cells:
               cells.sort()
-              print('%d %d' % (cells[0][2], cells[0][3]))
+              import datetime
+              def _ts(desc):
+                  m = re.search(r'Video taken on (.+?) with duration', desc)
+                  if not m:
+                      return None
+                  try:
+                      return datetime.datetime.strptime(m.group(1), '%b %d, %Y, %I:%M:%S %p')
+                  except Exception:
+                      return None
+              cells2 = [(_ts(c[6]) is None, _ts(c[6]), c[0], c[1], c) for c in cells]
+              cells2.sort(key=lambda t: (t[0], t[1] or datetime.datetime.min, t[2], t[3]))
+              best = cells2[0][4]
+              print('%d %d %d %d' % (best[2], best[3], best[4], best[5]))
           PYEOF
           }
           func_tap_remove_last() {
@@ -1399,11 +1430,11 @@ jobs:
               if not bm:
                   continue
               x1, y1, x2, y2 = map(int, bm.groups())
-              cand = (y1, (x1 + x2) // 2, (y1 + y2) // 2)
+              cand = (y1, x1, y1, x2, y2)
               if best is None or cand[0] > best[0]:
                   best = cand
           if best:
-              print('%d %d' % (best[1], best[2]))
+              print('%d %d %d %d' % (best[1], best[2], best[3], best[4]))
           PYEOF
             )
             [ -n "$c" ] || return 1
