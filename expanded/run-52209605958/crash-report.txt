@@ -1,0 +1,7 @@
+generated_utc: Mon Dec 28 02:54:32 UTC 2026
+logcat_lines: 31842
+fatal_exception_hits: 0
+anr_hits: 0
+process_died_hits: 0
+live_pid_missing_events:
+verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)

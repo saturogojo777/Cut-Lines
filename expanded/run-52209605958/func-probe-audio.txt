@@ -1,0 +1,6 @@
+FILE /sdcard/Music/Cutline/Cutline_20261228_025011/Cutline_20261228_025011_audio.m4a
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=5.016
+SIZE=46528
+ACODEC=aac
