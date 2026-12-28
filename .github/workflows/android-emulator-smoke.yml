@@ -1168,6 +1168,30 @@ jobs:
               elif f.get('VWH') != '240x240': ok, why = 'FAIL', 'dims=%s expected 240x240' % f.get('VWH')
               elif not approx(dur(f), 5.0, 0.6): ok, why = 'FAIL', 'duration=%.2f' % dur(f)
               else: why = ' dims 240x240 dur=%.2f' % dur(f)
+          elif slug == 'splitter':
+              if nfiles != 4: ok, why = 'FAIL', 'expected 4 parts got %d' % nfiles
+              else:
+                  names = sorted(x['path'].split('/')[-1] for x in files)
+                  durs = [dur(x) for x in files]
+                  bad = [x for x in files if x.get('PROBE_OK') != '1' or x.get('VCODEC') != 'h264' or x.get('VWH') != '320x240']
+                  missing = [n for n in range(1, 5) if not any(('_part_%dof4' % n) in nm for nm in names)]
+                  if bad: ok, why = 'FAIL', '%d/%d parts invalid codec/dims' % (len(bad), len(files))
+                  elif missing: ok, why = 'FAIL', 'missing part numbers %s in %s' % (missing, names)
+                  elif not all(0.6 <= x <= 2.3 for x in durs): ok, why = 'FAIL', 'part durations=%s' % (['%.2f' % x for x in durs],)
+                  elif not approx(sum(durs), 5.0, 0.7): ok, why = 'FAIL', 'sum duration=%.2f expected ~5.0' % sum(durs)
+                  else: why = ' 4 fast parts durations=%s sum=%.2f' % (['%.2f' % x for x in durs], sum(durs))
+          elif slug == 'trimmer':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif f.get('VCODEC') != 'h264': ok, why = 'FAIL', 'video codec=%s' % f.get('VCODEC')
+              elif f.get('VWH') != '320x240': ok, why = 'FAIL', 'dims=%s' % f.get('VWH')
+              elif not approx(dur(f), 3.0, 0.45): ok, why = 'FAIL', 'duration=%.2f expected ~3.0 (exact 1s->4s)' % dur(f)
+              else: why = ' exact trim 1s->4s dur=%.2f' % dur(f)
+          elif slug == 'merger':
+              if f.get('PROBE_OK') != '1': ok, why = 'FAIL', 'probe failed'
+              elif f.get('VCODEC') != 'h264': ok, why = 'FAIL', 'video codec=%s' % f.get('VCODEC')
+              elif f.get('VWH') != '320x240': ok, why = 'FAIL', 'dims=%s' % f.get('VWH')
+              elif not approx(dur(f), 8.0, 0.9): ok, why = 'FAIL', 'duration=%.2f expected ~8.0 (5s+3s)' % dur(f)
+              else: why = ' merged dur=%.2f (order check lines in func-report)' % dur(f)
           else:
               ok, why = 'BLOCKED', 'no verifier for slug'
           print(ok + ':' + why)
@@ -1210,8 +1234,19 @@ jobs:
                         crop)
                           tap_current text "1:1" || setup_ok=0
                           cta_text="Save cropped copy" ;;
+                        splitter)
+                          tap_current text "Equal Parts…" || setup_ok=0
+                          sleep 2
+                          tap_current text "Split" || setup_ok=0
+                          cta_kind="contains"; cta_text="4 parts" ;;
+                        trimmer)
+                          func_setup_trimmer || setup_ok=0
+                          cta_text="Trim at exact point" ;;
+                        merger)
+                          func_setup_merger || setup_ok=0
+                          cta_kind="contains"; cta_text="Join 2 videos into one" ;;
                         *)
-                          record "func-$slug | NOT TESTED | slug not in stage A set (interactive/variant tools are stage B)"
+                          record "func-$slug | NOT TESTED | slug not in stage A/B set (interactive/variant tools are stage B)"
                           func_note "$slug" "NOT TESTED stage-B slug"
                           return 0 ;;
                       esac
@@ -1291,6 +1326,14 @@ jobs:
                       done
                       cat "func-probe-$slug.txt" >> func-report.txt 2>/dev/null || true
                       verdict=$(func_verify "$slug" "$nfiles" || true)
+                      if [ "$slug" = "merger" ]; then
+                        _first=$(printf '%s\n' "$newlist" | head -1)
+                        _ord=$(func_merger_order_ok "func-out-$slug-$(basename "$_first")" 2>/dev/null || true)
+                        printf '%s\n' "$_ord" | while IFS= read -r _l; do [ -n "$_l" ] && func_note "$slug" "ORDER $_l"; done
+                        case "$verdict" in
+                          PASS*) printf '%s' "$_ord" | grep -q 'ORDER_OK=1' || verdict="FAIL:order-check-failed (see ORDER lines in func-report.txt)" ;;
+                        esac
+                      fi
                       if ! func_input_unchanged; then
                         verdict="FAIL:input-changed"
                         func_note "$slug" "FAIL input file changed during export"
@@ -1319,6 +1362,158 @@ jobs:
                       rm -f "$before" "$after"
                       return 0
                     }
+          picker_cell_center() {
+          python3 - "$1" "$2" <<'PYEOF'
+          import re, sys
+          xml = open(sys.argv[1]).read()
+          needle = sys.argv[2]
+          cells = []
+          for m in re.finditer(r'<node[^>]*>', xml):
+              tag = m.group(0)
+              dm = re.search(r'content-desc="([^"]*)"', tag)
+              if not dm or 'Video taken' not in dm.group(1) or needle not in dm.group(1):
+                  continue
+              bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+              if not bm:
+                  continue
+              x1, y1, x2, y2 = map(int, bm.groups())
+              cells.append((y1, x1, (x1 + x2) // 2, (y1 + y2) // 2))
+          if cells:
+              cells.sort()
+              print('%d %d' % (cells[0][2], cells[0][3]))
+          PYEOF
+          }
+          func_tap_remove_last() {
+            local c=""
+            dump_ui ui/_tmp.xml || return 1
+            c=$(python3 - ui/_tmp.xml <<'PYEOF'
+          import re, sys
+          xml = open(sys.argv[1]).read()
+          best = None
+          for m in re.finditer(r'<node[^>]*>', xml):
+              tag = m.group(0)
+              tm = re.search(r'text="([^"]*)"', tag)
+              if not tm or tm.group(1) != 'Remove':
+                  continue
+              bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+              if not bm:
+                  continue
+              x1, y1, x2, y2 = map(int, bm.groups())
+              cand = (y1, (x1 + x2) // 2, (y1 + y2) // 2)
+              if best is None or cand[0] > best[0]:
+                  best = cand
+          if best:
+              print('%d %d' % (best[1], best[2]))
+          PYEOF
+            )
+            [ -n "$c" ] || return 1
+            tap_center $c
+          }
+          func_set_field() {
+            local needle="$1" mode="$2" value="$3" btn="$4" c=""
+            dump_ui ui/_tmp.xml || return 1
+            c=$(bounds_contains ui/_tmp.xml "$needle" "$mode" || true)
+            [ -n "$c" ] || return 1
+            tap_center $c
+            sleep 1
+            adb shell input keyevent 123 </dev/null >/dev/null 2>&1 || true
+            adb shell input keyevent 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 </dev/null >/dev/null 2>&1 || true
+            adb shell input text "$value" </dev/null >/dev/null 2>&1 || true
+            sleep 1
+            adb shell input keyevent 4 </dev/null >/dev/null 2>&1 || true
+            sleep 1
+            tap_current text "$btn"
+          }
+          func_setup_trimmer() {
+            local waited=0 ready=0
+            while [ "$waited" -lt 30 ]; do
+              if dump_ui ui/_tmp.xml && grep -q 'text="00:05\.' ui/_tmp.xml 2>/dev/null; then ready=1; break; fi
+              sleep 3; waited=$((waited + 3))
+            done
+            [ "$ready" = "1" ] || return 1
+            tap_current text "Exact point — slower" || return 1
+            sleep 1
+            func_set_field "00:00.000" "exact" "1" "Set start" || return 1
+            sleep 1
+            func_set_field "00:05." "contains" "4" "Set end" || return 1
+            return 0
+          }
+          func_setup_merger() {
+            local target="" attempt=0 ok=0 w=0 w2=0 first="" c="" seen=0
+            while [ "$w" -lt 20 ]; do
+              if dump_ui ui/_tmp.xml; then
+                if grep -q 'total 00:05' ui/_tmp.xml 2>/dev/null; then first="s1"; break; fi
+                if grep -q 'total 00:03' ui/_tmp.xml 2>/dev/null; then first="s2"; break; fi
+              fi
+              sleep 2; w=$((w + 2))
+            done
+            if [ "$first" = "s2" ]; then target="duration 00:05"; else target="duration 00:03"; fi
+            func_note merger "first clip class=$first (empty=s1 assumed), picker target=$target"
+            while [ "$attempt" -lt 3 ]; do
+              attempt=$((attempt + 1))
+              tap_current text "Add Video" || return 1
+              sleep 2
+              w=0; seen=0
+              while [ "$w" -lt 20 ]; do
+                if dump_ui ui/_tmp.xml && grep -q 'Video taken' ui/_tmp.xml 2>/dev/null; then seen=1; break; fi
+                sleep 2; w=$((w + 2))
+              done
+              [ "$seen" = "1" ] || return 1
+              c=$(picker_cell_center ui/_tmp.xml "$target" || true)
+              if [ -z "$c" ]; then
+                func_note merger "picker cell for '$target' not found (attempt $attempt)"
+                adb shell input keyevent 4 </dev/null >/dev/null 2>&1 || true
+                sleep 2
+                return 1
+              fi
+              tap_center $c
+              w2=0
+              while [ "$w2" -lt 15 ]; do
+                sleep 3; w2=$((w2 + 3))
+                if dump_ui ui/_tmp.xml && grep -q 'total 00:08' ui/_tmp.xml 2>/dev/null; then ok=1; break; fi
+              done
+              [ "$ok" = "1" ] && break
+              if dump_ui ui/_tmp.xml && grep -q 'Clips (2/10)' ui/_tmp.xml 2>/dev/null; then
+                func_note merger "wrong total after add (attempt $attempt); removing last clip, swapping target"
+                func_tap_remove_last || true
+                sleep 2
+                if [ "$target" = "duration 00:03" ]; then target="duration 00:05"; else target="duration 00:03"; fi
+              else
+                func_note merger "add attempt $attempt did not reach 2 clips (target $target)"
+              fi
+            done
+            [ "$ok" = "1" ]
+          }
+          func_avg_rgb() {
+            ffmpeg -v error -ss "$2" -i "$1" -frames:v 1 -vf scale=16:16,format=rgb24 -f rawvideo - 2>/dev/null | python3 -c "
+          import sys
+          d = sys.stdin.buffer.read()
+          n = 16 * 16
+          if len(d) < n * 3:
+              print('0 0 0'); raise SystemExit
+          r = sum(d[0::3][:n]) / n; g = sum(d[1::3][:n]) / n; b = sum(d[2::3][:n]) / n
+          print('%d %d %d' % (r, g, b))
+          "
+          }
+          func_merger_order_ok() {
+            local out="$1" o0="" o76="" s1a="" s1b="" s2a="" s2b=""
+            o0=$(func_avg_rgb "$out" 0.3); o76=$(func_avg_rgb "$out" 7.6)
+            s1a=$(func_avg_rgb cutline-test.mp4 0.3); s1b=$(func_avg_rgb cutline-test.mp4 4.7)
+            s2a=$(func_avg_rgb cutline-test2.mp4 0.3); s2b=$(func_avg_rgb cutline-test2.mp4 2.7)
+            func_note merger "avg out@0.3=$o0 out@7.6=$o76 s1@0.3=$s1a s1@4.7=$s1b s2@0.3=$s2a s2@2.7=$s2b"
+            python3 - "$o0" "$o76" "$s1a" "$s1b" "$s2a" "$s2b" <<'PYEOF'
+          import sys
+          def v(s):
+              return [float(x) for x in s.split()]
+          def d(a, b):
+              return sum(abs(x - y) for x, y in zip(a, b))
+          o0, o76, s1a, s1b, s2a, s2b = [v(x) for x in sys.argv[1:7]]
+          fwd = d(o0, s1a) + d(o76, s2b)
+          rev = d(o0, s2a) + d(o76, s1b)
+          print('fwd=%.1f rev=%.1f' % (fwd, rev))
+          print('ORDER_OK=1' if min(fwd, rev) < 0.6 * max(fwd, rev) else 'ORDER_OK=0')
+          PYEOF
+          }
           visit_tool() {
             local slug="$1" needle="$2" marker="$3" title="$4"
             VISIT_EXTRA=0
@@ -1525,6 +1720,16 @@ jobs:
           fi
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/cutline-test.mp4 >/dev/null 2>&1 || true
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/cutline-test.mp4 >/dev/null 2>&1 || true
+          if [ "${FUNC_TEST:-}" = "true" ]; then
+            if ffmpeg -y -v error -f lavfi -i color=c=blue:size=320x240:rate=15:duration=3 -f lavfi -i sine=frequency=880:duration=3 -c:v libx264 -pix_fmt yuv420p -g 15 -c:a aac -shortest cutline-test2.mp4 2>ffmpeg-seed2.log; then
+              adb push cutline-test2.mp4 /sdcard/Movies/cutline-test2.mp4 2>&1 | tee -a progress.txt || true
+              adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/cutline-test2.mp4 >/dev/null 2>&1 || true
+              log "seed2 generated+pushed ($(stat -c%s cutline-test2.mp4) bytes)"
+            else
+              log "seed2 generation failed (merger will BLOCK)"
+              tail -n 5 ffmpeg-seed2.log 2>/dev/null | tee -a progress.txt || true
+            fi
+          fi
           sleep 3
           adb shell content query --uri content://media/external/video/media --projection _display_name:mime_type:_data:date_added > seed-mediaquery.txt 2>&1 || true
           log "seed mediaquery cutline-test matches: $(grep -c 'cutline-test' seed-mediaquery.txt 2>/dev/null || echo 0) (0 = picker must browse the Movies folder; strategies cover both)"
