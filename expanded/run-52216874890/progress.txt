@@ -1,0 +1,431 @@
+[03:29:32] APK: app-debug.apk (14832384 bytes)
+[03:29:32] emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[03:29:32] adb: Android Debug Bridge version 1.0.41
+[03:29:32] == create AVD poc (api 33, pixel_4) in /home/runner/.android/avd ==
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+[03:29:33] emulator -list-avds (after create):
+poc
+[03:29:33] emulator -list-avds (final):
+poc
+[03:29:33] == launch emulator (headless, accel on, swiftshader) ==
+[03:29:33] emulator pid: 3103
+[03:29:33] == wait for boot_completed (max ~15 min) ==
+[03:30:13] boot_completed=1 after 50s
+[03:30:14] sdk=33
+[03:30:14] abi=x86_64
+[03:30:14] model=Android SDK built for x86_64
+[03:30:14] == seed test video (5s, 320x240, with silent-tone audio) ==
+[03:30:14] ffmpeg absent on runner; apt-installing it for an audio-capable seed (best-effort)
+[03:30:26] ffmpeg ready: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+[03:30:26] seed generated via ffmpeg (569870 bytes)
+cutline-test.mp4: 1 file pushed, 0 skipped. 19.3 MB/s (569870 bytes in 0.028s)
+cutline-test.mp4: 1 file pushed, 0 skipped. 393.7 MB/s (569870 bytes in 0.001s)
+cutline-test2.mp4: 1 file pushed, 0 skipped. 229.9 MB/s (30569 bytes in 0.000s)
+[03:30:27] seed2 generated+pushed (30569 bytes)
+[03:30:31] seed mediaquery cutline-test matches: 3 (0 = picker must browse the Movies folder; strategies cover both)
+codec_name=h264
+codec_type=video
+width=320
+height=240
+codec_name=aac
+codec_type=audio
+duration=5.000000
+[03:30:31] == install ==
+Performing Streamed Install
+Success
+[03:30:31] installed packages:
+package:com.cutline.app
+[03:30:31] == launch MainActivity ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 2327
+WaitTime: 2333
+Complete
+[03:30:42] == expanded coverage: Home ==
+[03:30:42] shot home: 192399B md5=cc8e265d
+[03:30:44] == expanded coverage: Projects (bottom bar) ==
+[03:30:46] tap 541,2093
+[03:30:46] tap_current text 'Projects' -> 486 2060 596 2126
+[03:30:50] shot projects: 79871B md5=c4a0254f
+[03:30:59] shot back-home-projects: 192399B md5=cc8e265d
+[03:31:01] == expanded coverage: Settings via header gear ==
+[03:31:03] tap 970,182
+[03:31:03] tap_current desc 'Settings' -> 937 149 1003 215
+[03:31:07] shot settings: 96477B md5=7a2a5aa5
+[03:31:16] shot back-home-settings: 191969B md5=a36e36b4
+[03:31:18] == expanded coverage: Settings via bottom bar ==
+[03:31:20] tap 947,2093
+[03:31:20] tap_current text 'Settings' -> 892 2060 1003 2126
+[03:31:22] shot settings-bottom: 96477B md5=7a2a5aa5
+[03:31:30] func[init]: input sha256=102d01768e0cbcfc632606ba78e145b15d3951d43d154bff8e7d0aa8e243112a size=569870 seed_ok=1 ffprobe=yes
+[03:31:30] == Phase 2 functional Stage A enabled ==
+[03:31:30] == expanded coverage: 10 tool screens via seeded picker video ==
+[03:31:30] === TOOL Compressor (slug=compressor needle=Compressor extra=0) ===
+[03:31:37] tap 340,910
+[03:31:37] home tap 'Compressor' attempt=1 cy=910 coords=220 877 461 943
+[03:31:40] shot picker-compressor: 196179B md5=382ca512
+[03:31:51] tap 539,1493
+[03:31:51] picker: tapped candidate 1 coords=534 1488 544 1498
+[03:31:56] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:31:56] picker[compressor]: strategy 1 tapped an item
+[03:32:01] picker[compressor]: pick succeeded via strategy 1
+[03:32:07] shot choose-compressor: 163288B md5=872706e3
+[03:32:11] tap 506,1962
+[03:32:11] tap_current text 'Continue' -> 415 1935 598 1990
+[03:32:16] shot tool-compressor: 211185B md5=f6550eeb
+[03:32:20] tap 209,1712
+[03:32:20] tap_current text 'Small' -> 161 1679 258 1745
+[03:32:21] shot func-compressor-before: 218038B md5=e31bcbe1
+[03:32:25] tap 540,2073
+[03:32:25] tap_current text 'Compress' -> 437 2046 643 2101
+[03:37:36] func[compressor]: export wait rc=2 elapsed=313s
+[03:37:36] shot func-compressor-after: 210155B md5=2ae8e2c5
+[03:37:42] func[compressor]: new output files: 0
+[03:37:42] func[compressor]: FAIL no new output file
+[03:37:49] shot back-choose-compressor: 163135B md5=9d7b46c5
+[03:37:57] === TOOL Splitter (slug=splitter needle=Splitter extra=0) ===
+[03:38:03] tap 143,1289
+[03:38:03] home tap 'Splitter' attempt=1 cy=1289 coords=77 1256 210 1322
+[03:38:07] shot picker-splitter: 197054B md5=9ac378eb
+[03:38:17] tap 539,1493
+[03:38:17] picker: tapped candidate 1 coords=534 1488 544 1498
+[03:38:22] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:38:22] picker[splitter]: strategy 1 tapped an item
+[03:38:27] picker[splitter]: pick succeeded via strategy 1
+[03:38:33] shot choose-splitter: 161234B md5=8b577505
+[03:38:37] tap 506,1962
+[03:38:37] tap_current text 'Continue' -> 415 1935 598 1990
+[03:38:41] shot tool-splitter: 211319B md5=b4c90f5d
+[03:38:45] tap 1005,1965
+[03:38:45] tap_current text 'Equal Parts…' -> 986 1932 1025 1998
+[03:38:49] tap 834,1324
+[03:38:49] tap_current text 'Split' -> 794 1297 874 1352
+[03:38:51] shot func-splitter-before: 219424B md5=7e75200a
+[03:38:55] tap 540,2073
+[03:38:55] func: tapped text-containing '4 parts' coords=469 2046 612 2101
+[03:39:06] func[splitter]: export wait rc=0 elapsed=13s
+[03:39:06] shot func-splitter-after: 204880B md5=b7abc033
+[03:39:10] tap 870,1928
+[03:39:14] func[splitter]: new output files: 4
+[03:39:14] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_033817/Cutline_20261228_033817_part_1of4.mp4
+[03:39:14] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_033817/Cutline_20261228_033817_part_2of4.mp4
+[03:39:14] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_033817/Cutline_20261228_033817_part_3of4.mp4
+[03:39:14] func[splitter]: OUT /sdcard/Movies/Cutline/Cutline_20261228_033817/Cutline_20261228_033817_part_4of4.mp4
+[03:39:15] func[splitter]: pulled Cutline_20261228_033817_part_1of4.mp4 size=215867
+[03:39:15] func[splitter]: pulled Cutline_20261228_033817_part_2of4.mp4 size=121256
+[03:39:15] func[splitter]: pulled Cutline_20261228_033817_part_3of4.mp4 size=126276
+[03:39:15] func[splitter]: pulled Cutline_20261228_033817_part_4of4.mp4 size=115167
+[03:39:21] shot back-choose-splitter: 175994B md5=faffffd8
+[03:39:29] === TOOL Trimmer (slug=trimmer needle=Trimmer extra=0) ===
+[03:39:36] tap 658,1289
+[03:39:36] home tap 'Trimmer' attempt=1 cy=1289 coords=582 1256 735 1322
+[03:39:40] shot picker-trimmer: 503027B md5=22e9a35b
+[03:39:50] tap 902,1856
+[03:39:50] picker: tapped candidate 1 coords=897 1851 907 1861
+[03:39:55] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:39:55] picker[trimmer]: strategy 1 tapped an item
+[03:40:00] picker[trimmer]: pick succeeded via strategy 1
+[03:40:06] shot choose-trimmer: 178132B md5=477e0ccd
+[03:40:10] tap 506,1962
+[03:40:10] tap_current text 'Continue' -> 415 1935 598 1990
+[03:40:14] shot tool-trimmer: 191652B md5=417dc300
+[03:40:21] tap 790,2003
+[03:40:21] tap_current text 'Exact point — slower' -> 615 2001 965 2005
+[03:40:58] func[trimmer]: field text="00:00.495"
+[03:40:58] func[trimmer]: field text="00:04.528"
+[03:40:58] func[trimmer]: BLOCKED setup control missing
+[03:41:04] shot back-choose-trimmer: 177608B md5=20e061f7
+[03:41:12] === TOOL Rotate & Flip (slug=rotate needle=Rotate &amp; Flip extra=0) ===
+[03:41:19] tap 192,1688
+[03:41:19] home tap 'Rotate &amp; Flip' attempt=1 cy=1688 coords=77 1655 308 1721
+[03:41:22] shot picker-rotate: 502761B md5=1f8c37d6
+[03:41:32] tap 902,1856
+[03:41:32] picker: tapped candidate 1 coords=897 1851 907 1861
+[03:41:37] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:41:37] picker[rotate]: strategy 1 tapped an item
+[03:41:42] picker[rotate]: pick succeeded via strategy 1
+[03:41:49] shot choose-rotate: 177030B md5=bdbbb9e1
+[03:41:53] tap 506,1962
+[03:41:53] tap_current text 'Continue' -> 415 1935 598 1990
+[03:41:57] shot tool-rotate: 217529B md5=71580663
+[03:42:01] tap 416,1335
+[03:42:01] tap_current text '90°' -> 387 1302 446 1368
+[03:42:02] shot func-rotate-before: 162843B md5=4ff03430
+[03:42:06] tap 540,2076
+[03:42:06] tap_current text 'Save corrected copy' -> 335 2049 745 2104
+[03:42:18] func[rotate]: export wait rc=0 elapsed=14s
+[03:42:18] shot func-rotate-after: 162871B md5=353a044c
+[03:42:22] tap 788,2043
+[03:42:26] func[rotate]: new output files: 1
+[03:42:26] func[rotate]: OUT /sdcard/Movies/Cutline/Cutline_20261228_034132/Cutline_20261228_034132_rotated.mp4
+[03:42:26] func[rotate]: pulled Cutline_20261228_034132_rotated.mp4 size=965948
+[03:42:33] shot back-choose-rotate: 181639B md5=90de2a58
+[03:42:41] === TOOL Crop & Resize (slug=crop needle=Crop &amp; Resize extra=0) ===
+[03:42:47] tap 708,1688
+[03:42:47] home tap 'Crop &amp; Resize' attempt=1 cy=1688 coords=582 1655 834 1721
+[03:42:51] shot picker-crop: 543695B md5=eff48db9
+[03:43:01] tap 177,2095
+[03:43:01] picker: tapped candidate 1 coords=172 2090 182 2100
+[03:43:06] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:43:06] picker[crop]: strategy 1 tapped an item
+[03:43:11] picker[crop]: pick succeeded via strategy 1
+[03:43:17] shot choose-crop: 181724B md5=5910fc35
+[03:43:22] tap 506,1962
+[03:43:22] tap_current text 'Continue' -> 415 1935 598 1990
+[03:43:25] shot tool-crop: 219440B md5=2d790b54
+[03:43:29] tap 739,1418
+[03:43:29] tap_current text '1:1' -> 712 1385 766 1451
+[03:43:31] shot func-crop-before: 217408B md5=f45ae48b
+[03:43:35] tap 540,2076
+[03:43:35] tap_current text 'Save cropped copy' -> 349 2049 731 2104
+[03:43:47] func[crop]: export wait rc=0 elapsed=14s
+[03:43:47] shot func-crop-after: 199138B md5=ad89bda9
+[03:43:51] tap 788,1950
+[03:43:55] func[crop]: new output files: 1
+[03:43:55] func[crop]: OUT /sdcard/Movies/Cutline/Cutline_20261228_034301/Cutline_20261228_034301_cropped.mp4
+[03:43:56] func[crop]: pulled Cutline_20261228_034301_cropped.mp4 size=527200
+[03:44:02] shot back-choose-crop: 181918B md5=822913ca
+[03:44:10] === TOOL Speed Changer (slug=speed needle=Speed Changer extra=0) ===
+[03:44:20] tap 213,1152
+[03:44:20] home tap 'Speed Changer' attempt=2 cy=1152 coords=77 1119 350 1185
+[03:44:24] shot picker-speed: 572115B md5=4d57d0b6
+[03:44:34] tap 539,2095
+[03:44:34] picker: tapped candidate 1 coords=534 2090 544 2100
+[03:44:39] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:44:39] picker[speed]: strategy 1 tapped an item
+[03:44:44] picker[speed]: pick succeeded via strategy 1
+[03:44:50] shot choose-speed: 181719B md5=72e63ba6
+[03:44:54] tap 506,1962
+[03:44:54] tap_current text 'Continue' -> 415 1935 598 1990
+[03:44:59] shot tool-speed: 207560B md5=1bde1a6e
+[03:45:03] tap 1055,1329
+[03:45:03] func: tapped text-containing '2×' coords=1034 1296 1077 1362
+[03:45:05] shot func-speed-before: 203274B md5=43d782d8
+[03:46:51] func[speed]: BLOCKED probe incomplete, CTA disabled
+[03:46:57] shot back-choose-speed: 182208B md5=9fc4ed20
+[03:47:06] === TOOL Video to GIF (slug=gif needle=Video to GIF extra=0) ===
+[03:47:16] tap 692,1152
+[03:47:16] home tap 'Video to GIF' attempt=2 cy=1152 coords=582 1119 802 1185
+[03:47:19] shot picker-gif: 572501B md5=a43364ba
+[03:47:29] tap 539,2095
+[03:47:29] picker: tapped candidate 1 coords=534 2090 544 2100
+[03:47:34] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:47:34] picker[gif]: strategy 1 tapped an item
+[03:47:39] picker[gif]: pick succeeded via strategy 1
+[03:47:46] shot choose-gif: 183399B md5=0478ca8b
+[03:47:50] tap 506,1962
+[03:47:50] tap_current text 'Continue' -> 415 1935 598 1990
+[03:47:54] shot tool-gif: 189355B md5=ab0ebad0
+[03:47:57] shot func-gif-before: 189355B md5=ab0ebad0
+[03:48:01] tap 540,2073
+[03:48:01] tap_current text 'Make GIF' -> 445 2046 636 2101
+[03:48:13] func[gif]: export wait rc=0 elapsed=14s
+[03:48:13] shot func-gif-after: 191005B md5=50a5f0de
+[03:48:17] tap 788,1950
+[03:48:21] func[gif]: new output files: 1
+[03:48:21] func[gif]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_034729/Cutline_20261228_034729.gif
+[03:48:21] func[gif]: pulled Cutline_20261228_034729.gif size=441525
+[03:48:28] shot back-choose-gif: 183886B md5=02b3e501
+[03:48:36] === TOOL Merger (slug=merger needle=Merger extra=0) ===
+[03:48:46] tap 141,1551
+[03:48:46] home tap 'Merger' attempt=2 cy=1551 coords=77 1518 205 1584
+[03:48:50] shot picker-merger: 573094B md5=40209e42
+[03:49:00] tap 539,2095
+[03:49:00] picker: tapped candidate 1 coords=534 2090 544 2100
+[03:49:05] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:49:05] picker[merger]: strategy 1 tapped an item
+[03:49:10] picker[merger]: pick succeeded via strategy 1
+[03:49:14] tool-merger: landed directly on tool screen (no Choose step)
+[03:49:17] shot tool-merger: 159843B md5=fa9fcfe1
+[03:49:21] func[merger]: first clip class=s1 (empty=s1 assumed), picker target=duration 00:03
+[03:49:23] tap 571,1015
+[03:49:23] tap_current text 'Add Video' -> 482 988 660 1043
+[03:49:27] tap 177,2095
+[03:49:34] shot func-merger-before: 186250B md5=3943450c
+[03:49:38] tap 540,2073
+[03:49:38] func: tapped text-containing 'Join 2 videos into one' coords=319 2046 761 2101
+[03:49:50] func[merger]: export wait rc=0 elapsed=14s
+[03:49:50] shot func-merger-after: 158480B md5=c41692d7
+[03:49:54] tap 788,1950
+[03:49:58] func[merger]: new output files: 1
+[03:49:58] func[merger]: OUT /sdcard/Movies/Cutline/Cutline_20261228_034900_merged/Cutline_20261228_034900_merged.mp4
+[03:49:59] func[merger]: pulled Cutline_20261228_034900_merged.mp4 size=642890
+[03:49:59] func[merger]: avg out@0.3=119 123 126 out@7.6=0 0 249 s1@0.3=120 123 127 s1@4.7=121 123 127 s2@0.3=0 0 253 s2@2.7=0 0 253
+[03:49:59] func[merger]: ORDER [03:49:59] func[merger]: avg out@0.3=119 123 126 out@7.6=0 0 249 s1@0.3=120 123 127 s1@4.7=121 123 127 s2@0.3=0 0 253 s2@2.7=0 0 253
+[03:49:59] func[merger]: ORDER fwd=6.0 rev=735.0
+[03:49:59] func[merger]: ORDER ORDER_OK=1
+[03:50:05] shot back-choose-merger: 186126B md5=ba4b2e65
+[03:50:13] === TOOL Audio Extractor (slug=audio needle=Audio Extractor extra=0) ===
+[03:50:24] tap 721,1551
+[03:50:24] home tap 'Audio Extractor' attempt=2 cy=1551 coords=582 1518 860 1584
+[03:50:27] shot picker-audio: 607939B md5=582f9bd2
+[03:50:37] tap 902,2095
+[03:50:37] picker: tapped candidate 1 coords=897 2090 907 2100
+[03:50:43] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:50:43] picker[audio]: strategy 1 tapped an item
+[03:50:48] picker[audio]: pick succeeded via strategy 1
+[03:50:54] shot choose-audio: 187175B md5=eb644550
+[03:50:58] tap 506,1962
+[03:50:58] tap_current text 'Continue' -> 415 1935 598 1990
+[03:51:02] shot tool-audio: 177112B md5=6c8f5fe0
+[03:51:05] shot func-audio-before: 177024B md5=993502cc
+[03:51:09] tap 540,2073
+[03:51:09] tap_current text 'Extract audio' -> 408 2046 673 2101
+[03:51:21] func[audio]: export wait rc=0 elapsed=14s
+[03:51:21] shot func-audio-after: 180825B md5=c0c131aa
+[03:51:25] tap 870,1928
+[03:51:29] func[audio]: new output files: 1
+[03:51:29] func[audio]: OUT /sdcard/Music/Cutline/Cutline_20261228_035037/Cutline_20261228_035037_audio.m4a
+[03:51:29] func[audio]: pulled Cutline_20261228_035037_audio.m4a size=46528
+[03:51:36] shot back-choose-audio: 186667B md5=0e24b3d7
+[03:51:44] === TOOL Video to Images (slug=images needle=Video to Images extra=0) ===
+[03:51:54] tap 311,1768
+[03:51:54] home tap 'Video to Images' attempt=2 cy=1768 coords=165 1735 457 1801
+[03:51:57] shot picker-images: 607557B md5=3db54d4c
+[03:52:08] tap 902,2095
+[03:52:08] picker: tapped candidate 1 coords=897 2090 907 2100
+[03:52:13] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:52:13] picker[images]: strategy 1 tapped an item
+[03:52:18] picker[images]: pick succeeded via strategy 1
+[03:52:24] shot choose-images: 186737B md5=4a9c5846
+[03:52:28] tap 506,1962
+[03:52:28] tap_current text 'Continue' -> 415 1935 598 1990
+[03:52:53] tool-images: marker 'Capped at' not seen in 12s (structural check follows)
+[03:52:54] shot tool-images: 205115B md5=718e0141
+[03:52:58] tap 871,1445
+[03:52:58] tap_current text 'Equal Count' -> 769 1412 973 1478
+[03:53:00] shot func-images-before: 197034B md5=1ce04257
+[03:53:04] tap 540,2073
+[03:53:04] func: tapped text-containing 'Extract 10 photos' coords=363 2046 718 2101
+[03:53:15] func[images]: export wait rc=0 elapsed=13s
+[03:53:16] shot func-images-after: 192515B md5=2b4cd7e8
+[03:53:20] tap 788,1950
+[03:53:24] func[images]: new output files: 10
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_001.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_002.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_003.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_004.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_005.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_006.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_007.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_008.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_009.jpg
+[03:53:24] func[images]: OUT /sdcard/Pictures/Cutline/Cutline_20261228_035208/Cutline_20261228_035208_frame_010.jpg
+[03:53:24] func[images]: pulled Cutline_20261228_035208_frame_001.jpg size=13297
+[03:53:24] func[images]: pulled Cutline_20261228_035208_frame_002.jpg size=13100
+[03:53:24] func[images]: pulled Cutline_20261228_035208_frame_003.jpg size=13210
+[03:53:24] func[images]: pulled Cutline_20261228_035208_frame_004.jpg size=13055
+[03:53:24] func[images]: pulled Cutline_20261228_035208_frame_005.jpg size=13761
+[03:53:24] func[images]: pulled Cutline_20261228_035208_frame_006.jpg size=13601
+[03:53:25] func[images]: pulled Cutline_20261228_035208_frame_007.jpg size=13709
+[03:53:25] func[images]: pulled Cutline_20261228_035208_frame_008.jpg size=13281
+[03:53:25] func[images]: pulled Cutline_20261228_035208_frame_009.jpg size=14211
+[03:53:25] func[images]: pulled Cutline_20261228_035208_frame_010.jpg size=13842
+[03:53:31] shot back-choose-images: 186305B md5=60b473f1
+[03:53:39] == expanded coverage: Compressor WhatsApp preset (extra) ==
+[03:53:39] === TOOL Compressor (WhatsApp preset) (slug=compressor-whatsapp needle=WhatsApp extra=1) ===
+[03:53:46] tap 154,698
+[03:53:46] home tap 'WhatsApp' attempt=1 cy=698 coords=72 665 237 731
+[03:53:50] shot picker-compressor-whatsapp: 627996B md5=43d0e177
+[03:54:00] tap 902,2095
+[03:54:00] picker: tapped candidate 1 coords=897 2090 907 2100
+[03:54:05] picker: candidate 1 delivered pick (Choose/tool evidence)
+[03:54:05] picker[compressor-whatsapp]: strategy 1 tapped an item
+[03:54:10] picker[compressor-whatsapp]: pick succeeded via strategy 1
+[03:54:16] shot choose-compressor-whatsapp: 186558B md5=125c9c9d
+[03:54:20] tap 506,1962
+[03:54:20] tap_current text 'Continue' -> 415 1935 598 1990
+[03:54:25] shot tool-compressor-whatsapp: 217833B md5=66bcbb2e
+[03:54:27] func[compressor-whatsapp]: NOT TESTED stage-B slug
+[03:54:33] shot back-choose-compressor-whatsapp: 186558B md5=125c9c9d
+[03:54:41] == app restart test ==
+Starting: Intent { cmp=com.cutline.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cutline.app/.MainActivity
+TotalTime: 1981
+WaitTime: 1982
+Complete
+[03:54:54] shot restart-home: 192830B md5=8be12895
+[03:54:56] == final logcat + crash/ANR analysis ==
+[03:54:56] logcat-full.txt lines: 32602
+generated_utc: Mon Dec 28 03:54:56 UTC 2026
+logcat_lines: 32602
+fatal_exception_hits: 0
+anr_hits: 0
+process_died_hits: 0
+live_pid_missing_events:
+verdict: PASS (no FATAL EXCEPTION / ANR / process-death hits for com.cutline.app in session logcat)
+[03:54:56] == screenshot inventory + blank-screen analysis ==
+shot-back-choose-audio.png | size=186667 | md5=0e24b3d7 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-compressor-whatsapp.png | size=186558 | md5=125c9c9d | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-compressor.png | size=163135 | md5=9d7b46c5 | unique_colors=- (size-heuristic) | nodes=40 texts=17 | verdict=OK
+shot-back-choose-crop.png | size=181918 | md5=822913ca | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-gif.png | size=183886 | md5=02b3e501 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-images.png | size=186305 | md5=60b473f1 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-merger.png | size=186126 | md5=ba4b2e65 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-rotate.png | size=181639 | md5=90de2a58 | unique_colors=- (size-heuristic) | nodes=52 texts=25 | verdict=OK
+shot-back-choose-speed.png | size=182208 | md5=9fc4ed20 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-back-choose-splitter.png | size=175994 | md5=faffffd8 | unique_colors=- (size-heuristic) | nodes=51 texts=25 | verdict=OK
+shot-back-choose-trimmer.png | size=177608 | md5=20e061f7 | unique_colors=- (size-heuristic) | nodes=51 texts=25 | verdict=OK
+shot-back-home-projects.png | size=192399 | md5=cc8e265d | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-back-home-settings.png | size=191969 | md5=a36e36b4 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-choose-audio.png | size=187175 | md5=eb644550 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-choose-compressor-whatsapp.png | size=186558 | md5=125c9c9d | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-choose-compressor.png | size=163288 | md5=872706e3 | unique_colors=- (size-heuristic) | nodes=40 texts=17 | verdict=OK
+shot-choose-crop.png | size=181724 | md5=5910fc35 | unique_colors=- (size-heuristic) | nodes=52 texts=25 | verdict=OK
+shot-choose-gif.png | size=183399 | md5=0478ca8b | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-choose-images.png | size=186737 | md5=4a9c5846 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-choose-rotate.png | size=177030 | md5=bdbbb9e1 | unique_colors=- (size-heuristic) | nodes=51 texts=25 | verdict=OK
+shot-choose-speed.png | size=181719 | md5=72e63ba6 | unique_colors=- (size-heuristic) | nodes=53 texts=25 | verdict=OK
+shot-choose-splitter.png | size=161234 | md5=8b577505 | unique_colors=- (size-heuristic) | nodes=40 texts=17 | verdict=OK
+shot-choose-trimmer.png | size=178132 | md5=477e0ccd | unique_colors=- (size-heuristic) | nodes=51 texts=25 | verdict=OK
+shot-func-audio-after.png | size=180825 | md5=c0c131aa | unique_colors=- (size-heuristic) | nodes=52 texts=19 | verdict=OK
+shot-func-audio-before.png | size=177024 | md5=993502cc | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-compressor-after.png | size=210155 | md5=2ae8e2c5 | unique_colors=- (size-heuristic) | nodes=34 texts=13 | verdict=OK
+shot-func-compressor-before.png | size=218038 | md5=e31bcbe1 | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-crop-after.png | size=199138 | md5=ad89bda9 | unique_colors=- (size-heuristic) | nodes=58 texts=20 | verdict=OK
+shot-func-crop-before.png | size=217408 | md5=f45ae48b | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-gif-after.png | size=191005 | md5=50a5f0de | unique_colors=- (size-heuristic) | nodes=52 texts=15 | verdict=OK
+shot-func-gif-before.png | size=189355 | md5=ab0ebad0 | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-images-after.png | size=192515 | md5=2b4cd7e8 | unique_colors=- (size-heuristic) | nodes=57 texts=17 | verdict=OK
+shot-func-images-before.png | size=197034 | md5=1ce04257 | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-merger-after.png | size=158480 | md5=c41692d7 | unique_colors=- (size-heuristic) | nodes=67 texts=29 | verdict=OK
+shot-func-merger-before.png | size=186250 | md5=3943450c | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-rotate-after.png | size=162871 | md5=353a044c | unique_colors=- (size-heuristic) | nodes=38 texts=10 | verdict=OK
+shot-func-rotate-before.png | size=162843 | md5=4ff03430 | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-speed-before.png | size=203274 | md5=43d782d8 | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-func-splitter-after.png | size=204880 | md5=b7abc033 | unique_colors=- (size-heuristic) | nodes=56 texts=18 | verdict=OK
+shot-func-splitter-before.png | size=219424 | md5=7e75200a | unique_colors=- (size-heuristic) | nodes=0 texts=0 | verdict=OK
+shot-home.png | size=192399 | md5=cc8e265d | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-picker-audio.png | size=607939 | md5=582f9bd2 | unique_colors=- (size-heuristic) | nodes=99 texts=13 | verdict=OK
+shot-picker-compressor-whatsapp.png | size=627996 | md5=43d0e177 | unique_colors=- (size-heuristic) | nodes=99 texts=13 | verdict=OK
+shot-picker-compressor.png | size=196179 | md5=382ca512 | unique_colors=- (size-heuristic) | nodes=51 texts=7 | verdict=OK
+shot-picker-crop.png | size=543695 | md5=eff48db9 | unique_colors=- (size-heuristic) | nodes=91 texts=12 | verdict=OK
+shot-picker-gif.png | size=572501 | md5=a43364ba | unique_colors=- (size-heuristic) | nodes=99 texts=13 | verdict=OK
+shot-picker-images.png | size=607557 | md5=3db54d4c | unique_colors=- (size-heuristic) | nodes=99 texts=13 | verdict=OK
+shot-picker-merger.png | size=573094 | md5=40209e42 | unique_colors=- (size-heuristic) | nodes=99 texts=13 | verdict=OK
+shot-picker-rotate.png | size=502761 | md5=1f8c37d6 | unique_colors=- (size-heuristic) | nodes=83 texts=11 | verdict=OK
+shot-picker-speed.png | size=572115 | md5=4d57d0b6 | unique_colors=- (size-heuristic) | nodes=99 texts=13 | verdict=OK
+shot-picker-splitter.png | size=197054 | md5=9ac378eb | unique_colors=- (size-heuristic) | nodes=51 texts=7 | verdict=OK
+shot-picker-trimmer.png | size=503027 | md5=22e9a35b | unique_colors=- (size-heuristic) | nodes=83 texts=11 | verdict=OK
+shot-projects.png | size=79871 | md5=c4a0254f | unique_colors=- (size-heuristic) | nodes=18 texts=4 | verdict=OK
+shot-restart-home.png | size=192830 | md5=8be12895 | unique_colors=- (size-heuristic) | nodes=56 texts=27 | verdict=OK
+shot-settings-bottom.png | size=96477 | md5=7a2a5aa5 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-settings.png | size=96477 | md5=7a2a5aa5 | unique_colors=- (size-heuristic) | nodes=23 texts=7 | verdict=OK
+shot-tool-audio.png | size=177112 | md5=6c8f5fe0 | unique_colors=- (size-heuristic) | nodes=51 texts=23 | verdict=OK
+shot-tool-compressor-whatsapp.png | size=217833 | md5=66bcbb2e | unique_colors=- (size-heuristic) | nodes=44 texts=18 | verdict=OK
+shot-tool-compressor.png | size=211185 | md5=f6550eeb | unique_colors=- (size-heuristic) | nodes=46 texts=20 | verdict=OK
+shot-tool-crop.png | size=219440 | md5=2d790b54 | unique_colors=- (size-heuristic) | nodes=59 texts=21 | verdict=OK
+shot-tool-gif.png | size=189355 | md5=ab0ebad0 | unique_colors=- (size-heuristic) | nodes=60 texts=20 | verdict=OK
+shot-tool-images.png | size=205115 | md5=718e0141 | unique_colors=- (size-heuristic) | nodes=51 texts=19 | verdict=OK
+shot-tool-merger.png | size=159843 | md5=fa9fcfe1 | unique_colors=- (size-heuristic) | nodes=48 texts=22 | verdict=OK
+shot-tool-rotate.png | size=217529 | md5=71580663 | unique_colors=- (size-heuristic) | nodes=52 texts=18 | verdict=OK
+shot-tool-speed.png | size=207560 | md5=1bde1a6e | unique_colors=- (size-heuristic) | nodes=54 texts=21 | verdict=OK
+shot-tool-splitter.png | size=211319 | md5=b4c90f5d | unique_colors=- (size-heuristic) | nodes=61 texts=22 | verdict=OK
+shot-tool-trimmer.png | size=191652 | md5=417dc300 | unique_colors=- (size-heuristic) | nodes=64 texts=24 | verdict=OK
+[03:54:57] SUMMARY.md written (215 lines)
+[03:54:57] == shutdown emulator ==
+[03:55:00] DONE_WITH_FAILURES core=0 tools=1 crash=0 (evidence complete; see SUMMARY.md)
