@@ -464,6 +464,14 @@ fun SplitterScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- preview ----
             Box(
                 Modifier
@@ -472,6 +480,13 @@ fun SplitterScreen(
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player, showBuffering = false)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
                 videoBadge?.let { label ->
                     Box(
                         Modifier
@@ -504,11 +519,6 @@ fun SplitterScreen(
                 }
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport ----
             Slider(
                 value = positionMs.toFloat(),

@@ -349,6 +349,14 @@ fun TrimmerScreen(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             if (boundsMs <= 0L) {
                 Text(
                     "Reading video…",
@@ -358,23 +366,26 @@ fun TrimmerScreen(
             }
 
             // ---- preview ----
-            PlayerAndroidView(
-                player = player,
-                modifier = Modifier
+            Box(
+                Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color.Black)
-            )
+            ) {
+                PlayerAndroidView(player = player)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
+            }
             playerError?.let { message ->
                 StatusRow(color = CutlineColors.StatusRed, text = message)
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport ----
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp),

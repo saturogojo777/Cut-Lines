@@ -319,6 +319,14 @@ fun AudioExtractorScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- preview ----
             Box(
                 Modifier
@@ -327,6 +335,13 @@ fun AudioExtractorScreen(
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player, showBuffering = false)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
             }
 
             playerError?.let { error ->
@@ -344,11 +359,6 @@ fun AudioExtractorScreen(
                 }
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport ----
             Slider(
                 value = positionMs.toFloat(),

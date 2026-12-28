@@ -304,6 +304,14 @@ fun SpeedScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             // ---- preview ----
@@ -316,6 +324,13 @@ fun SpeedScreen(
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
             }
             playerError?.let { message ->
                 StatusRow(color = CutlineColors.StatusRed, text = message)
@@ -323,11 +338,6 @@ fun SpeedScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- speed presets ----
             Text(
                 "Speed",

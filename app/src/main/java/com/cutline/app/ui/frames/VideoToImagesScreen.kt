@@ -326,6 +326,14 @@ fun VideoToImagesScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             // ---- preview ----
@@ -346,11 +354,6 @@ fun VideoToImagesScreen(
                 StatusRow(color = CutlineColors.StatusRed, text = message)
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport: play/pause + scrubber + times ----
             Row(
                 Modifier

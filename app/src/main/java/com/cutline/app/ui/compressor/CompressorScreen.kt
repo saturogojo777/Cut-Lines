@@ -354,6 +354,15 @@ fun CompressorScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe
+            // starting on the (often huge, portrait) preview scrolls too;
+            // only this bottom region scrolled before, so swipes on the
+            // preview did nothing. CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             // ---- preview (tap to play/pause) ----
@@ -384,11 +393,6 @@ fun CompressorScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- source facts readout ----
             val p = probed
             if (p != null) {
