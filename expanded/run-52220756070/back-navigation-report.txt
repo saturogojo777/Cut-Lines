@@ -1,0 +1,26 @@
+projects: BACK -> Home PASS (BACK pressed only if not already Home)
+settings-gear: BACK -> Home PASS (BACK pressed only if not already Home)
+settings-bottombar: BACK -> Home PASS (BACK pressed only if not already Home)
+tool-compressor: BACK tool (Compressor) -> Choose PASS
+tool-compressor: BACK Choose -> Home PASS
+tool-splitter: BACK tool (Splitter) -> Choose PASS
+tool-splitter: BACK Choose -> Home PASS
+tool-trimmer: BACK tool (Trimmer) -> Choose PASS
+tool-trimmer: BACK Choose -> Home PASS
+tool-rotate: BACK tool (Rotate & Flip) -> Choose PASS
+tool-rotate: BACK Choose -> Home PASS
+tool-crop: BACK tool (Crop & Resize) -> Choose PASS
+tool-crop: BACK Choose -> Home PASS
+tool-speed: BACK tool (Speed Changer) -> Choose PASS
+tool-speed: BACK Choose -> Home PASS
+tool-gif: BACK tool (Video to GIF) -> Choose PASS
+tool-gif: BACK Choose -> Home PASS
+tool-merger: BACK tool (Merger) -> Choose PASS
+tool-merger: BACK Choose -> Home PASS
+tool-audio: BACK tool (Audio Extractor) -> Choose PASS
+tool-audio: BACK Choose -> Home PASS
+tool-images: BACK tool (Video to Images) -> Choose PASS
+tool-images: BACK Choose -> Home PASS
+tool-compressor-whatsapp: BACK tool (Compressor (WhatsApp preset)) -> Choose PASS
+tool-compressor-whatsapp: BACK Choose -> Home PASS
+restart: process stopped after force-stop PASS

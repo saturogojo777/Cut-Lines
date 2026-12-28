@@ -1,0 +1,9 @@
+FILE /sdcard/Movies/Cutline/Cutline_20261228_042448_merged/Cutline_20261228_042448_merged.mp4
+PROBE_OK=1
+FORMAT=mov,mp4,m4a,3gp,3g2,mj2
+DURATION=8.000
+SIZE=642890
+ACODEC=aac
+VCODEC=h264
+VWH=320x240
+NBFRAMES=120
