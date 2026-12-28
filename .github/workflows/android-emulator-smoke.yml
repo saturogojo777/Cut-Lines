@@ -424,6 +424,8 @@ jobs:
               *documentsui*|*media.module*|*photopicker*) : ;;
               *) log "picker_tap_item: not in DocumentsUI (pkg=$pkg), refusing to tap"; return 1 ;;
             esac
+            for _ps in 1 2 3; do adb shell input swipe 540 1900 540 1000 300 </dev/null >/dev/null 2>&1 || true; sleep 1; done
+            dump_ui ui/_tmp.xml || return 1
             points=$(python3 - <<'PYEOF'
           import re, xml.etree.ElementTree as ET
           def parse_bounds(v):
@@ -461,8 +463,7 @@ jobs:
                       order = bb[1] * 100000 + bb[0] if bb else 0
                       cands.append((ts is None, ts, order, node))
               if cands:
-                  cands.sort(key=lambda t: (t[0], t[1] or datetime.datetime.min, t[2]))
-                  target = cands[0][3]
+                  target = max(cands, key=lambda t: t[2])[3]
               else:
                   for node in root.iter():
                       d = node.get('content-desc') or ''
@@ -1408,9 +1409,7 @@ jobs:
                       return datetime.datetime.strptime(m.group(1), '%b %d, %Y, %I:%M:%S %p')
                   except Exception:
                       return None
-              cells2 = [(_ts(c[6]) is None, _ts(c[6]), c[0], c[1], c) for c in cells]
-              cells2.sort(key=lambda t: (t[0], t[1] or datetime.datetime.min, t[2], t[3]))
-              best = cells2[0][4]
+              best = max(cells, key=lambda c: (c[0], c[1]))
               print('%d %d %d %d' % (best[2], best[3], best[4], best[5]))
           PYEOF
           }
@@ -1524,6 +1523,8 @@ jobs:
                 sleep 2; w=$((w + 2))
               done
               [ "$seen" = "1" ] || return 1
+              for _ps in 1 2 3; do adb shell input swipe 540 1900 540 1000 300 </dev/null >/dev/null 2>&1 || true; sleep 1; done
+              dump_ui ui/_tmp.xml || return 1
               c=$(picker_cell_center ui/_tmp.xml "$target" || true)
               if [ -z "$c" ]; then
                 func_note merger "picker cell for '$target' not found (attempt $attempt)"
