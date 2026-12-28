@@ -1459,7 +1459,7 @@ jobs:
             tap_current text "$btn"
           }
           func_setup_trimmer() {
-            local waited=0 ready=0 pt="" tries=0 exact_ok=0 i=0
+            local waited=0 ready=0 ptS="" ptE="" tries=0 exact_ok=0 i=0 guard=0 sms=0 ems=0 fm=""
             while [ "$waited" -lt 30 ]; do
               if dump_ui ui/_tmp.xml && grep -q 'text="00:05\.' ui/_tmp.xml 2>/dev/null; then ready=1; break; fi
               sleep 3; waited=$((waited + 3))
@@ -1472,15 +1472,31 @@ jobs:
               tries=$((tries + 1))
             done
             [ "$exact_ok" = "1" ] || return 1
-            pt=$(nth_text_point ui/_tmp.xml "+1 frame" 0 || true)
-            [ -n "$pt" ] || return 1
-            i=0
-            while [ "$i" -lt 15 ]; do adb shell input tap $pt </dev/null >/dev/null 2>&1 || true; sleep 1; i=$((i + 1)); done
-            pt=$(nth_text_point ui/_tmp.xml "−1 frame" 1 || true)
-            [ -n "$pt" ] || return 1
-            i=0
-            while [ "$i" -lt 15 ]; do adb shell input tap $pt </dev/null >/dev/null 2>&1 || true; sleep 1; i=$((i + 1)); done
-            sleep 1
+            ptS=$(nth_text_point ui/_tmp.xml "+1 frame" 0 || true)
+            ptE=$(nth_text_point ui/_tmp.xml "−1 frame" 1 || true)
+            [ -n "$ptS" ] && [ -n "$ptE" ] || return 1
+            guard=0; sms=0
+            while [ "$guard" -lt 45 ]; do
+              fm=$(func_field_ms || true)
+              read -r sms ems <<< "${fm:-0 0}"
+              func_note trimmer "topup-start guard=$guard startMs=${sms:-?} endMs=${ems:-?}"
+              [ "${sms:-0}" -ge 950 ] && break
+              i=0
+              while [ "$i" -lt 3 ]; do adb shell input tap $ptS </dev/null >/dev/null 2>&1 || true; sleep 1; i=$((i + 1)); done
+              guard=$((guard + 3))
+            done
+            [ "${sms:-0}" -ge 950 ] || return 1
+            guard=0; ems=99999
+            while [ "$guard" -lt 45 ]; do
+              fm=$(func_field_ms || true)
+              read -r sms ems <<< "${fm:-0 99999}"
+              func_note trimmer "topup-end guard=$guard startMs=${sms:-?} endMs=${ems:-?}"
+              [ "${ems:-99999}" -le 4100 ] && break
+              i=0
+              while [ "$i" -lt 3 ]; do adb shell input tap $ptE </dev/null >/dev/null 2>&1 || true; sleep 1; i=$((i + 1)); done
+              guard=$((guard + 3))
+            done
+            [ "${ems:-99999}" -le 4100 ] || return 1
             dump_ui ui/_tmp.xml || return 1
             grep -o 'text="00:0[^"]*"' ui/_tmp.xml 2>/dev/null | sort -u | while IFS= read -r _t; do func_note trimmer "field $_t"; done
             grep -qE 'text="00:01\.0' ui/_tmp.xml 2>/dev/null || return 1
@@ -1584,6 +1600,14 @@ jobs:
           if 0 <= n < len(hits):
               print('%d %d' % (hits[n][2], hits[n][3]))
           PYEOF
+          }
+          func_field_ms() {
+            local a="" b=""
+            dump_ui ui/_tmp.xml || return 1
+            a=$(grep -oE 'text="00:[0-9][0-9]\.[0-9][0-9][0-9]"' ui/_tmp.xml 2>/dev/null | sed 's/text="//; s/"$//' | sort -u | head -1)
+            b=$(grep -oE 'text="00:[0-9][0-9]\.[0-9][0-9][0-9]"' ui/_tmp.xml 2>/dev/null | sed 's/text="//; s/"$//' | sort -u | tail -1)
+            [ -n "$a" ] && [ -n "$b" ] || return 1
+            echo "$a $b" | awk '{split($1,x,":"); split(x[2],y,"."); s=y[1]*1000+y[2]; split($2,x,":"); split(x[2],y,"."); e=y[1]*1000+y[2]; printf "%d %d\n", s, e}'
           }
           visit_tool() {
             local slug="$1" needle="$2" marker="$3" title="$4"
