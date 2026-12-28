@@ -1,0 +1,50 @@
+date: Mon Dec 28 04:33:39 UTC 2026
+uname: Linux ip-10-0-139-181 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux
+nproc: 4
+id: uid=1001(runner) gid=1001(runner) groups=1001(runner),4(adm),100(users),111(docker),999(systemd-journal)
+free -h:
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.4Gi       6.9Gi        46Mi       7.4Gi        13Gi
+Swap:          3.0Gi          0B       3.0Gi
+/dev/kvm present: yes
+/dev/kvm perms:
+crw-rw-rw- 1 root kvm 10, 232 Dec 28 04:32 /dev/kvm
+ANDROID_HOME: /usr/local/lib/android/sdk
+emulator (full path):
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+Copyright (C) 2006-2024 The Android Open Source Project and many others.
+This program is a derivative of the QEMU CPU emulator (www.qemu.org).
+
+  This software is licensed under the terms of the GNU General Public
+  License version 2, as published by the Free Software Foundation, and
+  may be copied, distributed, and modified under those terms.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+adb (full path):
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+Installed as /usr/local/lib/android/sdk/platform-tools/adb
+Running on Linux 7.0.0-1021-aws (x86_64)
+system images dir:
+NOTICE.txt
+VerifiedBootParams.textproto
+advancedFeatures.ini
+build.prop
+data
+encryptionkey.img
+kernel-ranchu
+package.xml
+ramdisk.img
+source.properties
+system.img
+userdata.img
+vendor.img
+accel check:
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
