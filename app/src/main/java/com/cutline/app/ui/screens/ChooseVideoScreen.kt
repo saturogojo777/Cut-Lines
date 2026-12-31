@@ -480,12 +480,11 @@ fun ChooseVideoScreen(
                             val isCurrent = entry.contentUri == currentUriStr
                             val thumb = recentThumbs[entry.contentUri]
                             val durMs = recentDurations[entry.contentUri] ?: 0L
-                            val toolLine = entry.tool +
-                                if (entry.bytes > 0) {
-                                    " · " + String.format(Locale.US, "%.1f MB", entry.bytes / 1_000_000.0)
-                                } else {
-                                    ""
-                                }
+                            val toolLine = entry.tool + (if (entry.bytes > 0) {
+                                " · " + String.format(Locale.US, "%.1f MB", entry.bytes / 1_000_000.0)
+                            } else {
+                                ""
+                            })
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
@@ -493,7 +492,7 @@ fun ChooseVideoScreen(
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onVideoChanged(Uri.parse(entry.contentUri), entry.name)
                                     }
-                                    .semantics { contentDescription = "Select ${entry.name}" }
+                                    .semantics { contentDescription = listOf("Select ${entry.name}") }
                             ) {
                                 Box(
                                     modifier = Modifier
