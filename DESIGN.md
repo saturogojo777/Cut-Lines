@@ -5,7 +5,8 @@
 > (`design-concepts/premium-ice.jpg`): deep blue-black canvas, softly
 > elevated blue-grey surfaces, ice-blue accent. Implementation runs step
 > by step per §10 — Step 1 (theme tokens + Home re-skin) ships first as a
-> preview APK; screens then follow one step at a time.
+> preview APK; screens then follow one step at a time. The locked
+> all-screen mockup pack is indexed in §12.
 > The earlier A/B/C concepts below remain as the research record.
 
 ## 1. Product snapshot
@@ -318,6 +319,38 @@ changes the app's look.
   <https://github.com/parmtech/TongCut/issues/5>
 - Media picker patterns (thumbnail grid, duration badges, selection):
   <https://developer.android.com/training/data-storage/shared/photo-picker>
+
+## 12. Screen design pack — all screens (mockups locked 2026-12-31)
+
+AI mockups for every screen type live in `design-concepts/screens/`
+(Home = `design-concepts/premium-ice.jpg`). One token set (§5 Concept D)
+drives all of them; the per-tool settings screens share ONE shell
+(mockup 02) with tool-specific controls swapped into the same slots —
+preview stage, filename/meta, mode pills or slider, mono estimate/status
+rows, one pinned ice CTA. Implementation follows these mockups screen by
+screen (§10); existing behaviour/flows do not change, only presentation.
+
+| # | Screen | Mockup | Locked design notes |
+|---|---|---|---|
+| 1 | Home | `premium-ice.jpg` | Dark header + wordmark, tool grid with ice line icons, glass bottom nav (Home active). Search bar shown in concept is optional — only ship if wired to live filtering, never decorative. |
+| 2 | Choose video | `screens/01-choose-video.jpg` | Step header (1 active), hero preview with duration badge + Selected pill, filename/meta, outlined Change video, RECENT EXPORTS 3-col grid with badges + selected check, pinned ice Continue. |
+| 3 | Tool Settings shell (Compressor pictured; Splitter, Rotate, Crop, Speed, Merger, Audio, GIF, Images share it) | `screens/02-tool-settings-compressor.jpg` | Step 2 active, preview with HD/duration badges, mode pills (selected = ice fill, dark text), ice slider, mono estimate card, pinned 54dp ice CTA. Tool swaps only the middle controls (parts count, rotation buttons, crop handles, speed slider, merge list, format pills, fps/stride…). |
+| 4 | Trimmer (specialist) | `screens/03-tool-trimmer.jpg` | Same shell + filmstrip timeline with ice-ranged selection and playhead, mono Start/End timecode chips (`00:00.990` style), −0.1/+0.1 steppers, Set start/end, transport row, CTA "Trim at exact points". |
+| 5 | Export — running | `screens/04-export-progress.jpg` | Tool name + percent in the pinned bottom bar, slim ice progress track, mono bytes line, red Cancel text-button. (State lives inside the tool screen's bottom bar, as today.) |
+| 6 | Export — success | `screens/05-export-success.jpg` | Green check + "Saved", output card (thumbnail, name, `Movies/Cutline · size`), size-delta pill where relevant, Share (ice) / Open folder (outlined) / Done. |
+| 7 | Projects | `screens/06-projects.jpg` | Thumbnail-first history rows (tool · size · relative time), chevron, glass nav with Projects active. Tap reuses the export in Choose. |
+| 8 | Settings | `screens/07-settings.jpg` | Grouped cards (EXPORT / ABOUT), mono section labels, ice icons/toggle, glass nav with Settings active. Rows must map to real settings only. |
+
+## 13. Build order from this pack
+
+1. **Step 2 — Choose + shared Settings shell:** 16dp cards/radii, mode
+   pills, sliders, status rows and the pinned CTA across all 10 tools in
+   one pass (mockups 01–03), preview APK.
+2. **Step 3 — Export states:** progress + success restyle inside each
+   tool's bottom bar (mockups 04–05), preview APK.
+3. **Step 4 — Projects + Settings polish:** rows/groups/nav to match
+   (mockups 06–07), preview APK.
+4. On-device check per step, portrait video included (scroll case).
 
 ---
 
