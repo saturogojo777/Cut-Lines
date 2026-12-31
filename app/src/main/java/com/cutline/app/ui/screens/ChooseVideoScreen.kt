@@ -147,8 +147,7 @@ private data class ChosenVideoMeta(
     val durationMs: Long,
     val sizeBytes: Long,
     val width: Int,
-    val height: Int,
-    val mimeType: String = ""
+    val height: Int
 )
 
 /**
@@ -214,15 +213,6 @@ fun ChooseVideoScreen(
             "Reading video info…"
         } else {
             val parts = mutableListOf<String>()
-            val shortMime = when (m.mimeType.substringAfter('/', "").lowercase(Locale.US)) {
-                "mp4" -> "MP4"
-                "webm" -> "WEBM"
-                "3gpp" -> "3GP"
-                "quicktime" -> "MOV"
-                "x-matroska" -> "MKV"
-                else -> ""
-            }
-            if (shortMime.isNotBlank()) parts += shortMime
             if (m.width > 0 && m.height > 0) parts += "${m.width}×${m.height}"
             if (m.sizeBytes > 0) {
                 parts += String.format(Locale.US, "%.1f MB", m.sizeBytes / 1_000_000.0)
@@ -494,12 +484,11 @@ fun ChooseVideoScreen(
                             val isCurrent = entry.contentUri == currentUriStr
                             val thumb = recentThumbs[entry.contentUri]
                             val durMs = recentDurations[entry.contentUri] ?: 0L
-                            val sizePart = if (entry.bytes > 0) {
+                            val toolLine = entry.tool + (if (entry.bytes > 0) {
                                 " · " + String.format(Locale.US, "%.1f MB", entry.bytes / 1_000_000.0)
                             } else {
                                 ""
-                            }
-                            val toolLine = entry.tool + sizePart + " · " + fmtRelativeTime(entry.timestampMs)
+                            })
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
@@ -658,8 +647,7 @@ private fun loadChosenMeta(context: Context, uri: Uri): Pair<ChosenVideoMeta?, B
             ?.toIntOrNull() ?: 0
         val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
             ?.toIntOrNull() ?: 0
-        val mime = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIME_TYPE) ?: ""
-        meta = ChosenVideoMeta(dur, sizeBytes, w, h, mime)
+        meta = ChosenVideoMeta(dur, sizeBytes, w, h)
         val frame = retriever.getFrameAtTime(
             1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC
         )
@@ -677,19 +665,6 @@ private fun loadChosenMeta(context: Context, uri: Uri): Pair<ChosenVideoMeta?, B
         runCatching { retriever.release() }
     }
     return meta to bitmap
-}
-
-private fun fmtRelativeTime(timestampMs: Long): String {
-    val diffMs = System.currentTimeMillis() - timestampMs
-    if (diffMs < 60_000L) return "now"
-    val minutes = diffMs / 60_000L
-    if (minutes < 60L) return "${minutes}m ago"
-    val hours = minutes / 60L
-    if (hours < 24L) return "${hours}h ago"
-    val days = hours / 24L
-    if (days < 30L) return "${days}d ago"
-    val sdf = java.text.SimpleDateFormat("d MMM", Locale.US)
-    return sdf.format(java.util.Date(timestampMs))
 }
 
 private fun loadThumbAndDuration(context: Context, uriStr: String): Pair<Bitmap?, Long> {
