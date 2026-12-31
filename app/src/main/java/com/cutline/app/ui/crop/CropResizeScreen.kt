@@ -43,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -562,21 +563,28 @@ fun CropResizeScreen(
                     )
                 }
                 is CropExportUi.Running -> Column(Modifier.fillMaxWidth()) {
-                    Text(
-                        "Cropping… ${ui.permille / 10}%",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 14.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { (ui.permille / 1000f).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp))
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = ::cancelExport,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Cancel") }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Cropping… ${ui.permille / 10}%",
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                            fontSize = 13.sp
+                        )
+                        TextButton(onClick = { cancelExport() }) {
+                            Text("Cancel", color = CutlineColors.StatusRed, fontSize = 13.sp)
+                        }
+                    }
                 }
                 is CropExportUi.Success -> Column(Modifier.fillMaxWidth()) {
                     StatusRow(
