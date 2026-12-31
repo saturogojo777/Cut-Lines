@@ -5,7 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -21,16 +21,16 @@ object CutlineMotion {
     const val ScreenTransitionMs = 420
 }
 
-/** Skyline shape language: sharp 10dp cards, 8dp buttons, mono micro-labels. */
-private val SkyShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(10.dp),
-    extraLarge = RoundedCornerShape(8.dp)
+/** Premium Ice shape language: soft 16dp cards, calmer 10–14dp controls. */
+private val IceShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp)
 )
 
-private val SkyTypography = Typography(
+private val IceTypography = Typography(
     // Micro-labels (eyebrows, step counts, meta chips) speak in mono.
     labelSmall = TextStyle(
         fontFamily = FontFamily.Monospace,
@@ -40,43 +40,47 @@ private val SkyTypography = Typography(
     )
 )
 
-private val SkyScheme = lightColorScheme(
-    primary = CutlineColors.SkyAccent,
-    onPrimary = CutlineColors.SkyOnAccent,
-    primaryContainer = CutlineColors.SkyAccentSoft,
-    onPrimaryContainer = CutlineColors.SkyAccentInk,
-    secondary = CutlineColors.SkyAccentInk,
-    onSecondary = CutlineColors.SkyOnAccent,
-    secondaryContainer = CutlineColors.SkyAccentSoft,
-    onSecondaryContainer = CutlineColors.SkyAccentInk,
-    tertiary = CutlineColors.SkyAccent,
-    onTertiary = CutlineColors.SkyOnAccent,
-    tertiaryContainer = CutlineColors.SkyAccentSoft,
-    onTertiaryContainer = CutlineColors.SkyAccentInk,
-    background = CutlineColors.SkyBg,
-    onBackground = CutlineColors.SkyInk,
-    surface = CutlineColors.SkySurface,
-    onSurface = CutlineColors.SkyInk,
-    surfaceVariant = CutlineColors.SkyElevated,
-    onSurfaceVariant = CutlineColors.SkyInk2,
-    surfaceContainerLowest = CutlineColors.SkySurface,
-    surfaceContainerLow = CutlineColors.SkyBg,
-    surfaceContainer = CutlineColors.SkySurface,
-    surfaceContainerHigh = CutlineColors.SkyElevated,
-    surfaceContainerHighest = CutlineColors.SkyElevated,
-    outline = CutlineColors.SkyBorder,
-    outlineVariant = CutlineColors.SkyBorder,
+private val IceScheme = darkColorScheme(
+    primary = CutlineColors.IceAccentSoft,
+    onPrimary = CutlineColors.IceOnAccent,
+    primaryContainer = CutlineColors.IceAccentContainer,
+    onPrimaryContainer = CutlineColors.IceOnAccentContainer,
+    secondary = CutlineColors.IceAccent,
+    onSecondary = CutlineColors.IceOnAccent,
+    secondaryContainer = CutlineColors.IceAccentContainer,
+    onSecondaryContainer = CutlineColors.IceOnAccentContainer,
+    tertiary = CutlineColors.IceAccentSoft,
+    onTertiary = CutlineColors.IceOnAccent,
+    tertiaryContainer = CutlineColors.IceAccentContainer,
+    onTertiaryContainer = CutlineColors.IceOnAccentContainer,
+    background = CutlineColors.IceBg,
+    onBackground = CutlineColors.IceInk,
+    surface = CutlineColors.IceSurface,
+    onSurface = CutlineColors.IceInk,
+    surfaceVariant = CutlineColors.IceElevated,
+    onSurfaceVariant = CutlineColors.IceInk2,
+    surfaceContainerLowest = CutlineColors.IceBg,
+    surfaceContainerLow = CutlineColors.IceSurface,
+    surfaceContainer = CutlineColors.IceRaised,
+    surfaceContainerHigh = CutlineColors.IceElevated,
+    surfaceContainerHighest = CutlineColors.IceHighest,
+    outline = CutlineColors.IceOutline,
+    outlineVariant = CutlineColors.IceBorder,
     error = CutlineColors.StatusRed,
-    onError = Color.White,
-    errorContainer = Color(0xFFFDECEC),
-    onErrorContainer = Color(0xFF9B1C1C),
-    scrim = CutlineColors.SkyInk
+    onError = Color(0xFF2B0B0B),
+    errorContainer = Color(0xFF3B1518),
+    onErrorContainer = Color(0xFFFFD9DC),
+    scrim = Color.Black,
+    inverseSurface = CutlineColors.IceInk,
+    inverseOnSurface = CutlineColors.IceBg,
+    inversePrimary = Color(0xFF0369A1)
 )
 
 /**
- * Skyline is a light theme: it renders identically in system light or dark
- * mode so the chosen design is what the user always sees. The
- * [darkTheme] parameter stays for API compatibility with existing call sites.
+ * Premium Ice is a dark-first theme: it renders identically in system
+ * light or dark mode so the chosen design is what the user always sees.
+ * The [darkTheme] parameter stays for API compatibility with existing
+ * call sites.
  */
 @Composable
 fun CutlineTheme(
@@ -85,9 +89,9 @@ fun CutlineTheme(
 ) {
     @Suppress("UNUSED_VARIABLE") val ignoredSystemDark = darkTheme
     MaterialTheme(
-        colorScheme = SkyScheme,
-        typography = SkyTypography,
-        shapes = SkyShapes,
+        colorScheme = IceScheme,
+        typography = IceTypography,
+        shapes = IceShapes,
         content = content
     )
 }

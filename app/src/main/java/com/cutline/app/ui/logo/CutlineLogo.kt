@@ -16,16 +16,25 @@ import com.cutline.app.ui.theme.CutlineColors
 
 /**
  * The Cutline logo, drawn as clean vectors:
- * rounded obsidian square + horizontal film frame + centered play triangle
- * sliced by ONE diagonal white cut line. Pure black & white. Never an X.
+ * rounded square + horizontal film frame + centered play triangle
+ * sliced by ONE diagonal cut line. Pure black & white. Never an X.
+ *
+ * Premium Ice is dark-first, so the default rendering is the inverted
+ * B&W version (white square, black glyph) that stays visible on dark
+ * surfaces. Pass `invert = false` for the original obsidian version.
  *
  * @param cutProgress 0f..1f — how far the diagonal cut has swept.
+ * @param invert true = white square / black glyph (for dark surfaces).
  */
 @Composable
 fun CutlineLogo(
     modifier: Modifier = Modifier,
-    cutProgress: Float = 1f
+    cutProgress: Float = 1f,
+    invert: Boolean = true
 ) {
+    val base = if (invert) CutlineColors.LogoWhite else CutlineColors.LogoBlack
+    val glyph = if (invert) CutlineColors.LogoBlack else CutlineColors.LogoWhite
+    val border = if (invert) Color(0xFFCBD5E1) else CutlineColors.DarkBorder
     Canvas(modifier = modifier) {
         val unit = size.minDimension / 108f
         val originX = (size.width - 108f * unit) / 2f
@@ -35,13 +44,13 @@ fun CutlineLogo(
 
             // Obsidian rounded square + subtle border
             drawRoundRect(
-                color = CutlineColors.DarkCanvas,
+                color = base,
                 topLeft = Offset(u(2f), u(2f)),
                 size = Size(u(104f), u(104f)),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(u(22f))
             )
             drawRoundRect(
-                color = CutlineColors.DarkBorder,
+                color = border,
                 topLeft = Offset(u(2f), u(2f)),
                 size = Size(u(104f), u(104f)),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(u(22f)),
@@ -50,7 +59,7 @@ fun CutlineLogo(
 
             // Film strip
             drawRoundRect(
-                color = Color.White,
+                color = glyph,
                 topLeft = Offset(u(24f), u(30f)),
                 size = Size(u(60f), u(48f)),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(u(6f))
@@ -61,12 +70,12 @@ fun CutlineLogo(
             val holeH = u(6f)
             listOf(28f, 40f, 52f, 64f).forEach { x ->
                 drawRect(
-                    color = CutlineColors.DarkCanvas,
+                    color = base,
                     topLeft = Offset(u(x), u(33f)),
                     size = Size(holeW, holeH)
                 )
                 drawRect(
-                    color = CutlineColors.DarkCanvas,
+                    color = base,
                     topLeft = Offset(u(x), u(69f)),
                     size = Size(holeW, holeH)
                 )
@@ -74,7 +83,7 @@ fun CutlineLogo(
 
             // Picture window
             drawRect(
-                color = CutlineColors.DarkCanvas,
+                color = base,
                 topLeft = Offset(u(30f), u(42f)),
                 size = Size(u(48f), u(24f))
             )
@@ -86,7 +95,7 @@ fun CutlineLogo(
                 lineTo(u(61f), u(54f))
                 close()
             }
-            drawPath(triangle, color = Color.White)
+            drawPath(triangle, color = glyph)
 
             // ONE diagonal white cut line (animates 0 → 1)
             val start = Offset(u(12f), u(96f))
@@ -98,7 +107,7 @@ fun CutlineLogo(
             )
             if (t > 0f) {
                 drawLine(
-                    color = Color.White,
+                    color = glyph,
                     start = start,
                     end = end,
                     strokeWidth = u(4f),

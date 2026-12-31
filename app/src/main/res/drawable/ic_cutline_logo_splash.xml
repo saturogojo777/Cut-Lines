@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cutline logo — inverted B&W splash variant for the Premium Ice dark
+  launch background: white rounded square + black film frame + centered
+  play triangle sliced by ONE diagonal black cut line. Pure black &
+  white. Never an X. (Launcher icon keeps the obsidian original.)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- White rounded square -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,2 H84 A22,22 0 0 1 106,24 V84 A22,22 0 0 1 84,106 H24 A22,22 0 0 1 2,84 V24 A22,22 0 0 1 24,2 Z" />
+
+    <!-- Film strip (black) -->
+    <path
+        android:fillColor="#0A0A0A"
+        android:pathData="M30,30 H78 A6,6 0 0 1 84,36 V72 A6,6 0 0 1 78,78 H30 A6,6 0 0 1 24,72 V36 A6,6 0 0 1 30,30 Z" />
+
+    <!-- Sprocket holes (white cut-outs) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M28,33 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M40,33 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M52,33 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M64,33 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M28,69 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M40,69 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M52,69 h8 v6 h-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M64,69 h8 v6 h-8 z" />
+
+    <!-- Picture window (white) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,42 H78 V66 H30 Z" />
+
+    <!-- Play triangle (black) -->
+    <path
+        android:fillColor="#0A0A0A"
+        android:pathData="M47,46 L47,62 L61,54 Z" />
+
+    <!-- ONE diagonal black cut line -->
+    <path
+        android:strokeColor="#0A0A0A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M12,96 L96,12" />
+
+</vector>
