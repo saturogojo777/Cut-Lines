@@ -370,7 +370,7 @@ fun TrimmerScreen(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
@@ -573,7 +573,8 @@ fun TrimmerScreen(
                 is TrimExportUi.Idle -> Button(
                     onClick = ::startExport,
                     enabled = planOk != null && boundsMs > 0L,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) {
                     Text(
                         if (exactMode) "Trim at exact point" else "Trim quickly",
@@ -665,8 +666,8 @@ private fun TrimRangeBar(
         Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
             .pointerInput(boundsMs, enabled) {
                 if (!enabled || boundsMs <= 0L) return@pointerInput
                 detectTapGestures { offset ->

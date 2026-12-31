@@ -234,7 +234,7 @@ fun ChooseVideoScreen(
                 },
                 actions = {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.padding(end = 16.dp)
                     ) {
@@ -258,12 +258,13 @@ fun ChooseVideoScreen(
         bottomBar = {
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(MaterialTheme.colorScheme.surface)
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 androidx.compose.material3.Button(
                     onClick = onContinue,
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp)
@@ -305,9 +306,9 @@ fun ChooseVideoScreen(
 
             // Selected video hero — video first, size visible
             Card(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 border = androidx.compose.foundation.BorderStroke(
@@ -350,7 +351,7 @@ fun ChooseVideoScreen(
                             }
                         }
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -421,7 +422,7 @@ fun ChooseVideoScreen(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                     )
                 },
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(50),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -447,7 +448,7 @@ fun ChooseVideoScreen(
                         .fillMaxWidth()
                         .background(
                             MaterialTheme.colorScheme.errorContainer,
-                            RoundedCornerShape(8.dp)
+                            RoundedCornerShape(12.dp)
                         )
                         .padding(10.dp)
                 )
@@ -500,14 +501,14 @@ fun ChooseVideoScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(1f)
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .then(
                                             if (isCurrent) {
                                                 Modifier.border(
                                                     2.dp,
                                                     MaterialTheme.colorScheme.primary,
-                                                    RoundedCornerShape(8.dp)
+                                                    RoundedCornerShape(12.dp)
                                                 )
                                             } else {
                                                 Modifier
@@ -600,7 +601,7 @@ fun ChooseVideoScreen(
 
             Spacer(Modifier.height(10.dp))
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {

@@ -320,7 +320,7 @@ fun SpeedScreen(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .aspectRatio(videoAspect.coerceIn(0.3f, 3f))
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
@@ -446,7 +446,7 @@ fun SpeedScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

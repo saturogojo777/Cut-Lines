@@ -340,7 +340,7 @@ fun RotateFlipScreen(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(previewRatio)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
@@ -475,7 +475,8 @@ fun RotateFlipScreen(
                 is RotateExportUi.Idle -> Button(
                     onClick = ::startExport,
                     enabled = dimsUsable && !exporting,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) {
                     Text(
                         "Save corrected copy",
