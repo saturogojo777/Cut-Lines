@@ -60,6 +60,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -147,7 +150,8 @@ private data class ChosenVideoMeta(
     val durationMs: Long,
     val sizeBytes: Long,
     val width: Int,
-    val height: Int
+    val height: Int,
+    val mimeType: String = ""
 )
 
 /**
@@ -213,6 +217,15 @@ fun ChooseVideoScreen(
             "Reading video info…"
         } else {
             val parts = mutableListOf<String>()
+            val shortMime = when (m.mimeType.substringAfter('/', "").lowercase(Locale.US)) {
+                "mp4" -> "MP4"
+                "webm" -> "WEBM"
+                "3gpp" -> "3GP"
+                "quicktime" -> "MOV"
+                "x-matroska" -> "MKV"
+                else -> ""
+            }
+            if (shortMime.isNotBlank()) parts += shortMime
             if (m.width > 0 && m.height > 0) parts += "${m.width}×${m.height}"
             if (m.sizeBytes > 0) {
                 parts += String.format(Locale.US, "%.1f MB", m.sizeBytes / 1_000_000.0)
@@ -381,7 +394,7 @@ fun ChooseVideoScreen(
                                 shape = RoundedCornerShape(6.dp),
                                 color = Color.Black.copy(alpha = 0.55f),
                                 modifier = Modifier
-                                    .align(Alignment.BottomStart)
+                                    .align(Alignment.BottomEnd)
                                     .padding(10.dp)
                             ) {
                                 Text(
@@ -453,6 +466,15 @@ fun ChooseVideoScreen(
                 )
             }
 
+            if (recent.isEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    text = "Your recent exports will appear here for one-tap reuse.",
+                    fontSize = 12.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             if (recent.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -475,17 +497,19 @@ fun ChooseVideoScreen(
                             val isCurrent = entry.contentUri == currentUriStr
                             val thumb = recentThumbs[entry.contentUri]
                             val durMs = recentDurations[entry.contentUri] ?: 0L
-                            val toolLine = entry.tool + (if (entry.bytes > 0) {
+                            val sizePart = if (entry.bytes > 0) {
                                 " · " + String.format(Locale.US, "%.1f MB", entry.bytes / 1_000_000.0)
                             } else {
                                 ""
-                            })
+                            }
+                            val toolLine = entry.tool + sizePart + " · " + fmtRelativeTime(entry.timestampMs)
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clickable {
                                         onVideoChanged(Uri.parse(entry.contentUri), entry.name)
                                     }
+                                    .semantics { contentDescription = "Select ${entry.name}"; selected = isCurrent }
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -547,7 +571,7 @@ fun ChooseVideoScreen(
                                             shape = RoundedCornerShape(6.dp),
                                             color = Color.Black.copy(alpha = 0.55f),
                                             modifier = Modifier
-                                                .align(Alignment.BottomStart)
+                                                .align(Alignment.BottomEnd)
                                                 .padding(6.dp)
                                         ) {
                                             Text(
@@ -638,7 +662,8 @@ private fun loadChosenMeta(context: Context, uri: Uri): Pair<ChosenVideoMeta?, B
             ?.toIntOrNull() ?: 0
         val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
             ?.toIntOrNull() ?: 0
-        meta = ChosenVideoMeta(dur, sizeBytes, w, h)
+        val mime = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIME_TYPE) ?: ""
+        meta = ChosenVideoMeta(dur, sizeBytes, w, h, mime)
         val frame = retriever.getFrameAtTime(
             1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC
         )
@@ -656,6 +681,19 @@ private fun loadChosenMeta(context: Context, uri: Uri): Pair<ChosenVideoMeta?, B
         runCatching { retriever.release() }
     }
     return meta to bitmap
+}
+
+private fun fmtRelativeTime(timestampMs: Long): String {
+    val diffMs = System.currentTimeMillis() - timestampMs
+    if (diffMs < 60_000L) return "now"
+    val minutes = diffMs / 60_000L
+    if (minutes < 60L) return "${minutes}m ago"
+    val hours = minutes / 60L
+    if (hours < 24L) return "${hours}h ago"
+    val days = hours / 24L
+    if (days < 30L) return "${days}d ago"
+    val sdf = java.text.SimpleDateFormat("d MMM", Locale.US)
+    return sdf.format(java.util.Date(timestampMs))
 }
 
 private fun loadThumbAndDuration(context: Context, uriStr: String): Pair<Bitmap?, Long> {
