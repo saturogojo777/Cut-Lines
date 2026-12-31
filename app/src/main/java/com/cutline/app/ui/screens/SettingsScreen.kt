@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -79,7 +80,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
         ) {
             Spacer(Modifier.height(16.dp))
 
@@ -91,15 +92,19 @@ fun SettingsScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Card(
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
                         folderName ?: "Default folders",
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -112,7 +117,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             "Exports save to Movies/Cutline, Music/Cutline and " +
                                 "Pictures/Cutline on this phone."
                         },
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
                     )
@@ -122,11 +127,14 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = { changeFolder() },
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
             ) { Text("Change Folder") }
 
             if (hasCustomFolder) {
@@ -153,7 +161,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                             ).show()
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(50)
                 ) { Text("Open Folder") }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
@@ -162,7 +171,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                         folderName = null
                         hasCustomFolder = false
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(50)
                 ) { Text("Reset to Default") }
             }
 
@@ -174,14 +184,26 @@ fun SettingsScreen(onBack: () -> Unit) {
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(8.dp))
-            Text(
-                "Cutline works fully offline. No account, no uploads, no " +
-                    "tracking — your videos never leave this phone unless " +
-                    "you share an exported file yourself.",
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
-                fontSize = 13.sp,
-                lineHeight = 18.sp
-            )
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                ),
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "Cutline works fully offline. No account, no uploads, no " +
+                        "tracking — your videos never leave this phone unless " +
+                        "you share an exported file yourself.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
             Spacer(Modifier.height(32.dp))
         }
     }

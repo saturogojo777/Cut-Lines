@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -96,7 +97,7 @@ fun ProjectsScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(20.dp))
                 Text(
                     "No exports yet",
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -104,13 +105,14 @@ fun ProjectsScreen(onBack: () -> Unit) {
                 Text(
                     "Videos, clips and frames you export will show up here, " +
                         "ready to open or share again.",
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     lineHeight = 20.sp
                 )
                 Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = onBack,
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -122,28 +124,39 @@ fun ProjectsScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                item { Spacer(Modifier.height(6.dp)) }
+                item {
+                    Text(
+                        "Your recent exports",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
                 items(entries, key = { it.timestampMs.toString() + it.name + it.path }) { entry ->
                     Card(
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, MaterialTheme.colorScheme.outlineVariant
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(
                                 entry.tool,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 entry.name,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
                             )
@@ -156,29 +169,35 @@ fun ProjectsScreen(onBack: () -> Unit) {
                                         append(CompressPlanner.formatBytes(entry.bytes))
                                     }
                                 },
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp
                             )
                             if (entry.path.isNotBlank()) {
                                 Spacer(Modifier.height(2.dp))
                                 Text(
                                     entry.path,
-                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                                     fontSize = 11.sp
                                 )
                             }
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = {
-                                    ExportShare.openOne(
-                                        context, entry.contentUri, entry.path, entry.name
-                                    )
-                                }) { Text("Open", fontSize = 13.sp) }
-                                OutlinedButton(onClick = {
-                                    ExportShare.shareOne(
-                                        context, entry.contentUri, entry.path, entry.name
-                                    )
-                                }) { Text("Share", fontSize = 13.sp) }
+                                OutlinedButton(
+                                    onClick = {
+                                        ExportShare.openOne(
+                                            context, entry.contentUri, entry.path, entry.name
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(50)
+                                ) { Text("Open", fontSize = 13.sp) }
+                                OutlinedButton(
+                                    onClick = {
+                                        ExportShare.shareOne(
+                                            context, entry.contentUri, entry.path, entry.name
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(50)
+                                ) { Text("Share", fontSize = 13.sp) }
                             }
                         }
                     }
