@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -169,6 +171,8 @@ fun ChooseVideoScreen(
     var meta by remember { mutableStateOf<ChosenVideoMeta?>(null) }
     var thumbnail by remember { mutableStateOf<Bitmap?>(null) }
     var recent by remember { mutableStateOf<List<ExportHistory.Entry>>(emptyList()) }
+    val recentThumbs = remember { mutableStateMapOf<String, Bitmap?>() }
+    val recentDurations = remember { mutableStateMapOf<String, Long>() }
 
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -188,6 +192,18 @@ fun ChooseVideoScreen(
             ExportHistory.load(context)
                 .filter { it.kind == "video" && it.contentUri.isNotBlank() }
                 .take(6)
+        }
+    }
+
+    LaunchedEffect(recent) {
+        recent.forEach { entry ->
+            if (entry.contentUri !in recentThumbs) {
+                val loaded = withContext(Dispatchers.IO) {
+                    loadThumbAndDuration(context, entry.contentUri)
+                }
+                recentThumbs[entry.contentUri] = loaded.first
+                recentDurations[entry.contentUri] = loaded.second
+            }
         }
     }
 
@@ -218,7 +234,7 @@ fun ChooseVideoScreen(
                 },
                 actions = {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.padding(end = 16.dp)
                     ) {
@@ -242,12 +258,13 @@ fun ChooseVideoScreen(
         bottomBar = {
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(MaterialTheme.colorScheme.surface)
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 androidx.compose.material3.Button(
                     onClick = onContinue,
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp)
@@ -280,11 +297,18 @@ fun ChooseVideoScreen(
             StepHeader(current = 1)
             Spacer(Modifier.height(14.dp))
 
+            val heroMeta = meta
+            val heroRatio = if (heroMeta != null && heroMeta.width > 0 && heroMeta.height > 0) {
+                (heroMeta.width.toFloat() / heroMeta.height).coerceIn(0.5f, 2.39f)
+            } else {
+                16f / 9f
+            }
+
             // Selected video hero — video first, size visible
             Card(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 border = androidx.compose.foundation.BorderStroke(
@@ -296,7 +320,7 @@ fun ChooseVideoScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(16f / 9f)
+                            .aspectRatio(heroRatio)
                             .background(Color.Black)
                     ) {
                         val bmp = thumbnail
@@ -304,20 +328,30 @@ fun ChooseVideoScreen(
                             Image(
                                 bitmap = bmp.asImageBitmap(),
                                 contentDescription = "Selected video preview",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(
-                                    if (meta == null) "Loading preview…" else "No preview",
-                                    color = Color.White,
-                                    fontSize = 12.sp
-                                )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    if (meta == null) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(26.dp),
+                                            color = Color.White,
+                                            strokeWidth = 2.5.dp
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                    }
+                                    Text(
+                                        if (meta == null) "Loading preview…" else "No preview",
+                                        color = Color.White,
+                                        fontSize = 12.sp
+                                    )
+                                }
                             }
                         }
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -348,7 +382,7 @@ fun ChooseVideoScreen(
                                 shape = RoundedCornerShape(6.dp),
                                 color = Color.Black.copy(alpha = 0.55f),
                                 modifier = Modifier
-                                    .align(Alignment.BottomStart)
+                                    .align(Alignment.BottomEnd)
                                     .padding(10.dp)
                             ) {
                                 Text(
@@ -388,7 +422,7 @@ fun ChooseVideoScreen(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                     )
                 },
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(50),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -414,9 +448,18 @@ fun ChooseVideoScreen(
                         .fillMaxWidth()
                         .background(
                             MaterialTheme.colorScheme.errorContainer,
-                            RoundedCornerShape(8.dp)
+                            RoundedCornerShape(12.dp)
                         )
                         .padding(10.dp)
+                )
+            }
+
+            if (recent.isEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    text = "Your recent exports will appear here for one-tap reuse.",
+                    fontSize = 12.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -430,73 +473,135 @@ fun ChooseVideoScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                recent.chunked(2).forEach { rowEntries ->
+                val currentUriStr = uri.toString()
+                recent.chunked(3).forEach { rowEntries ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         rowEntries.forEach { entry ->
                             val entryTool = CutlineTool.entries.firstOrNull { it.title == entry.tool }
                                 ?: CutlineTool.SPLITTER
-                            Card(
-                                onClick = { onVideoChanged(Uri.parse(entry.contentUri), entry.name) },
-                                shape = RoundedCornerShape(10.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.dp, MaterialTheme.colorScheme.outlineVariant
-                                ),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(MaterialTheme.colorScheme.primaryContainer),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        ToolIcon(
-                                            tool = entryTool,
-                                            modifier = Modifier.size(17.dp),
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
+                            val isCurrent = entry.contentUri == currentUriStr
+                            val thumb = recentThumbs[entry.contentUri]
+                            val durMs = recentDurations[entry.contentUri] ?: 0L
+                            val toolLine = entry.tool + (if (entry.bytes > 0) {
+                                " · " + String.format(Locale.US, "%.1f MB", entry.bytes / 1_000_000.0)
+                            } else {
+                                ""
+                            })
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable {
+                                        onVideoChanged(Uri.parse(entry.contentUri), entry.name)
                                     }
-                                    Spacer(Modifier.width(8.dp))
-                                    Column {
-                                        Text(
-                                            entry.name,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .then(
+                                            if (isCurrent) {
+                                                Modifier.border(
+                                                    2.dp,
+                                                    MaterialTheme.colorScheme.primary,
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                            } else {
+                                                Modifier
+                                            }
                                         )
-                                        Text(
-                                            entry.tool,
-                                            fontSize = 10.5.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1
+                                ) {
+                                    if (thumb != null) {
+                                        Image(
+                                            bitmap = thumb.asImageBitmap(),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
                                         )
+                                    } else {
+                                        Box(
+                                            Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            ToolIcon(
+                                                tool = entryTool,
+                                                modifier = Modifier.size(22.dp),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    if (isCurrent) {
+                                        Box(
+                                            Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(6.dp)
+                                                .size(20.dp)
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.Check,
+                                                contentDescription = "Selected",
+                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                                modifier = Modifier.size(13.dp)
+                                            )
+                                        }
+                                    }
+                                    if (durMs > 0) {
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color.Black.copy(alpha = 0.55f),
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .padding(6.dp)
+                                        ) {
+                                            Text(
+                                                text = fmtMetaDuration(durMs),
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 10.sp,
+                                                color = Color.White,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
                                     }
                                 }
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = entry.name,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = toolLine,
+                                    fontSize = 10.5.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                         if (rowEntries.size == 1) {
                             Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.weight(1f))
+                        }
+                        if (rowEntries.size == 2) {
+                            Spacer(Modifier.weight(1f))
                         }
                     }
-                    Spacer(Modifier.height(7.dp))
+                    Spacer(Modifier.height(10.dp))
                 }
             }
 
             Spacer(Modifier.height(10.dp))
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -561,6 +666,38 @@ private fun loadChosenMeta(context: Context, uri: Uri): Pair<ChosenVideoMeta?, B
         runCatching { retriever.release() }
     }
     return meta to bitmap
+}
+
+private fun loadThumbAndDuration(context: Context, uriStr: String): Pair<Bitmap?, Long> {
+    val parsedUri = try {
+        Uri.parse(uriStr)
+    } catch (_: Exception) {
+        return null to 0L
+    }
+    val retriever = MediaMetadataRetriever()
+    var bitmap: Bitmap? = null
+    var dur = 0L
+    try {
+        retriever.setDataSource(context, parsedUri)
+        dur = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+            ?.toLongOrNull() ?: 0L
+        val frame = retriever.getFrameAtTime(
+            1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+        )
+        if (frame != null) {
+            bitmap = if (frame.width > 400) {
+                val nh = (frame.height * 400f / frame.width).toInt().coerceAtLeast(1)
+                Bitmap.createScaledBitmap(frame, 400, nh, true)
+            } else {
+                frame
+            }
+        }
+    } catch (_: Exception) {
+        // Fall back to icon placeholder in UI.
+    } finally {
+        runCatching { retriever.release() }
+    }
+    return bitmap to dur
 }
 
 private fun chooseDisplayName(context: Context, uri: Uri): String =

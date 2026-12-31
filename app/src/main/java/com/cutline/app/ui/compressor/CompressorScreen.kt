@@ -354,6 +354,15 @@ fun CompressorScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe
+            // starting on the (often huge, portrait) preview scrolls too;
+            // only this bottom region scrolled before, so swipes on the
+            // preview did nothing. CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             // ---- preview (tap to play/pause) ----
@@ -362,7 +371,7 @@ fun CompressorScreen(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .aspectRatio(videoAspect.coerceIn(0.3f, 3f))
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
@@ -384,11 +393,6 @@ fun CompressorScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- source facts readout ----
             val p = probed
             if (p != null) {
@@ -520,7 +524,7 @@ fun CompressorScreen(
                             onClick = {
                                 customMb = (customMb - 1.0).coerceAtLeast(CompressPlanner.MIN_TARGET_MB)
                             },
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(12.dp)
                         ) { Text("−", fontSize = 16.sp) }
                         Text(
                             "${customMb.toInt()} MB",
@@ -532,7 +536,7 @@ fun CompressorScreen(
                             onClick = {
                                 customMb = (customMb + 1.0).coerceAtMost(CompressPlanner.MAX_TARGET_MB)
                             },
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(12.dp)
                         ) { Text("+", fontSize = 16.sp) }
                     }
                 }
@@ -637,7 +641,7 @@ fun CompressorScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

@@ -464,14 +464,30 @@ fun SplitterScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             // ---- preview ----
             Box(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player, showBuffering = false)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
                 videoBadge?.let { label ->
                     Box(
                         Modifier
@@ -504,11 +520,6 @@ fun SplitterScreen(
                 }
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport ----
             Slider(
                 value = positionMs.toFloat(),
@@ -830,7 +841,7 @@ fun SplitterScreen(
                     onClick = { addSplit() },
                     enabled = marks.size < SplitPlanner.MAX_MARKS && exportUi is ExportUi.Idle,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -844,7 +855,7 @@ fun SplitterScreen(
                     },
                     enabled = exportUi is ExportUi.Idle,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -879,7 +890,7 @@ fun SplitterScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()
@@ -1174,7 +1185,7 @@ private fun Filmstrip(
 ) {
     BoxWithConstraints(
         modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surface)
     ) {
         val stripPx = constraints.maxWidth.toFloat()

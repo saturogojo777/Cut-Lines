@@ -304,6 +304,14 @@ fun SpeedScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             // ---- preview ----
@@ -312,10 +320,17 @@ fun SpeedScreen(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .aspectRatio(videoAspect.coerceIn(0.3f, 3f))
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
             ) {
                 PlayerAndroidView(player = player)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
             }
             playerError?.let { message ->
                 StatusRow(color = CutlineColors.StatusRed, text = message)
@@ -323,11 +338,6 @@ fun SpeedScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- speed presets ----
             Text(
                 "Speed",
@@ -436,7 +446,7 @@ fun SpeedScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

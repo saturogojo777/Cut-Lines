@@ -335,6 +335,14 @@ fun VideoToGifScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Spacer(Modifier.height(16.dp))
 
             // ---- preview ----
@@ -343,7 +351,7 @@ fun VideoToGifScreen(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .aspectRatio(videoAspect.coerceIn(0.3f, 3f))
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
                     .clickable {
                         if (player.isPlaying) player.pause() else player.play()
@@ -355,11 +363,6 @@ fun VideoToGifScreen(
                 StatusRow(color = CutlineColors.StatusRed, text = message)
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport: play/pause + scrubber + times ----
             Row(
                 Modifier
@@ -425,14 +428,14 @@ fun VideoToGifScreen(
             ) {
                 OutlinedButton(
                     onClick = { if (durationMs > 0L) startMs = positionMs },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Set Start", fontSize = 13.sp)
                 }
                 OutlinedButton(
                     onClick = { if (durationMs > 0L) endMsOverride = positionMs },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Set End", fontSize = 13.sp)
@@ -555,7 +558,7 @@ fun VideoToGifScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

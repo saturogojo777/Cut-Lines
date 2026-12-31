@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -319,6 +320,14 @@ fun RotateFlipScreen(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             if (probed == null) {
                 Text(
                     "Reading video…",
@@ -328,14 +337,22 @@ fun RotateFlipScreen(
             }
 
             // ---- preview ----
-            PlayerAndroidView(
-                player = player,
-                modifier = Modifier
+            Box(
+                Modifier
                     .fillMaxWidth()
                     .aspectRatio(previewRatio)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
-            )
+            ) {
+                PlayerAndroidView(player = player)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
+            }
             playerError?.let { message ->
                 StatusRow(color = CutlineColors.StatusRed, text = message)
             }
@@ -346,11 +363,6 @@ fun RotateFlipScreen(
                 )
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport ----
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -464,7 +476,8 @@ fun RotateFlipScreen(
                 is RotateExportUi.Idle -> Button(
                     onClick = ::startExport,
                     enabled = dimsUsable && !exporting,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) {
                     Text(
                         "Save corrected copy",
@@ -473,21 +486,28 @@ fun RotateFlipScreen(
                     )
                 }
                 is RotateExportUi.Running -> Column(Modifier.fillMaxWidth()) {
-                    Text(
-                        "Correcting… ${ui.permille / 10}%",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 14.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { (ui.permille / 1000f).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp))
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = ::cancelExport,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Cancel") }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Correcting… ${ui.permille / 10}%",
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                            fontSize = 13.sp
+                        )
+                        TextButton(onClick = { cancelExport() }) {
+                            Text("Cancel", color = CutlineColors.StatusRed, fontSize = 13.sp)
+                        }
+                    }
                 }
                 is RotateExportUi.Success -> Column(Modifier.fillMaxWidth()) {
                     StatusRow(

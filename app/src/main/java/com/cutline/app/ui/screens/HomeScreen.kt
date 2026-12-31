@@ -63,7 +63,7 @@ import com.cutline.app.ui.tools.CutlineTool
 import com.cutline.app.ui.tools.ToolIcon
 
 /**
- * Home Tool Hub — Skyline bento layout (chosen theme 07):
+ * Home Tool Hub — Premium Ice layout (user-chosen dark direction):
  * header, mono eyebrow, quick-preset strip, featured Splitter box,
  * paired tool boxes and an active-pill bottom nav. Tapping any box
  * opens the Photo Picker for that tool; the picked video then lands
@@ -214,7 +214,7 @@ fun HomeScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            SkyBottomBar(onHome = {}, onProjects = onProjects, onSettings = onSettings)
+            IceBottomBar(onHome = {}, onProjects = onProjects, onSettings = onSettings)
         }
     ) { padding ->
         Column(
@@ -314,9 +314,9 @@ fun HomeScreen(
             // WhatsApp is the #1 job this app is opened for.
             Card(
                 onClick = { openCompressorPicker() },
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 border = androidx.compose.foundation.BorderStroke(
@@ -331,7 +331,7 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
@@ -418,9 +418,9 @@ fun HomeScreen(
             // Video to Images — full-width box with chevron
             Card(
                 onClick = { openImagesPicker() },
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 border = androidx.compose.foundation.BorderStroke(
@@ -435,7 +435,7 @@ fun HomeScreen(
                     ToolIcon(
                         tool = CutlineTool.IMAGES,
                         modifier = Modifier.size(20.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -549,9 +549,9 @@ private fun QuickBox(
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = androidx.compose.foundation.BorderStroke(
@@ -561,7 +561,7 @@ private fun QuickBox(
         Column(Modifier.padding(10.dp)) {
             QuickGlyph(
                 kind = kind,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.height(6.dp))
@@ -581,9 +581,9 @@ private fun ToolBox(tool: CutlineTool, onClick: () -> Unit, modifier: Modifier =
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = androidx.compose.foundation.BorderStroke(
@@ -594,7 +594,7 @@ private fun ToolBox(tool: CutlineTool, onClick: () -> Unit, modifier: Modifier =
             ToolIcon(
                 tool = tool,
                 modifier = Modifier.size(20.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -616,26 +616,26 @@ private fun ToolBox(tool: CutlineTool, onClick: () -> Unit, modifier: Modifier =
 }
 
 @Composable
-private fun SkyBottomBar(onHome: () -> Unit, onProjects: () -> Unit, onSettings: () -> Unit) {
+private fun IceBottomBar(onHome: () -> Unit, onProjects: () -> Unit, onSettings: () -> Unit) {
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surface)
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            SkyNavItem(Icons.Filled.Home, "Home", selected = true, onClick = onHome)
-            SkyNavItem(Icons.Filled.List, "Projects", selected = false, onClick = onProjects)
-            SkyNavItem(Icons.Filled.Settings, "Settings", selected = false, onClick = onSettings)
+            IceNavItem(Icons.Filled.Home, "Home", selected = true, onClick = onHome)
+            IceNavItem(Icons.Filled.List, "Projects", selected = false, onClick = onProjects)
+            IceNavItem(Icons.Filled.Settings, "Settings", selected = false, onClick = onSettings)
         }
     }
 }
 
 @Composable
-private fun SkyNavItem(
+private fun IceNavItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
@@ -653,7 +653,7 @@ private fun SkyNavItem(
     ) {
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(pillBg)
                 .padding(horizontal = 14.dp, vertical = 5.dp),
             contentAlignment = Alignment.Center

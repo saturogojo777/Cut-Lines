@@ -349,6 +349,14 @@ fun TrimmerScreen(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
         ) {
+            // Preview + settings share ONE scroll column so a swipe starting
+            // on the preview scrolls too (same fix as CompressorScreen);
+            // CTA stays pinned below the scroll.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
             if (boundsMs <= 0L) {
                 Text(
                     "Reading video…",
@@ -358,23 +366,26 @@ fun TrimmerScreen(
             }
 
             // ---- preview ----
-            PlayerAndroidView(
-                player = player,
-                modifier = Modifier
+            Box(
+                Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black)
-            )
+            ) {
+                PlayerAndroidView(player = player)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (player.isPlaying) player.pause() else player.play()
+                        }
+                )
+            }
             playerError?.let { message ->
                 StatusRow(color = CutlineColors.StatusRed, text = message)
             }
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
             // ---- transport ----
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -562,7 +573,8 @@ fun TrimmerScreen(
                 is TrimExportUi.Idle -> Button(
                     onClick = ::startExport,
                     enabled = planOk != null && boundsMs > 0L,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) {
                     Text(
                         if (exactMode) "Trim at exact point" else "Trim quickly",
@@ -571,21 +583,28 @@ fun TrimmerScreen(
                     )
                 }
                 is TrimExportUi.Running -> Column(Modifier.fillMaxWidth()) {
-                    Text(
-                        "Trimming… ${ui.permille / 10}%",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 14.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { (ui.permille / 1000f).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp))
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = ::cancelExport,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Cancel") }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Trimming… ${ui.permille / 10}%",
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                            fontSize = 13.sp
+                        )
+                        TextButton(onClick = { cancelExport() }) {
+                            Text("Cancel", color = CutlineColors.StatusRed, fontSize = 13.sp)
+                        }
+                    }
                 }
                 is TrimExportUi.Success -> Column(Modifier.fillMaxWidth()) {
                     StatusRow(
@@ -654,8 +673,8 @@ private fun TrimRangeBar(
         Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
             .pointerInput(boundsMs, enabled) {
                 if (!enabled || boundsMs <= 0L) return@pointerInput
                 detectTapGestures { offset ->

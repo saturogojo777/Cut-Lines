@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -90,6 +91,7 @@ fun ExportResultActions(
     Column(modifier = modifier.fillMaxWidth()) {
         Button(
             onClick = onShare,
+            shape = RoundedCornerShape(50),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -99,15 +101,15 @@ fun ExportResultActions(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedButton(onClick = onOpenFolder, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onOpenFolder, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f)) {
                 Text("Open folder")
             }
             if (onOpenFile != null) {
-                OutlinedButton(onClick = onOpenFile, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = onOpenFile, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f)) {
                     Text("Open")
                 }
             }
-            OutlinedButton(onClick = onDone, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onDone, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f)) {
                 Text(doneLabel)
             }
         }
