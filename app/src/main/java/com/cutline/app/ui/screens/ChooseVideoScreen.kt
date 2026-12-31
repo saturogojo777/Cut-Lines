@@ -58,12 +58,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.haptic.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -177,7 +173,6 @@ fun ChooseVideoScreen(
     var recent by remember { mutableStateOf<List<ExportHistory.Entry>>(emptyList()) }
     val recentThumbs = remember { mutableStateMapOf<String, Bitmap?>() }
     val recentDurations = remember { mutableStateMapOf<String, Long>() }
-    val haptic = LocalHapticFeedback.current
 
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -489,10 +484,8 @@ fun ChooseVideoScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onVideoChanged(Uri.parse(entry.contentUri), entry.name)
                                     }
-                                    .semantics { contentDescription = listOf("Select ${entry.name}") }
                             ) {
                                 Box(
                                     modifier = Modifier
